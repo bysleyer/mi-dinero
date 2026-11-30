@@ -27,11 +27,11 @@ const Recibos = {
   // ¿Este pago varía cada mes? (la luz sí, salvo que se diga lo contrario)
   varia(g) { return !!g && (g.id === "luz" ? g.variable !== false : !!g.variable); },
 
-  // Toda factura mensual de tus datos (luz, internet, teléfono) admite "Llegó la factura" con el monto y la fecha exactos
-  admite(g) { return !!g && g.frecuencia === "mensual" && g.id !== "renta" && !g.propio && !!g.venceDia; },
+  // Toda factura mensual de tus datos (renta, luz, internet, teléfono) admite "Llegó la factura" con el monto y la fecha exactos
+  admite(g) { return !!g && g.frecuencia === "mensual" && !g.propio && !!g.venceDia; },
 
   // Día del mes en que la empresa genera la factura (si tus datos no lo dicen: internet 7, teléfono 26, luz 30)
-  DIA_FACTURA: { internet: 7, telefono: 26, luz: 30 },
+  DIA_FACTURA: { renta: 23, internet: 7, telefono: 26, luz: 30 },
   diaFactura(g) { return g.facturaDia || this.DIA_FACTURA[g.id] || null; },
 
   // Mes (AAAA-MM) al que pertenece la factura que se genera en la fecha dada: el de su vencimiento
@@ -46,7 +46,8 @@ const Recibos = {
     const lista = [];
     const pagados = [...Vencimientos.pagados()];
     const [a, m] = f.slice(0, 7).split("-").map(Number);
-    Vencimientos.facturasDeDatos().forEach(g => {
+    const renta = Vencimientos.gasto("renta");
+    [...(renta ? [renta] : []), ...Vencimientos.facturasDeDatos()].forEach(g => {
       const dia = this.diaFactura(g);
       if (!dia || !this.admite(g)) return;
       for (const mm of [m - 1, m - 2]) { // este mes y el pasado (por si todavía no la anotas)
@@ -152,7 +153,11 @@ const Vencimientos = {
     const renta = this.gasto("renta");
     if (renta) lista.push({
       id: "renta", letra: "R", nombre: "Renta", dia: renta.venceDia || 1, orden: 1,
-      partes: () => [{ nombre: "Renta", monto: renta.monto, accion: { tipo: "pagoDeuda", deudaId: Plan.ID_DEUDA_RENTA } }]
+      partes: fecha => {
+        const rec = fecha ? Recibos.delMes("renta", fecha.slice(0, 7)) : null;
+        return [{ nombre: "Renta", monto: rec ? rec.monto : renta.monto, pagoId: "renta", admite: true, conRecibo: !!rec,
+                  accion: { tipo: "pagoDeuda", deudaId: Plan.ID_DEUDA_RENTA } }];
+      }
     });
     // Paso 5: las facturas de mis datos (luz, internet, teléfono y cualquier otro pago mensual) salen de una
     // sola lista y se calculan igual: el monto vigente ese día, el recibo si varía, y la cuota del plan si hay.

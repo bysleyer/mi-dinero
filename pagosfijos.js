@@ -241,7 +241,7 @@ const PagosFijos = {
     const meses = [-1, 0, 1].map(k => Resumen.aClave(new Date(a, m - 1 + k, 1)).slice(0, 7));
     const ya = Recibos.delMes(pagoId, mes);
     return `
-      <p class="ayuda">Escribe lo que dice el recibo${cuota ? `, <strong>con la cuota del plan (${dinero(cuota)}) incluida</strong>` : ""}.
+      <p class="ayuda">Escribe lo que dice el recibo${pagoId === "renta" ? " (solo la renta de ese mes; lo atrasado va aparte)" : ""}${cuota ? `, <strong>con la cuota del plan (${dinero(cuota)}) incluida</strong>` : ""}.
         Ese mes se usa este número; los meses que todavía no llegan se estiman con el promedio de tus últimos recibos.</p>` +
       campoMonto() + `
       <div class="campo">
@@ -252,7 +252,7 @@ const PagosFijos = {
         <label for="f-rc-vence">¿Qué día vence? <span class="ayuda">(la fecha que dice la factura)</span></label>
         <input id="f-rc-vence" type="date" value="${escapar((ya && ya.vence) || Recibos.venceDe(pagoId, mes, this.venceEstandar(pagoId, mes)))}">
       </div>
-      ${Recibos.admite(g) ? `<div class="campo">
+      ${Recibos.admite(g) && pagoId !== "renta" ? `<div class="campo">
         <label for="f-rc-atrasado">¿Trae saldo atrasado? <span class="ayuda">(opcional: lo que quedó sin pagar de antes, aparte del monto de arriba)</span></label>
         <input id="f-rc-atrasado" type="text" inputmode="decimal" placeholder="0.00" value="${ya && ya.atrasado ? redondear(ya.atrasado).toFixed(2) : ""}">
       </div>` : ""}
