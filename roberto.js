@@ -19,8 +19,8 @@ const Roberto = {
     entrada: ["🚶", "En la entrada"], fuera: ["🏠", "Se fue a casa"]
   },
 
-  leer() { return Almacen.leer("roberto") || {}; },
-  mensajes() { return (Almacen.leer("mensajesRoberto") || []).filter(m => !m.borrado); },
+  leer() { return Almacen.leerMapa("roberto"); },
+  mensajes() { return Almacen.leerLista("mensajesRoberto").filter(m => !m.borrado); },
   puedeEscribir() { return typeof Sync !== "undefined" && Sync.activo() && !Sync.soloVer(); },
 
   // ---------- Bajar sus archivos del repositorio de datos ----------
@@ -182,7 +182,7 @@ const Roberto = {
   enviar(texto, extra = {}) {
     texto = (texto || "").trim();
     if (!texto || !this.puedeEscribir()) return false;
-    const lista = Almacen.leer("mensajesRoberto") || [];
+    const lista = Almacen.leerLista("mensajesRoberto");
     const ahora = Almacen.ahora();
     lista.push({ id: Almacen.nuevoId(), texto: texto.slice(0, 600), creado: ahora, modificado: ahora, ...extra });
     Almacen.guardar("mensajesRoberto", lista); // se sube solo con la sincronización
@@ -196,7 +196,7 @@ const Roberto = {
     if (!p || !this.puedeEscribir()) return;
     const o = (p.opciones || []).find(x => x.id === id);
     if (!o) return;
-    const lista = Almacen.leer("mensajesRoberto") || [];
+    const lista = Almacen.leerLista("mensajesRoberto");
     const i = lista.map(m => !m.borrado && m.ref === p.desde && m.opcion).lastIndexOf(true);
     const ahora = Almacen.ahora(), texto = `Opción ${o.id}: ${o.texto}`.slice(0, 600);
     // Cambiar de opción antes de que la lea: se cambia la misma respuesta (no se manda otra)

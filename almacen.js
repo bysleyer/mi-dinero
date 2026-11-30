@@ -547,6 +547,20 @@ const Almacen = {
     return this.actualizarJornada(id, { borrado: true });
   },
 
+  // ---------- Datos dañados (copias que guardó guardarDanado/leer) ----------
+  // { clave: "texto original" } de todo lo que está en "midinero:dañado:<clave>"
+  leerDanados() {
+    const salida = {};
+    const p = this.prefijo + "dañado:";
+    try {
+      for (let n = 0; n < localStorage.length; n++) {
+        const k = localStorage.key(n);
+        if (k && k.startsWith(p)) salida[k.slice(p.length)] = localStorage.getItem(k);
+      }
+    } catch (e) { /* sin almacenamiento */ }
+    return salida;
+  },
+
   // ---------- Respaldo ----------
   // Todo lo guardado en este dispositivo, listo para descargar.
   exportarTodo() {
@@ -580,7 +594,13 @@ const Almacen = {
       rentaCargosDesde: this.leer("rentaCargosDesde"),
       prioridad: this.leer("prioridad"),
       acuerdoRenta: this.leerLista("acuerdoRenta"),
-      progreso: this.leer("progreso")
+      progreso: this.leer("progreso"),
+      // Lo que solo vive en este aparato pero no debe perderse al restaurar
+      liberado: this.leerMapa("liberado"),
+      cierres: this.leerMapa("cierres"),
+      avisosVistos: this.leerMapa("avisosVistos"),
+      // Copias de lo que la app no pudo leer (tipo incorrecto o texto roto): se guardan para que no se pierdan
+      dañados: this.leerDanados()
     };
   },
 
@@ -649,6 +669,12 @@ const Almacen = {
     guardar("acuerdoRenta", respaldo.acuerdoRenta || []);
     // XP: el respaldo se une con lo que ya hay (el XP nunca baja); un respaldo sin XP no lo toca
     if (respaldo.progreso) guardar("progreso", this.unirProgreso(this.leer("progreso"), respaldo.progreso));
+    // Solo de este aparato: un respaldo viejo (sin estas claves) no toca lo que ya hay
+    ["liberado", "cierres", "avisosVistos"].forEach(k => { if (respaldo[k]) guardar(k, respaldo[k]); });
+    // Copias de datos dañados: se guardan tal cual, sin pisar una copia que ya hubiera aquí
+    if (respaldo.dañados) Object.entries(respaldo.dañados).forEach(([k, t]) => {
+      try { if (typeof t === "string" && !localStorage.getItem(this.prefijo + "dañado:" + k)) localStorage.setItem(this.prefijo + "dañado:" + k, t); } catch (e) { ok = false; }
+    });
     if (respaldo.revision) guardar("revision", respaldo.revision);
     else this.borrar("revision");
     if (respaldo.datos) {

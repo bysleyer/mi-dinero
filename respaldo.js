@@ -77,13 +77,14 @@ const Respaldo = {
       if (r[k].some(x => !esObj(x))) return `La clave "${k}" del respaldo tiene elementos dañados (cada uno debe ser un registro).`;
     }
     const objetos = ["plan", "config", "futuro", "lineaTiempo", "escenarios", "dineroInicial", "revision",
-      "acuerdoSimulado", "prioridad", "progreso", "pagosMovidos"];
+      "acuerdoSimulado", "prioridad", "progreso", "pagosMovidos", "liberado", "cierres", "avisosVistos", "dañados"];
     for (const k of objetos) {
       if (hay(k) && !esObj(r[k])) return `La clave "${k}" del respaldo debe ser un registro, no ${Array.isArray(r[k]) ? "una lista" : "un valor suelto"}.`;
     }
     if (hay("pagosMovidos") && Object.values(r.pagosMovidos).some(v => !esObj(v))) {
       return 'La clave "pagosMovidos" del respaldo tiene entradas dañadas.';
     }
+    if (hay("dañados") && Object.values(r.dañados).some(v => typeof v !== "string")) return 'La clave "dañados" del respaldo debe traer textos.';
     if (hay("plan") && r.plan.sobres !== undefined && !esObj(r.plan.sobres)) return 'La clave "plan.sobres" del respaldo está dañada.';
     if (hay("dineroInicial") && !esNum(r.dineroInicial.monto)) return 'La clave "dineroInicial" del respaldo no trae un monto numérico.';
     if (hay("revision") && !esNum(r.revision.monto)) return 'La clave "revision" del respaldo no trae un monto numérico.';
@@ -373,9 +374,24 @@ const Respaldo = {
     if (typeof Papelera !== "undefined") Papelera.dibujar();
     if (typeof Candado !== "undefined") Candado.dibujar();
     if (typeof Sync !== "undefined") Sync.mostrarEstado();
+    this.mostrarDanados();
     $("respaldo-origen").textContent = Datos.origen === "ejemplo"
       ? "Estás usando datos de EJEMPLO. Carga tu mis-datos.json abajo."
       : "Estás usando tus propias cifras.";
+  },
+
+  // Aviso discreto: hay datos que la app no pudo leer (se guardaron aparte y van en el respaldo, clave "dañados")
+  mostrarDanados() {
+    const claves = Object.keys(Almacen.leerDanados());
+    let p = $("respaldo-danados");
+    if (!claves.length) { if (p) p.remove(); return; }
+    if (!p) {
+      p = document.createElement("p");
+      p.id = "respaldo-danados";
+      p.className = "nota-sobre";
+      $("respaldo-origen").after(p);
+    }
+    p.textContent = `Aviso: ${claves.length === 1 ? "1 dato no se pudo leer" : claves.length + " datos no se pudieron leer"} (${claves.join(", ")}). Se guardó una copia aparte y va dentro del respaldo que descargues, para que no se pierda.`;
   },
 
   // ---------- Avisos en la pantalla principal ----------
