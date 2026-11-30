@@ -54,6 +54,34 @@ const Almacen = {
     }
   },
 
+  // Copia aparte del texto original cuando una clave trae un tipo que no corresponde (una sola vez, como en leer())
+  guardarDanado(clave) {
+    try { const t = localStorage.getItem(this.prefijo + clave); if (t && !localStorage.getItem(this.prefijo + "dañado:" + clave)) localStorage.setItem(this.prefijo + "dañado:" + clave, t); } catch (e2) { /* nada */ }
+  },
+
+  // Lee una LISTA de registros: si lo guardado no es una lista (objeto, texto...) devuelve [] y conserva el original en "dañado:<clave>".
+  // Los elementos que no son registros (null, números...) se ignoran para que .filter(m => !m.borrado) no reviente.
+  leerLista(clave) {
+    const v = this.leer(clave);
+    if (v === null) return [];
+    if (!Array.isArray(v)) { this.guardarDanado(clave); return []; }
+    if (v.every(x => x && typeof x === "object")) return v;
+    this.guardarDanado(clave);
+    return v.filter(x => x && typeof x === "object");
+  },
+
+  // Igual para un MAPA { clave: valor } (objeto simple). Un mapa con valores que no son objetos solo conserva los buenos.
+  leerMapa(clave, deRegistros = false) {
+    const v = this.leer(clave);
+    if (v === null) return {};
+    if (typeof v !== "object" || Array.isArray(v)) { this.guardarDanado(clave); return {}; }
+    if (!deRegistros) return v;
+    const buenos = Object.entries(v).filter(([, x]) => x && typeof x === "object" && !Array.isArray(x));
+    if (buenos.length === Object.keys(v).length) return v;
+    this.guardarDanado(clave);
+    return Object.fromEntries(buenos);
+  },
+
   guardar(clave, valor) {
     try {
       localStorage.setItem(this.prefijo + clave, JSON.stringify(valor));
@@ -66,7 +94,7 @@ const Almacen = {
 
   // ---------- Sincronización (sincronizar.js) ----------
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
-  CLAVES_SIN_SYNC: ["sync", "metaSync", "config", "formato", "consejero", "roberto"],
+  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "roberto"],
   aplicandoSync: false,
 
   cambioParaSync(clave) {
@@ -79,7 +107,7 @@ const Almacen = {
     if (typeof Sync !== "undefined") Sync.programar();
   },
 
-  leerMetaSync() { return this.leer("metaSync") || {}; },
+  leerMetaSync() { return this.leerMapa("metaSync"); },
   guardarMetaSync(meta) { return this.guardar("metaSync", meta); },
 
   // La llave vive SOLO en este aparato (no va en respaldos ni en el archivo de GitHub)
@@ -110,7 +138,7 @@ const Almacen = {
     const version = this.leer("formato") || 1;
     if (version < 2) {
       // v2: cada movimiento lleva "modificado"
-      const lista = (this.leer("movimientos") || []).map(m => ({
+      const lista = (this.leerLista("movimientos")).map(m => ({
         ...m,
         id: m.id || this.nuevoId(),
         creado: m.creado || this.ahora(),
@@ -121,7 +149,7 @@ const Almacen = {
     // v3: se agregan las jornadas (clave nueva, no hay que convertir nada)
     if (version < 4) {
       // v4: los ingresos tienen tipo; los que ya existían quedan como "cheque"
-      const lista = (this.leer("movimientos") || []).map(m =>
+      const lista = (this.leerLista("movimientos")).map(m =>
         m.tipo === "ingreso" && !m.tipoIngreso ? { ...m, tipoIngreso: "cheque" } : m);
       this.guardar("movimientos", lista);
     }
@@ -130,7 +158,7 @@ const Almacen = {
 
   // ---------- Configuración ----------
   leerConfig() {
-    return { usarEjemplo: false, primerUso: null, ultimoRespaldo: null, ...(this.leer("config") || {}) };
+    return { usarEjemplo: false, primerUso: null, ultimoRespaldo: null, ...this.leerMapa("config") };
   },
 
   guardarConfig(cambios) {
@@ -139,7 +167,9 @@ const Almacen = {
 
   // ---------- Mis datos (cifras) ----------
   leerDatos() {
-    return this.leer("datos");
+    const d = this.leer("datos");
+    if (d !== null && (typeof d !== "object" || Array.isArray(d))) { this.guardarDanado("datos"); return null; } // no son cifras (objeto): se trata como "sin datos"
+    return d;
   },
 
   // Guarda mis cifras. Cada deuda recibe id, creado y modificado si no los tiene.
@@ -169,7 +199,7 @@ const Almacen = {
   // Los borrados se marcan con "borrado: true" en vez de eliminarse,
   // para que una futura sincronización sepa qué se borró en otro dispositivo.
   leerTodosLosMovimientos() {
-    return this.leer("movimientos") || [];
+    return this.leerLista("movimientos");
   },
 
   leerMovimientos() {
@@ -208,8 +238,8 @@ const Almacen = {
       ultimaSemanaApartada: null,
       extraProyeccion: 0
     };
-    const guardado = this.leer("plan") || {};
-    return { ...base, ...guardado, sobres: { ...base.sobres, ...(guardado.sobres || {}) } };
+    const guardado = this.leerMapa("plan");
+    return { ...base, ...guardado, sobres: { ...base.sobres, ...(guardado.sobres && typeof guardado.sobres === "object" ? guardado.sobres : {}) } };
   },
 
   guardarPlan(plan) {
@@ -236,7 +266,7 @@ const Almacen = {
 
   // ---------- Datos fijos (Bloque 17): cambios a mis cifras con fecha ----------
   leerCambiosDatos() {
-    return this.leer("cambiosDatos") || [];
+    return this.leerLista("cambiosDatos");
   },
 
   agregarCambioDatos(cambio) {
@@ -254,7 +284,7 @@ const Almacen = {
   // ---------- Gastos planeados (Bloque 15) ----------
   // Comprado = hay un gasto registrado con su planeadoId (no se guarda aparte: así no se duplica).
   leerTodosLosPlaneados() {
-    return this.leer("planeados") || [];
+    return this.leerLista("planeados");
   },
 
   leerPlaneados() {
@@ -282,8 +312,10 @@ const Almacen = {
   // El acuerdo de pago de la renta (antes en Datos fijos) se pasa aquí una sola vez.
   leerTodosLosPlanesDeuda() {
     let lista = this.leer("planesDeuda");
+    if (lista != null && !Array.isArray(lista)) { this.guardarDanado("planesDeuda"); lista = null; }
+    else if (lista) lista = this.leerLista("planesDeuda");
     if (lista == null) {
-      lista = (this.leer("acuerdoRenta") || []).filter(p => p.fecha && p.monto > 0).map(p => ({
+      lista = (this.leerLista("acuerdoRenta")).filter(p => p.fecha && p.monto > 0).map(p => ({
         id: this.nuevoId(), deudaId: "deudaRenta", monto: p.monto, frecuencia: "una", desde: p.fecha, hasta: p.fecha,
         creado: this.ahora(), modificado: this.ahora() }));
       this.guardar("planesDeuda", lista);
@@ -312,7 +344,7 @@ const Almacen = {
 
   // ---------- Deudas que agrego yo (ej.: un préstamo sin intereses que acepté) ----------
   leerTodasLasDeudasPropias() {
-    return this.leer("deudasPropias") || [];
+    return this.leerLista("deudasPropias");
   },
 
   leerDeudasPropias() {
@@ -335,7 +367,7 @@ const Almacen = {
 
   // ---------- Acuerdos y conversaciones por deuda (acuerdos.js) ----------
   leerTodosLosAcuerdos() {
-    return this.leer("acuerdos") || [];
+    return this.leerLista("acuerdos");
   },
 
   leerAcuerdos() {
@@ -360,7 +392,7 @@ const Almacen = {
 
   // ---------- Pagos fijos que agrego yo (Más → Pagos fijos: esenciales y suscripciones) ----------
   leerTodosLosPagosPropios() {
-    return this.leer("pagosPropios") || [];
+    return this.leerLista("pagosPropios");
   },
 
   leerPagosPropios() {
@@ -384,7 +416,7 @@ const Almacen = {
   // ---------- Recibos de pagos que varían (luz y los que marques "Varía cada mes") ----------
   // [{ id, pagoId, mes: "AAAA-MM", monto (total del recibo), creado, modificado, borrado? }]
   leerTodosLosRecibos() {
-    return this.leer("recibos") || [];
+    return this.leerLista("recibos");
   },
 
   leerRecibos() {
@@ -416,7 +448,7 @@ const Almacen = {
   },
 
   leerFuturo() {
-    return this.leer("futuro") || {};
+    return this.leerMapa("futuro");
   },
 
   guardarFuturo(cambios) {
@@ -426,7 +458,7 @@ const Almacen = {
   // ---------- Días libres planeados (Bloque 13) ----------
   // Separados de las faltas reales (jornadas de 0 horas). Los borrados se marcan.
   leerTodosLosDiasLibres() {
-    return this.leer("diasLibres") || [];
+    return this.leerLista("diasLibres");
   },
 
   leerDiasLibres() {
@@ -450,12 +482,12 @@ const Almacen = {
 
   // ---------- Pagos movidos (Bloque 12): solo fechas, no dinero ----------
   leerPagosMovidos() {
-    const todos = this.leer("pagosMovidos") || {};
+    const todos = this.leerMapa("pagosMovidos", true);
     return Object.fromEntries(Object.entries(todos).filter(([, v]) => !v.borrado));
   },
 
   guardarPagoMovido(clave, datos) {
-    const todos = this.leer("pagosMovidos") || {};
+    const todos = this.leerMapa("pagosMovidos", true);
     const momento = this.ahora();
     const antes = todos[clave] && !todos[clave].borrado ? todos[clave] : { creado: momento };
     todos[clave] = { ...antes, ...datos, clave, borrado: false, modificado: momento };
@@ -463,7 +495,7 @@ const Almacen = {
   },
 
   quitarPagoMovido(clave) {
-    const todos = this.leer("pagosMovidos") || {};
+    const todos = this.leerMapa("pagosMovidos", true);
     if (!todos[clave]) return true;
     todos[clave] = { clave, borrado: true, modificado: this.ahora() };
     return this.guardar("pagosMovidos", todos);
@@ -490,7 +522,7 @@ const Almacen = {
   // ---------- Jornadas (días trabajados; no son dinero) ----------
   // Igual que los movimientos: los borrados se marcan, no se eliminan.
   leerTodasLasJornadas() {
-    return this.leer("jornadas") || [];
+    return this.leerLista("jornadas");
   },
 
   leerJornadas() {
@@ -536,25 +568,27 @@ const Almacen = {
       futuro: this.leerFuturo(),
       planeados: this.leerTodosLosPlaneados(),
       cambiosDatos: this.leerCambiosDatos(),
-      simulaciones: this.leer("simulaciones") || [],
+      simulaciones: this.leerLista("simulaciones"),
       acuerdoSimulado: this.leer("acuerdoSimulado"),
       planesDeuda: this.leerTodosLosPlanesDeuda(),
       deudasPropias: this.leerTodasLasDeudasPropias(),
       pagosPropios: this.leerTodosLosPagosPropios(),
       recibos: this.leerTodosLosRecibos(),
-      notasConsejero: this.leer("notasConsejero") || [],
-      mensajesRoberto: this.leer("mensajesRoberto") || [],
+      notasConsejero: this.leerLista("notasConsejero"),
+      mensajesRoberto: this.leerLista("mensajesRoberto"),
       acuerdos: this.leerTodosLosAcuerdos(),
       rentaCargosDesde: this.leer("rentaCargosDesde"),
       prioridad: this.leer("prioridad"),
-      acuerdoRenta: this.leer("acuerdoRenta") || [],
+      acuerdoRenta: this.leerLista("acuerdoRenta"),
       progreso: this.leer("progreso")
     };
   },
 
   // Reemplaza TODO lo guardado por el contenido de un respaldo ya validado.
   // Si algo no se alcanza a guardar (almacenamiento lleno), vuelve a dejar todo como estaba y devuelve false.
-  // Las claves sincronizadas quedan con la fecha DEL RESPALDO (no "ahora"): un respaldo viejo no le gana a datos más nuevos de otro aparato.
+  // Con la sincronización puesta, la importación cuenta como un cambio NUEVO de este aparato (el aviso dice que reemplaza todo):
+  // los registros del respaldo llevan la hora de ahora y los que ya había y no vienen en el respaldo quedan marcados como
+  // borrados ("borrado": true, igual que cuando se borra uno), para que lo que sigue en GitHub no los vuelva a traer.
   reemplazarTodo(respaldo) {
     const config = this.leerConfig();
     const crudo = {};
@@ -563,30 +597,48 @@ const Almacen = {
     this.aplicandoSync = true;
     let ok = true;
     const guardar = (k, v) => { if (!this.guardar(k, v)) ok = false; };
+    const ahora = this.ahora();
+    const conSync = typeof Sync !== "undefined";
+    // Lista del respaldo + tombstones de lo que había y no viene (solo las listas que se sincronizan)
+    const lista = k => {
+      const nueva = respaldo[k] || [];
+      if (!conSync || !Sync.LISTAS.includes(k)) return nueva;
+      const traidos = new Set(nueva.map(x => x && x.id));
+      const sellados = nueva.map(x => x && typeof x === "object" ? { ...x, modificado: ahora } : x);
+      const borrados = this.leerLista(k).filter(x => x.id !== undefined && !traidos.has(x.id))
+        .map(x => ({ ...x, borrado: true, modificado: ahora }));
+      return [...sellados, ...borrados];
+    };
+    const mapa = (k, nuevo) => {
+      if (!conSync || !Sync.MAPAS.includes(k)) return nuevo;
+      const sellado = Object.fromEntries(Object.entries(nuevo).map(([c, x]) => [c, x && typeof x === "object" ? { ...x, modificado: ahora } : x]));
+      Object.entries(this.leerMapa(k, true)).forEach(([c, x]) => { if (!(c in sellado)) sellado[c] = { clave: c, borrado: true, modificado: ahora }; });
+      return sellado;
+    };
     try {
-    guardar("movimientos", respaldo.movimientos || []);
+    guardar("movimientos", lista("movimientos"));
     guardar("plan", respaldo.plan || {});
-    guardar("jornadas", respaldo.jornadas || []);
+    guardar("jornadas", lista("jornadas"));
     if (respaldo.lineaTiempo) guardar("lineaTiempo", respaldo.lineaTiempo);
     else this.borrar("lineaTiempo");
     if (respaldo.escenarios) guardar("escenarios", respaldo.escenarios);
     else this.borrar("escenarios");
     if (respaldo.dineroInicial) guardar("dineroInicial", respaldo.dineroInicial);
     else this.borrar("dineroInicial");
-    guardar("pagosMovidos", respaldo.pagosMovidos || {});
-    guardar("diasLibres", respaldo.diasLibres || []);
+    guardar("pagosMovidos", mapa("pagosMovidos", respaldo.pagosMovidos || {}));
+    guardar("diasLibres", lista("diasLibres"));
     guardar("futuro", respaldo.futuro || {});
-    guardar("planeados", respaldo.planeados || []);
-    guardar("cambiosDatos", respaldo.cambiosDatos || []);
-    guardar("simulaciones", respaldo.simulaciones || []);
-    guardar("deudasPropias", respaldo.deudasPropias || []);
-    guardar("pagosPropios", respaldo.pagosPropios || []);
-    guardar("recibos", respaldo.recibos || []);
-    guardar("notasConsejero", respaldo.notasConsejero || []);
-    guardar("mensajesRoberto", respaldo.mensajesRoberto || []);
-    guardar("acuerdos", respaldo.acuerdos || []);
+    guardar("planeados", lista("planeados"));
+    guardar("cambiosDatos", lista("cambiosDatos"));
+    guardar("simulaciones", lista("simulaciones"));
+    guardar("deudasPropias", lista("deudasPropias"));
+    guardar("pagosPropios", lista("pagosPropios"));
+    guardar("recibos", lista("recibos"));
+    guardar("notasConsejero", lista("notasConsejero"));
+    guardar("mensajesRoberto", lista("mensajesRoberto"));
+    guardar("acuerdos", lista("acuerdos"));
     // Respaldo viejo con acuerdo de renta: se pasa a "Planear pagos" al leerlo
-    if (respaldo.planesDeuda) guardar("planesDeuda", respaldo.planesDeuda);
+    if (respaldo.planesDeuda) guardar("planesDeuda", lista("planesDeuda"));
     else { this.borrar("planesDeuda"); if (respaldo.acuerdoRenta && respaldo.acuerdoRenta.length) guardar("acuerdoRenta", respaldo.acuerdoRenta); }
     if (respaldo.acuerdoSimulado) guardar("acuerdoSimulado", respaldo.acuerdoSimulado);
     else this.borrar("acuerdoSimulado");
@@ -610,10 +662,13 @@ const Almacen = {
       ultimoRespaldo: config.ultimoRespaldo
     });
     guardar("formato", respaldo.versionFormato || 1);
-    // Fecha de cada dato sincronizado = la del respaldo (si no la trae, vacía: cualquier dato del otro aparato gana)
+    // Cada valor sincronizado queda con la hora de ahora y anotado como "reemplazado": al sincronizar gana completo,
+    // sin mezclarse campo por campo con lo que hubiera en GitHub
     const meta = this.leerMetaSync();
-    (typeof Sync !== "undefined" ? Sync.VALORES : []).forEach(k => { if (this.leer(k) !== null) meta[k] = respaldo.creado || ""; });
+    const reemplazo = {};
+    (conSync ? Sync.VALORES : []).forEach(k => { if (this.leer(k) !== null) { meta[k] = ahora; reemplazo[k] = ahora; } });
     guardar("metaSync", meta);
+    guardar("reemplazoSync", reemplazo);
     } finally { this.aplicandoSync = antes; }
     if (!ok) {
       try {
@@ -623,6 +678,7 @@ const Almacen = {
       return false;
     }
     this.migrar();
+    if (conSync) Sync.programar();
     return true;
   },
 

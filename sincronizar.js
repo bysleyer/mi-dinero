@@ -4,7 +4,8 @@
  * - Cada aparato baja el archivo, lo COMBINA con lo suyo y lo vuelve a subir:
  *     listas (movimientos, jornadas, ...): por "id", gana el registro con "modificado" más reciente;
  *     lo borrado queda marcado ("borrado") y se borra en todos lados;
- *     lo demás (mis cifras, plan, sobres...): gana lo que se cambió más recientemente.
+ *     lo demás (mis cifras, plan, sobres...): se combina CAMPO POR CAMPO contra lo último que se sincronizó (baseSync):
+ *       cada lado conserva lo que él cambió; solo si los dos cambiaron el mismo campo gana el más reciente.
  * - La llave (token) se guarda SOLO en este aparato: nunca va en el archivo ni en los respaldos.
  * - Modo "Solo ver": baja los datos tal cual, nunca sube nada y muestra la vista "¿Se puede comprar?".
  * Todo se guarda con almacen.js.
@@ -14,6 +15,8 @@ const Sync = {
   LISTAS: ["movimientos", "jornadas", "planeados", "diasLibres", "cambiosDatos", "planesDeuda", "deudasPropias", "pagosPropios", "recibos", "simulaciones", "notasConsejero", "acuerdos", "mensajesRoberto"],
   VALORES: ["datos", "plan", "revision", "lineaTiempo", "escenarios", "dineroInicial", "futuro", "rentaCargosDesde", "acuerdoSimulado", "prioridad"],
   MAPAS: ["pagosMovidos"], // { clave: { ..., modificado, borrado? } }
+  // Valores que son una "foto" completa (no se mezclan campo por campo): gana el más reciente
+  ATOMICOS: ["revision", "lineaTiempo", "dineroInicial", "rentaCargosDesde"],
 
   config() { return Almacen.leerSync(); },
   activo() { const c = this.config(); return !!(c && c.repo && c.token); },
@@ -86,10 +89,40 @@ const Sync = {
   local() {
     const meta = Almacen.leerMetaSync();
     const listas = {}, valores = {}, mapas = {};
-    this.LISTAS.forEach(k => { listas[k] = Almacen.leer(k) || []; });
+    this.LISTAS.forEach(k => { listas[k] = Almacen.leerLista(k); });
     this.VALORES.forEach(k => { const v = Almacen.leer(k); if (v !== null) valores[k] = { valor: v, modificado: meta[k] || "" }; });
-    this.MAPAS.forEach(k => { mapas[k] = Almacen.leer(k) || {}; });
-    return { listas, valores, mapas };
+    this.MAPAS.forEach(k => { mapas[k] = Almacen.leerMapa(k, true); });
+    return { listas, valores, mapas, base: Almacen.leerMapa("baseSync"), reemplazo: Almacen.leerMapa("reemplazoSync") };
+  },
+
+  igual(a, b) { return JSON.stringify(a) === JSON.stringify(b); },
+  esObjeto(x) { return !!x && typeof x === "object" && !Array.isArray(x); },
+  esListaConId(x) { return Array.isArray(x) && x.every(e => this.esObjeto(e) && typeof e.id === "string"); },
+
+  // Mezcla de 3 vías: b = lo último sincronizado, l = lo de este aparato, r = lo de GitHub.
+  // Si solo un lado cambió, gana ese; si cambiaron los dos, se baja a los campos (objetos) o a los registros por id (listas de deudas);
+  // si los dos cambiaron el mismo dato, gana el más reciente (tl / tr). Sin "b" (nunca se ha sincronizado) lo que solo está en un lado se conserva.
+  fusionar(b, l, r, tl, tr) {
+    if (this.igual(l, r)) return l;
+    if (this.igual(l, b)) return r;
+    if (this.igual(r, b)) return l;
+    if (this.esObjeto(l) && this.esObjeto(r)) {
+      const bb = this.esObjeto(b) ? b : {}, out = {};
+      [...new Set([...Object.keys(l), ...Object.keys(r)])].forEach(k => {
+        const v = this.fusionar(bb[k], l[k], r[k], tl, tr);
+        if (v !== undefined) out[k] = v;
+      });
+      return out;
+    }
+    // Listas de registros con id (ej. mis deudas): solo con base, para saber si algo se quitó a propósito
+    if (Array.isArray(b) && this.esListaConId(l) && this.esListaConId(r) && this.esListaConId(b)) {
+      const pb = new Map(b.map(e => [e.id, e])), pl = new Map(l.map(e => [e.id, e])), pr = new Map(r.map(e => [e.id, e]));
+      const ids = [...new Set([...l.map(e => e.id), ...r.map(e => e.id)])];
+      return ids.map(id => this.fusionar(pb.get(id), pl.get(id), pr.get(id), tl, tr)).filter(e => e !== undefined);
+    }
+    // Los dos cambiaron lo mismo: gana el más reciente (si empatan, el mismo para todos los aparatos)
+    const gl = tl !== tr ? tl > tr : JSON.stringify(l) > JSON.stringify(r);
+    return gl ? l : r;
   },
 
   combinar(loc, rem) {
@@ -113,8 +146,20 @@ const Sync = {
         if (w === r && JSON.stringify(l.valor) !== JSON.stringify(r.valor)) delOtro++;
         return;
       }
-      if (r && (!l || r.modificado > l.modificado)) { out.valores[k] = r; if (!l || JSON.stringify(l.valor) !== JSON.stringify(r.valor)) delOtro++; }
-      else if (l) out.valores[k] = l;
+      if (!l || !r) {
+        if (r) { out.valores[k] = r; delOtro++; } else if (l) out.valores[k] = l;
+        return;
+      }
+      // Lo que se importó desde un respaldo en este aparato gana completo mientras no haya algo más nuevo en GitHub
+      if ((loc.reemplazo || {})[k] && l.modificado >= r.modificado) { out.valores[k] = l; return; }
+      if (this.ATOMICOS.includes(k)) {
+        if (r.modificado > l.modificado) { out.valores[k] = r; if (!this.igual(l.valor, r.valor)) delOtro++; } else out.valores[k] = l;
+        return;
+      }
+      const v = this.fusionar((loc.base || {})[k], l.valor, r.valor, l.modificado, r.modificado);
+      if (this.igual(v, r.valor)) { out.valores[k] = r; if (!this.igual(l.valor, r.valor)) delOtro++; }
+      else if (this.igual(v, l.valor)) out.valores[k] = l;
+      else { out.valores[k] = { valor: v, modificado: l.modificado > r.modificado ? l.modificado : r.modificado }; delOtro++; }
     });
     this.MAPAS.forEach(k => {
       const m = { ...(loc.mapas[k] || {}) };
@@ -188,6 +233,11 @@ const Sync = {
           const r = await this.subir(archivo, sha);
           if (r.conflicto) continue; // otro aparato subió justo ahora: se vuelve a combinar
         }
+        // Lo sincronizado queda como base para la próxima mezcla campo por campo
+        const base = {};
+        this.VALORES.forEach(k => { if (combinado.valores[k]) base[k] = combinado.valores[k].valor; });
+        Almacen.guardar("baseSync", base);
+        Almacen.guardar("reemplazoSync", {});
         estado("Al día");
         Almacen.guardarSync({ resumen: { bajo: delOtro, subio: !iguales, de: (remoto && remoto.aparato) || "" } });
         this._reintentos = 0;
