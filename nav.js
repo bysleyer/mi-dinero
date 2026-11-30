@@ -230,16 +230,8 @@ const Nav = {
     document.querySelectorAll("[data-deuda]").forEach(b => b.setAttribute("aria-checked", b.dataset.deuda === id));
     $("hoja-deudas").classList.remove("con-error");
     if (/deuda/.test($("hoja-error").textContent)) $("hoja-error").textContent = "";
-    // La renta: hay que saber si es la del mes que viene o lo atrasado
-    const renta = id === Plan.ID_DEUDA_RENTA;
-    if (renta) {
-      $("hoja-renta-para").innerHTML = '<option value="">Elige…</option>' +
-        Proyeccion.rentaMeses(hoy(), Jornadas.sumarDias(hoy(), 62)).filter(c => c.pendiente > 0.005).slice(0, 2).map(c => {
-          const mes = Jornadas.aFecha(c.fecha).toLocaleDateString("es", { month: "long" });
-          return `<option value="${c.fecha}">Renta de ${mes} (vence el ${fechaCorta(c.fecha)})</option>`;
-        }).join("") + '<option value="atrasada">Renta atrasada (lo que ya debías)</option>';
-    }
-    $("hoja-renta-campo").hidden = !renta;
+    // La deuda de la renta es solo lo atrasado; la renta del mes va en "Lo que viene" o en Gasté
+    $("hoja-renta-campo").hidden = true;
     this.ponerRapidosHoja();
     this.textoBotonHoja();
   },
@@ -415,9 +407,8 @@ const Nav = {
     // Deuda
     const deudaId = this.deudaHoja;
     if (!deudaId) return this.errorHoja("Elige a cuál deuda le pagaste.", "deuda");
-    const renta = !$("hoja-renta-campo").hidden ? $("hoja-renta-para").value : "";
-    if (!$("hoja-renta-campo").hidden && !renta) return this.errorHoja("Elige para qué es: la renta del mes que viene o la renta atrasada.", "renta");
-    const saldo = Datos.saldoDeuda(deudaId);
+    const renta = deudaId === Plan.ID_DEUDA_RENTA ? "atrasada" : "";
+    const saldo = Datos.saldoDeudaVista(deudaId);
     if (monto > saldo + 0.005) return this.errorHoja(`El monto es mayor que lo que debes en esa deuda (${dinero(saldo)}).`, "monto");
     this.cerrarHoja();
     abrirFormulario("pagoDeuda", { selector: true, monto, fecha, deudaId });
