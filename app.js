@@ -35,7 +35,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 119, fecha: "30 nov 2026" };
+const VERSION_APP = { numero: 120, fecha: "30 nov 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -209,7 +209,8 @@ const Datos = {
   // Saldo para MOSTRAR: en la renta no resta lo pagado por adelantado (la renta de un mes que todavía no se carga)
   saldoDeudaVista(deudaId) {
     const s = this.saldoDeuda(deudaId);
-    return deudaId === "deudaRenta" ? redondear(s + Proyeccion.rentaAdelantada()) : s;
+    // proyeccion.js se carga después de app.js: en el primer pintado todavía no existe (se corrige en cuanto carga)
+    return deudaId === "deudaRenta" && typeof Proyeccion !== "undefined" ? redondear(s + Proyeccion.rentaAdelantada()) : s;
   },
 
   // Saldo que se reparte con lo que sobra: en la renta, solo lo ATRASADO (la renta del mes va en la cuenta)
