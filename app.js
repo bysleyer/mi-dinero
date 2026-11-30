@@ -224,8 +224,8 @@ const Datos = {
     const eventos = Almacen.leerMovimientos()
       .filter(m => m.deudaId === deudaId && (m.tipo === "pagoDeuda" || m.tipo === "ajuste"))
       .map((m, i) => ({ clave: m.fecha + "|" + (m.creado || ""), i, m }));
-    // Los cargos de renta entran en su fecha (antes que los movimientos de ese día, por la clave vacía)
-    if (deudaId === "deudaRenta") this.cargosRenta().forEach((c, i) => eventos.push({ clave: c.fecha + "|", i: -1 - i, cargo: c.monto }));
+    // Los cargos de renta entran el día que llega la factura (c.cargo), antes que los movimientos de ese día (clave vacía)
+    if (deudaId === "deudaRenta") this.cargosRenta().forEach((c, i) => eventos.push({ clave: (c.cargo || c.fecha) + "|", i: -1 - i, cargo: c.monto }));
     eventos.sort((x, y) => x.clave < y.clave ? -1 : x.clave > y.clave ? 1 : x.i - y.i);
     let saldo = deuda.monto;
     for (const e of eventos) {
