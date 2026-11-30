@@ -90,6 +90,9 @@ const Nav = {
       $("hoja-monto").value = "";
       $("hoja-nota").value = "";
       $("hoja-horas").value = "";
+      $("hoja-efectivo").value = "";
+      $("hoja-proceso").setAttribute("aria-pressed", "false");
+      $("hoja-extra-gasto").open = false;
       this.categoriaHoja = "";
       this.categoriaAuto = false;
       this.deudaHoja = "";
@@ -136,6 +139,7 @@ const Nav = {
     "Casa": '<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
     "Salud": '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
     "Ropa": '<path d="M8.5 3.5 4 6l1.8 4 2.2-1v11.5h8V9l2.2 1L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/>',
+    "Comisiones": '<path d="M4 7h16v10H4z"/><path d="M4 11h16"/><path d="M8 15h3"/>',
     "Otros": '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'
   },
 
@@ -147,6 +151,8 @@ const Nav = {
     $("hoja-ingreso").hidden = t !== "ingreso";
     $("hoja-deuda-campo").hidden = t !== "pagoDeuda";
     $("hoja-renta-campo").hidden = true;
+    $("hoja-extra-gasto").hidden = t !== "gasto";
+    $("hoja-efectivo").closest(".campo").hidden = false; // al editar se esconde (el efectivo solo se anota al crear el gasto)
     $("hoja-fecha").hidden = t === "colchon";
     if (t === "colchon") $("hoja-fecha-campo").hidden = true;
     else if (this.fechaModo === "otro") $("hoja-fecha-campo").hidden = false;
@@ -253,6 +259,11 @@ const Nav = {
       $("hoja-ingreso").classList.add("editando"); // un otro ingreso no se cambia a cheque desde aquí (para eso está "Cambiar a Cheque")
     } else this.elegirCategoriaHoja(m.categoria || "Otros", false);
     $("hoja-frecuentes").hidden = true;
+    if (m.tipo === "gasto") {
+      $("hoja-efectivo").closest(".campo").hidden = true;
+      $("hoja-proceso").setAttribute("aria-pressed", m.pendiente ? "true" : "false");
+      $("hoja-extra-gasto").open = !!m.pendiente;
+    }
     const ayer = Jornadas.sumarDias(hoy(), -1);
     if (m.fecha === hoy()) this.ponerFechaHoja("hoy");
     else if (m.fecha === ayer) this.ponerFechaHoja("ayer");
@@ -268,9 +279,9 @@ const Nav = {
     const monto = redondear(Number($("hoja-monto").value));
     const nota = $("hoja-nota").value.trim();
     const valores = { monto, fecha: this.fechaHoja(), nota: nota || undefined };
-    if (m.tipo === "gasto") valores.categoria = this.categoriaHoja;
+    if (m.tipo === "gasto") { valores.categoria = this.categoriaHoja; valores.pendiente = $("hoja-proceso").getAttribute("aria-pressed") === "true"; }
     const igual = valores.monto === m.monto && valores.fecha === m.fecha && (valores.nota || "") === (m.nota || "") &&
-      (m.tipo !== "gasto" || valores.categoria === m.categoria);
+      (m.tipo !== "gasto" || (valores.categoria === m.categoria && valores.pendiente === !!m.pendiente));
     this.cerrarHoja();
     if (igual) return Pantalla.aviso("No cambiaste nada");
     const antes = editarMovimiento(id, valores);
@@ -320,8 +331,13 @@ const Nav = {
   },
 
   // El botón dice lo que va a guardar, o lo que falta (y se ve apagado)
+  // v113 · Lo que de verdad se guarda: el monto menos lo que te dieron en efectivo
+  efectivoHoja() {
+    const m = Number($("hoja-monto").value), ef = Number(($("hoja-efectivo").value || "").replace(",", "."));
+    return this.tipoHoja() === "gasto" && !this.editando && ef > 0 && ef < m ? redondear(ef) : 0;
+  },
   textoBotonHoja() {
-    const m = Number($("hoja-monto").value);
+    const m = Number($("hoja-monto").value) - this.efectivoHoja();
     const b = $("hoja-continuar");
     const falta = this.faltaHoja();
     b.classList.toggle("falta", !!falta);
@@ -376,8 +392,13 @@ const Nav = {
     }
     if (t === "gasto") {
       if (!this.categoriaHoja) return this.errorHoja("Elige una categoría.", "categoria");
+      const efTxt = $("hoja-efectivo").value.trim().replace(",", ".");
+      if (efTxt !== "" && !(Number(efTxt) >= 0)) return this.errorHoja("Lo que te dieron en efectivo debe ser un número.", "monto");
+      if (Number(efTxt) >= monto) return this.errorHoja("Lo que te dieron en efectivo debe ser menos que el monto. Si te lo dieron todo, no hay gasto que anotar.", "monto");
+      const proceso = $("hoja-proceso").getAttribute("aria-pressed") === "true";
       this.cerrarHoja();
-      abrirFormulario("gasto", { selector: true, monto, fecha, categoria: this.categoriaHoja, nota: nota || undefined });
+      abrirFormulario("gasto", { selector: true, monto, fecha, categoria: this.categoriaHoja, nota: nota || undefined,
+        efectivo: efTxt !== "" ? Number(efTxt) : undefined, pendiente: proceso });
       return $("formulario").requestSubmit();
     }
     if (t === "ingreso") {
@@ -499,6 +520,11 @@ const Nav = {
       if (/monto/.test($("hoja-error").textContent)) $("hoja-error").textContent = "";
       this.textoBotonHoja();
     });
+    $("hoja-efectivo").addEventListener("input", () => {
+      $("hoja-monto").closest(".campo").classList.remove("con-error");
+      if (/efectivo|monto/.test($("hoja-error").textContent)) $("hoja-error").textContent = "";
+      this.textoBotonHoja();
+    });
     // El fondo se encoge mientras hay una hoja abierta (como en el iPhone), desde donde estás mirando
     this.arrastreHoja();
     // Teclado abierto: la hoja queda pegada al teclado.
@@ -535,6 +561,11 @@ const Nav = {
       if (c) {
         this.elegirCategoriaHoja(c.dataset.hojaCat, false);
         return this.textoBotonHoja();
+      }
+      if (e.target.closest("#hoja-proceso")) {
+        const p = $("hoja-proceso");
+        p.setAttribute("aria-pressed", p.getAttribute("aria-pressed") === "true" ? "false" : "true");
+        return;
       }
       const fr = e.target.closest("[data-frec-nota]");
       if (fr) {

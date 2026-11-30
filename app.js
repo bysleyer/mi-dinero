@@ -35,7 +35,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 112, fecha: "23 nov 2026" };
+const VERSION_APP = { numero: 113, fecha: "30 nov 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -215,10 +215,17 @@ const Datos = {
 // ---------- Formularios ----------
 // Orden = orden de los cuadritos de la hoja del + (4 por fila; "Otros" al final, a lo ancho)
 const CATEGORIAS = ["Comida", "Súper", "Comida a domicilio", "Bebidas", "Transporte", "Hijos", "Casa", "Salud",
-                    "Ropa", "Teléfono", "Luz", "Internet", "Otros"];
+                    "Ropa", "Teléfono", "Luz", "Internet", "Comisiones", "Otros"];
 // Las que salen de lo apartado para comida cada semana (el súper es comida). "Comida a domicilio" NO: cuenta contra tu Libre.
 const CATEGORIAS_COMIDA = ["Comida", "Súper"];
 const esComida = categoria => CATEGORIAS_COMIDA.includes(categoria);
+
+// v113 · Lo que de verdad se guarda: el monto menos lo que te dieron en efectivo (solo en "Gasté")
+function montoQueSeGuarda() {
+  const m = Number($("f-monto").value);
+  const ef = $("f-efectivo") ? Number($("f-efectivo").value) : 0;
+  return ef > 0 && ef < m ? redondear(m - ef) : m;
+}
 
 const campoMonto = () => `
   <div class="campo campo-monto">
@@ -289,6 +296,14 @@ const Formularios = {
       <div class="campo">
         <label for="f-nota">Nota <span class="opcional">(opcional)</span></label>
         <input id="f-nota" type="text" maxlength="80">
+      </div>
+      <div class="campo">
+        <label for="f-efectivo">Me dieron en efectivo <span class="opcional">(opcional)</span></label>
+        <div class="monto-caja"><span class="monto-signo" aria-hidden="true">$</span><input id="f-efectivo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+        <p class="ayuda">Si te devolvieron o te dieron parte en efectivo, solo se anota tu parte.</p>
+      </div>
+      <div class="campo pf-sino">
+        <label for="f-pendiente"><input id="f-pendiente" type="checkbox"> Todavía está en proceso en el banco</label>
       </div>` + campoFecha() + `<div id="f-efecto" class="f-efecto" hidden></div>`,
     // Antes de guardar: cuánto le agrega este gasto a lo que falta (solo un gasto nuevo; no "Ya lo pagué" / "Ya lo compré")
     alCambiar() {
@@ -296,7 +311,7 @@ const Formularios = {
       this._t = setTimeout(() => {
         const caja = $("f-efecto");
         if (!caja) return;
-        const monto = Number($("f-monto").value), fecha = $("f-fecha").value;
+        const monto = montoQueSeGuarda(), fecha = $("f-fecha").value;
         const factura = Plan.CATEGORIAS_SERVICIOS.includes($("f-categoria").value);
         if (formularioExtra || !(monto > 0) || !fecha || factura) { caja.hidden = true; return; }
         // Comida y transporte ya están apartados en la cuenta: solo cuenta lo que pasa de lo apartado
@@ -330,6 +345,20 @@ const Formularios = {
       base.categoria = categoria;
       const nota = $("f-nota").value.trim();
       if (nota) base.nota = nota;
+      // v113 · Si te dieron parte en efectivo, solo cuenta tu parte (queda anotado cuánto fue en total)
+      const efTxt = $("f-efectivo") ? $("f-efectivo").value.trim() : "";
+      if (efTxt !== "") {
+        const ef = redondear(Number(efTxt));
+        if (!(ef >= 0)) return { error: "Lo que te dieron en efectivo no puede ser negativo." };
+        if (ef > 0) {
+          if (ef >= base.monto) return { error: "Lo que te dieron en efectivo debe ser menos que el monto. Si te lo dieron todo, no hay gasto que anotar." };
+          base.montoTotal = base.monto;
+          base.efectivoRecibido = ef;
+          base.monto = redondear(base.monto - ef);
+        }
+      }
+      // v113 · Cargo que el banco todavía no asienta
+      if ($("f-pendiente") && $("f-pendiente").checked) base.pendiente = true;
       return base;
     }
   },
@@ -497,6 +526,8 @@ function abrirFormulario(tipo, valores = {}) {
     $("f-categoria").value = valores.categoria;
   }
   if (valores.nota && $("f-nota")) $("f-nota").value = valores.nota;
+  if (valores.efectivo > 0 && $("f-efectivo")) $("f-efectivo").value = valores.efectivo;
+  if (valores.pendiente && $("f-pendiente")) $("f-pendiente").checked = true;
   if (valores.monto != null) $("f-monto").value = redondear(valores.monto).toFixed(2);
   if (valores.fecha && $("f-fecha")) $("f-fecha").value = valores.fecha;
   if (valores.horas != null && $("f-horas")) $("f-horas").value = valores.horas;
@@ -518,7 +549,7 @@ function limpiarErrorForm() {
 // "Guardar $5.00" (y "Guardar $12.00 en Transporte"): el botón dice lo que va a guardar
 function ponerTextoGuardar() {
   const b = $("formulario").querySelector("button[type=submit]");
-  const m = $("f-monto") ? Number($("f-monto").value) : NaN;
+  const m = $("f-monto") ? (formularioAbierto === "gasto" ? montoQueSeGuarda() : Number($("f-monto").value)) : NaN;
   if (!["gasto", "transporte"].includes(formularioAbierto) || !(m > 0)) { b.textContent = "Guardar"; return; }
   const cat = formularioAbierto === "gasto" && $("f-categoria") ? $("f-categoria").value : "";
   b.textContent = `Guardar ${dinero(m)}${cat ? ` en ${cat}` : ""}`;
@@ -581,6 +612,17 @@ async function guardarFormulario(evento) {
   if (mov.error) return mostrarError(mov.error);
 
   if (formularioExtra) Object.assign(mov, formularioExtra);
+  // v113 · Cheque con horas: si el monto se aleja mucho de lo esperado, o parece tener dos números cambiados de lugar, se pregunta
+  if (mov.tipo === "ingreso" && mov.tipoIngreso === "cheque" && mov.estimado != null) {
+    const aviso = avisoDeCheque(mov.monto, mov.estimado);
+    if (aviso) {
+      const si = aviso.sugerido != null ? `Sí, usar ${dinero(aviso.sugerido)}` : "Sí, es correcto";
+      const no = aviso.sugerido != null ? `No, dejar ${dinero(mov.monto)}` : "Volver a revisarlo";
+      const acepto = await preguntar(aviso.texto, si, no);
+      if (aviso.sugerido != null) { if (acepto) mov.monto = aviso.sugerido; }
+      else if (!acepto) return; // "Volver a revisarlo": el formulario sigue abierto
+    }
+  }
   // ¿Ya estaba dentro de lo que contaste al corregir tu dinero? Así no se cuenta dos veces.
   const inicial = ["ingreso", "gasto", "pagoDeuda"].includes(mov.tipo) && Dinero.podriaEstarIncluido(mov.fecha);
   const textoInicial = inicial ? (() => {
@@ -608,6 +650,35 @@ async function guardarFormulario(evento) {
   if (f.avisoDespues) Pantalla.aviso(f.avisoDespues(mov), 4000);
 }
 
+// v113 · ¿El cheque escrito se parece a lo que la app esperaba para esas horas? Los cheques normales se alejan hasta ~$10
+// (tarifa, horas extra, retenciones), así que solo se avisa si: dos números parecen cambiados de lugar (1,398.70 en vez de 1,389.70)
+// o la diferencia es enorme. Devuelve null si todo está bien.
+const CHEQUE_DIF_NORMAL = 8, CHEQUE_DIF_ENORME = 100, CHEQUE_SUGERIDO_MAX = 2;
+function avisoDeCheque(monto, estimado) {
+  const dif = Math.abs(monto - estimado);
+  if (dif <= CHEQUE_DIF_NORMAL) return null;
+  const dig = monto.toFixed(2).replace(".", "");
+  let mejor = null;
+  for (let i = 0; i < dig.length - 1; i++) {
+    if (dig[i] === dig[i + 1]) continue;
+    const v = Number(dig.slice(0, i) + dig[i + 1] + dig[i] + dig.slice(i + 2)) / 100;
+    const d = Math.abs(v - estimado);
+    if (d <= CHEQUE_SUGERIDO_MAX && (!mejor || d < mejor.d)) mejor = { v, d };
+  }
+  const base = `Escribiste ${dinero(monto)}, pero para esas horas la app esperaba unos ${dinero(estimado)} (${dinero(redondear(dif))} de diferencia).`;
+  if (mejor) return { sugerido: redondear(mejor.v), texto: `${base}\n¿Se cambiaron dos números de lugar? ¿Quisiste escribir ${dinero(mejor.v)}?` };
+  if (dif >= CHEQUE_DIF_ENORME) return { sugerido: null, texto: `${base}\n¿Está bien el monto?` };
+  return null;
+}
+
+// v113 · "Ya se asentó": el banco ya lo cobró; deja de estar "en proceso" (si cambió el monto, se toca Editar)
+function asentarMovimiento(id) {
+  if (!Almacen.actualizarMovimiento(id, { pendiente: undefined })) return Pantalla.aviso("No se pudo guardar en este dispositivo.");
+  Pantalla.actualizar();
+  avisarCambioMovimientos();
+  Pantalla.aviso("Listo: ya no está en proceso. Si el banco lo asentó con otro monto, toca Editar.", 5000);
+}
+
 // v104 · Editar: los gastos (de las categorías de la lista) y los "otros ingresos". Los cheques, los pagos de deuda,
 // el colchón y los ajustes de saldo siguen con borrar y volver a anotar (mueven horas y saldos de deudas).
 function esEditable(m) {
@@ -621,7 +692,7 @@ function esEditable(m) {
 function editarMovimiento(id, valores) {
   const viejo = Almacen.leerMovimientos().find(m => m.id === id);
   if (!viejo || !esEditable(viejo)) return null;
-  const antes = { monto: viejo.monto, fecha: viejo.fecha, categoria: viejo.categoria, nota: viejo.nota };
+  const antes = { monto: viejo.monto, fecha: viejo.fecha, categoria: viejo.categoria, nota: viejo.nota, pendiente: viejo.pendiente };
   const nuevo = { ...viejo, ...valores };
   if (!nuevo.nota) delete nuevo.nota;
   Plan.moverSobreRenta(viejo.descontadoSobreRenta || 0);
@@ -630,7 +701,7 @@ function editarMovimiento(id, valores) {
   const dRenta = Plan.cuantoDescontarDeRenta(nuevo), dServ = Plan.cuantoDescontarDeServicios(nuevo);
   const cambios = { monto: nuevo.monto, fecha: nuevo.fecha, categoria: nuevo.categoria, nota: nuevo.nota,
                     descontadoSobreRenta: dRenta > 0 ? dRenta : undefined, descontadoSobreServicios: dServ > 0 ? dServ : undefined,
-                    editado: true };
+                    pendiente: nuevo.pendiente ? true : undefined, editado: true };
   if (!Almacen.actualizarMovimiento(id, cambios)) {
     // No se pudo guardar: los sobres quedan como estaban
     Plan.moverSobreRenta(-(viejo.descontadoSobreRenta || 0));
@@ -811,13 +882,16 @@ function filaMovimiento(m) {
   const esOtro = esIngreso && !esCheque(m);
   const titulo = m.tipo === "gasto" ? `Gasto · ${m.categoria}` : esOtro ? "Otro ingreso" : NOMBRES_TIPO[m.tipo];
   const editable = esEditable(m);
-  const detalle = [fechaCorta(m.fecha), m.nota, m.estimado != null && !esOtro ? textoComparacion(m) : ""]
+  const detalle = [fechaCorta(m.fecha), m.nota, m.pendiente ? "en proceso" : "",
+    m.efectivoRecibido ? `te dieron ${dinero(m.efectivoRecibido)} en efectivo (total ${dinero(m.montoTotal)})` : "",
+    m.estimado != null && !esOtro ? textoComparacion(m) : ""]
     .filter(Boolean).map(escapar).join(" · ");
   return `
             <li>
               <div class="mov-info">
                 <div class="mov-tipo">${escapar(titulo)}</div>
                 <div class="mov-detalle">${detalle}</div>
+                ${m.pendiente ? `<button class="enlace cambiar-tipo" data-asentar="${m.id}">Ya se asentó</button>` : ""}
                 ${editable ? `<button class="enlace cambiar-tipo" data-editar="${m.id}" aria-label="Editar ${escapar(titulo)} de ${dinero(m.monto)}">Editar</button>` : ""}
                 ${esIngreso ? `<button class="enlace cambiar-tipo" data-cambiar-tipo="${m.id}">${esOtro ? "Cambiar a Cheque" : "Cambiar a Otro ingreso"}</button>` : ""}
               </div>
@@ -1008,6 +1082,8 @@ try {
     if (c) cambiarTipoIngreso(c.dataset.cambiarTipo);
     const ed = e.target.closest("[data-editar]");
     if (ed) Nav.editarMovimiento(ed.dataset.editar);
+    const asentado = e.target.closest("[data-asentar]");
+    if (asentado) asentarMovimiento(asentado.dataset.asentar);
   });
   // "Me pagaron": con "Otro ingreso" se ocultan las horas y se muestra la nota
   $("form-campos").addEventListener("input", () => { limpiarErrorForm(); ponerTextoGuardar(); });
@@ -1029,6 +1105,8 @@ try {
   // Tocar "Tengo" muestra de dónde sale; desde ahí se puede corregir
   $("dinero-tengo").addEventListener("click", () => Explica.abrir("tengo"));
   document.addEventListener("click", e => {
+    // v113 · Primero se intenta cuadrar (compara, anota la diferencia y se ve en el historial); corregir borra la cuenta de antes
+    if (e.target.closest('[data-explica-accion="cuadrar"]')) { Nav.cerrarHoja(); return Nav.ir("resumen"); }
     if (!e.target.closest('[data-explica-accion="corregir"]')) return;
     Nav.cerrarHoja();
     abrirFormulario("corregirDinero", { monto: Dinero.actual() });
