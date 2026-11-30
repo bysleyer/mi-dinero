@@ -35,7 +35,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 121, fecha: "30 nov 2026" };
+const VERSION_APP = { numero: 122, fecha: "30 nov 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -196,7 +196,9 @@ const Datos = {
       const g = datos.gastosFijos.find(x => x.id === "renta");
       if (!g) continue;
       const fecha = this.diaRenta(primero.getFullYear(), primero.getMonth(), datos);
-      if (fecha >= desde) lista.push({ fecha, cargo: this.diaFacturaRenta(primero.getFullYear(), primero.getMonth(), datos), monto: g.monto });
+      // Si anotaste "Llegó el recibo" de ese mes, el cargo es lo que dice el recibo (leerRecibos: el almacén carga antes que pagos.js)
+      const rec = Almacen.leerRecibos().find(r => r.pagoId === "renta" && r.mes === fecha.slice(0, 7));
+      if (fecha >= desde) lista.push({ fecha, cargo: this.diaFacturaRenta(primero.getFullYear(), primero.getMonth(), datos), monto: rec ? rec.monto : g.monto });
     }
     return lista;
   },
