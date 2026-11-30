@@ -25,7 +25,48 @@ const Recibos = {
   },
 
   // ¿Este pago varía cada mes? (la luz sí, salvo que se diga lo contrario)
-  varia(g) { return !!g && (g.id === "luz" ? g.variable !== false : !!g.variable); }
+  varia(g) { return !!g && (g.id === "luz" ? g.variable !== false : !!g.variable); },
+
+  // Toda factura mensual de tus datos (luz, internet, teléfono) admite "Llegó la factura" con el monto y la fecha exactos
+  admite(g) { return !!g && g.frecuencia === "mensual" && g.id !== "renta" && !g.propio && !!g.venceDia; },
+
+  // Día del mes en que la empresa genera la factura (si tus datos no lo dicen: internet 7, teléfono 26, luz 30)
+  DIA_FACTURA: { internet: 7, telefono: 26, luz: 30 },
+  diaFactura(g) { return g.facturaDia || this.DIA_FACTURA[g.id] || null; },
+
+  // Mes (AAAA-MM) al que pertenece la factura que se genera en la fecha dada: el de su vencimiento
+  // (la de Verizon sale el 26 y vence el 18 del mes siguiente; la de Optimum sale el 7 y vence el 22 del mismo mes)
+  mesDeFactura(g, fecha) {
+    const [a, m] = fecha.slice(0, 7).split("-").map(Number);
+    return g.venceDia >= this.diaFactura(g) ? fecha.slice(0, 7) : Resumen.aClave(new Date(a, m, 1)).slice(0, 7);
+  },
+
+  // Facturas que ya se generaron (hasta hace 20 días) y que todavía no anotaste ni pagaste: de ahí salen los avisos
+  pendientes(f = hoy()) {
+    const lista = [];
+    const pagados = [...Vencimientos.pagados()];
+    const [a, m] = f.slice(0, 7).split("-").map(Number);
+    Vencimientos.facturasDeDatos().forEach(g => {
+      const dia = this.diaFactura(g);
+      if (!dia || !this.admite(g)) return;
+      for (const mm of [m - 1, m - 2]) { // este mes y el pasado (por si todavía no la anotas)
+        const gen = Vencimientos.fechaDelMes(a, mm, dia);
+        if (gen > f || Jornadas.diasEntre(gen, f) > 20) continue;
+        const mes = this.mesDeFactura(g, gen);
+        if (this.delMes(g.id, mes)) break;
+        if (pagados.some(k => k.startsWith(`${g.id}-`) && (k.split("@")[1] || "").slice(0, 7) === mes)) break;
+        lista.push({ id: g.id, nombre: g.nombre, mes, generada: gen, dia });
+        break;
+      }
+    });
+    return lista;
+  },
+
+  // La fecha de vencimiento que dice el recibo de ese mes, si la anotaste (si no, la de tus datos)
+  venceDe(pagoId, mes, estandar) {
+    const r = this.delMes(pagoId, mes);
+    return r && /^\d{4}-\d{2}-\d{2}$/.test(r.vence || "") ? r.vence : estandar;
+  }
 };
 
 const Vencimientos = {
@@ -90,8 +131,11 @@ const Vencimientos = {
     const accion = { tipo: "gasto", categoria: def.categoria };
     const varia = Recibos.varia(g);
     const base = this.montoEn(g, fecha);
-    const r = varia && fecha ? Recibos.monto(g.id, base, fecha.slice(0, 7)) : { monto: base, estimado: false };
-    const marca = varia ? { estimado: r.estimado, variable: true, pagoId: g.id } : {};
+    const rec = fecha && Recibos.admite(g) ? Recibos.delMes(g.id, fecha.slice(0, 7)) : null;
+    const r = rec ? { monto: rec.monto, estimado: false, recibo: rec }
+      : varia && fecha ? Recibos.monto(g.id, base, fecha.slice(0, 7)) : { monto: base, estimado: false };
+    const marca = varia || rec ? { estimado: r.estimado, variable: true, pagoId: g.id, conRecibo: !!rec }
+      : Recibos.admite(g) ? { pagoId: g.id, admite: true } : {};
     if (!g.partes) return [{ nombre: g.nombre, monto: r.monto, ...marca, accion }];
     // Con plan de pagos (la luz): el consumo (sin recibos, el de tus datos; con recibos, el recibo menos la cuota) y la cuota del plan
     const saldoPlan = g.deudaPlan ? Datos.saldoDeuda(g.deudaPlan) : 0;
@@ -281,7 +325,8 @@ const Vencimientos = {
             const d2 = this.mensuales().find(x => x.id === def.id) || def;
             return { nombre: d2.nombre, partes: d2.partes(fecha) };
           });
-          agregar({ id: def.id, letra: def.letra, nombre: delDia.nombre, orden: def.orden, partes: delDia.partes }, fecha);
+          // Si anotaste la factura con su fecha de vencimiento, esa fecha manda sobre el día de tus datos
+          agregar({ id: def.id, letra: def.letra, nombre: delDia.nombre, orden: def.orden, partes: delDia.partes }, Recibos.venceDe(def.id, fecha.slice(0, 7), fecha));
         }
       });
 
@@ -421,8 +466,8 @@ const Vencimientos = {
               </div>
             </li>`;
           }
-          const recibo = p.variable && !p.pagado
-            ? `<button class="boton-chico" data-recibo="${escapar(p.pagoId)}" data-recibo-mes="${item.fecha.slice(0, 7)}">${p.estimado ? "Llegó el recibo" : "Cambiar recibo"}</button>` : "";
+          const recibo = (p.variable || p.admite) && !p.pagado
+            ? `<button class="boton-chico" data-recibo="${escapar(p.pagoId)}" data-recibo-mes="${item.fecha.slice(0, 7)}">${p.conRecibo || !(p.estimado || p.admite) ? "Cambiar recibo" : "Llegó el recibo"}</button>` : "";
           const boton = p.pagado
             ? `<span class="pago-hecho">✓ Pagado</span>`
             : `<button class="boton-chico lleno" data-pagar-venc="${escapar(p.clave)}">Ya lo pagué</button>` + recibo +
