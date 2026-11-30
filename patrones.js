@@ -156,6 +156,8 @@ const Patrones = {
   // (antes de la v102 no existían Bebidas ni Comida a domicilio, así que "Uber Eats" quedó en Otros).
   PALABRAS_CATEGORIA: [
     [/\b(uber ?eats|doordash|door dash|grubhub|postmates|delivery|domicilio)\b/, "Comida a domicilio"],
+    [/\b(lyft|uber|taxi|tren|njt|nj ?transit|autobus|metro|peaje)\b/, "Transporte"],
+    [/\b(fee|fees|tax|comision|comisiones|mantenimiento|maintenance|cajero|atm|nsf|sobregiro)\b/, "Comisiones"],
     [/\b(soda|monster|red ?bull|refresco|coca|pepsi|cafe|bebida|jugo|agua|energizante|gatorade)\b/, "Bebidas"],
     [/\b(super|supermercado|shoprite|walmart|aldi|lidl|costco|bodega|mercado|compras)\b/, "Súper"],
     [/\b(farmacia|medicina|doctor|cvs|walgreens|rite ?aid|dentista|pastillas)\b/, "Salud"],

@@ -142,6 +142,8 @@ const Movimientos = {
       if (c) return cambiarTipoIngreso(c.dataset.cambiarTipo);
       const ed = e.target.closest("[data-editar]");
       if (ed) Nav.editarMovimiento(ed.dataset.editar);
+      const asentado = e.target.closest("[data-asentar]");
+      if (asentado) asentarMovimiento(asentado.dataset.asentar);
     });
     window.addEventListener("movimientos-cambiaron", () => this.mostrar());
   }

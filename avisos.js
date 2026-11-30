@@ -55,6 +55,17 @@ const Avisos = {
         texto: `Ya está tu cierre de ${Cierre.nombreMes(cm).toLowerCase()}: lo que entró, lo que salió y cómo cambió cada categoría.` });
     } catch (e) { /* un aviso nunca debe romper los demás */ }
 
+    // v113 · Hace una semana o más que no comparas tu dinero con el banco (la última vez que lo contaste, o la última corrección)
+    try {
+      const rev = Almacen.leerRevision(), ini = Almacen.leerDineroInicial();
+      const desde = (rev && rev.momento) || (ini && ini.momento) || null;
+      if (desde) {
+        const dias = Math.round((Jornadas.aFecha(hoyClave) - Jornadas.aFecha(String(desde).slice(0, 10))) / 86400000);
+        if (dias >= 7) campana.push({ id: "cuadre", firma: String(desde).slice(0, 10), acciones: [["Cuadrar mi dinero", "cuadrar"]],
+          texto: `Hace ${dias} días que no cuentas tu dinero contra el banco. Hazlo después de cobrar: así los gastos que faltan se encuentran a tiempo.` });
+      }
+    } catch (e) { /* un aviso nunca debe romper los demás */ }
+
     // Se acaba el préstamo semanal: ¿a dónde va ese dinero? (una sola vez; 1.4)
     try {
       const lb = Liberado.base(pr);
@@ -269,6 +280,7 @@ const Avisos = {
     if (acc === "planeados") return Nav.ir("planeados");
     if (acc === "pausar" && clave) { Nav.ir("pagosfijos"); return PagosFijos.abrirEditor(clave.split("@")[0]); }
     if (acc === "respaldo") return Nav.ir("respaldo");
+    if (acc === "cuadrar") return Nav.ir("resumen");
     if (acc === "registrar") return Nav.abrirHoja("registrar");
     if (acc === "pagos") { Nav.ir("inicio"); $("proximos-pagos").scrollIntoView({ block: "start" }); return; }
     if ((acc === "renta" || acc === "mover") && clave) {

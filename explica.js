@@ -46,7 +46,8 @@ const Explica = {
         </div>
         <p class="ex-ayuda">Solo cuentan los movimientos que registraste después de esa corrección. Si tu banco dice otra cosa, corrígelo y la cuenta empieza de nuevo desde ahí.</p>
         ${html || '<p class="vacio">Todavía no hay movimientos desde la corrección.</p>'}
-        <button type="button" class="boton-grande ex-corregir" data-explica-accion="corregir">Mi banco dice otra cosa: corregir</button>`
+        <button type="button" class="boton-grande ex-corregir" data-explica-accion="cuadrar">Cuadrar con mi banco</button>
+        <button type="button" class="enlace ex-corregir" data-explica-accion="corregir">Corregir mi dinero sin buscar la diferencia</button>`
     };
   },
 

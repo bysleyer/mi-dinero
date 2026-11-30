@@ -157,12 +157,22 @@ const Resumen = {
   },
 
   // Lo que cuentas tú (efectivo + cuenta) contra el número de arriba ("Tengo")
+  // "hoy", "ayer", "hace 5 días"
+  hace(iso) {
+    const d = Math.round((Jornadas.aFecha(hoy()) - Jornadas.aFecha(String(iso).slice(0, 10))) / 86400000);
+    return d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`;
+  },
+
   mostrarUltimaRevision() {
     const p = Dinero.pasoAPaso();
     const desde = p.inicial
       ? ` (desde que corregiste tu dinero a ${dinero(p.inicial.monto)} el ${this.momentoTexto(p.inicial.momento)})` : "";
-    $("r-ultimo").innerHTML = `La app calcula que tienes <strong>${Futuro.plata(p.total)}</strong>${desde}.
-      Cuenta tu efectivo y tu cuenta, escríbelo y toca "Revisar".`;
+    const rev = Almacen.leerRevision();
+    const ultima = rev && rev.momento
+      ? `<br>Última vez que lo contaste: <strong>${this.hace(rev.momento)}</strong> (${dinero(rev.monto)}).`
+      : "<br>Todavía no has comparado tu dinero con el banco.";
+    $("r-ultimo").innerHTML = `La app calcula que tienes <strong>${Futuro.plata(p.total)}</strong>${desde}.${ultima}
+      Cuenta tu efectivo y tus cuentas, escríbelo y toca "Revisar".`;
     if (!$("r-detalle").hidden) this.mostrarDetalle();
   },
 
@@ -201,18 +211,41 @@ const Resumen = {
     } else if (diferencia < 0) {
       res.className = "mensaje-sobrante negativo";
       res.textContent = `Faltan ${dinero(-diferencia)} por registrar: la app calcula ${Futuro.plata(app)} y tú tienes ${dinero(monto)}.`;
+      const chica = -diferencia <= this.DIF_CHICA;
       $("r-acciones").innerHTML = `
-        <button class="boton-chico lleno" data-r-gasto="${-diferencia}">Registrar el gasto que falta (${dinero(-diferencia)})</button>
+        ${chica ? `<button class="boton-chico lleno" data-r-fee="${-diferencia}">Anotar ${dinero(-diferencia)} como fee / tax sin apuntar</button>` : ""}
+        <button class="boton-chico ${chica ? "" : "lleno"}" data-r-gasto="${-diferencia}">Registrar el gasto que falta (${dinero(-diferencia)})</button>
         <button class="boton-chico" data-r-corregir="${monto}">Corregir mi dinero a ${dinero(monto)}</button>`;
     } else {
       res.className = "mensaje-sobrante aviso";
       res.textContent = `Tienes ${dinero(diferencia)} más de lo que calcula la app (${Futuro.plata(app)}). ¿Falta registrar un ingreso?`;
+      const chica = diferencia <= this.DIF_CHICA;
       $("r-acciones").innerHTML = `
-        <button class="boton-chico lleno" data-r-ingreso="${diferencia}">Registrar el ingreso que falta (${dinero(diferencia)})</button>
+        ${chica ? `<button class="boton-chico lleno" data-r-sobra="${diferencia}">Anotar ${dinero(diferencia)} como dinero sin apuntar</button>` : ""}
+        <button class="boton-chico ${chica ? "" : "lleno"}" data-r-ingreso="${diferencia}">Registrar el ingreso que falta (${dinero(diferencia)})</button>
         <button class="boton-chico" data-r-corregir="${monto}">Corregir mi dinero a ${dinero(monto)}</button>`;
     }
     // Se guarda lo que contaste (historial)
-    Almacen.guardarRevision({ monto, momento: new Date().toISOString() });
+    Almacen.guardarRevision({ monto, momento: new Date().toISOString(), app, diferencia });
+    this.mostrarUltimaRevision();
+  },
+
+  // v113 · Una diferencia chica se anota en un toque (con "Deshacer"): queda visible, no se esconde corrigiendo el total
+  DIF_CHICA: 20,
+  anotarDiferencia(tipo, monto) {
+    const mov = tipo === "gasto"
+      ? { tipo: "gasto", monto, fecha: hoy(), categoria: "Comisiones", nota: "Fee / tax sin apuntar", cuadre: true }
+      : { tipo: "ingreso", tipoIngreso: "otro", monto, fecha: hoy(), nota: "Dinero sin apuntar", cuadre: true };
+    if (!registrarMovimiento(mov)) return Pantalla.aviso("No se pudo guardar en este dispositivo.");
+    this.revisar();
+  },
+
+  // Suma de las partes (cuentas y efectivo) en el número de arriba
+  sumarPartes() {
+    const campos = [...document.querySelectorAll("[data-r-parte]")].filter(x => x.value.trim() !== "");
+    const suma = redondear(campos.reduce((s, x) => s + (Number(x.value) || 0), 0));
+    $("r-suma").textContent = campos.length ? `Suma: ${dinero(suma)}` : "";
+    if (campos.length) $("r-dinero").value = suma.toFixed(2);
   },
 
   iniciar() {
@@ -220,12 +253,17 @@ const Resumen = {
     document.querySelectorAll("[data-periodo]").forEach(b =>
       b.addEventListener("click", () => { this.periodo = b.dataset.periodo; this.mostrar(); }));
     $("r-revisar").addEventListener("click", () => this.revisar());
+    document.querySelectorAll("[data-r-parte]").forEach(x => x.addEventListener("input", () => this.sumarPartes()));
     $("r-ver").addEventListener("click", () => {
       $("r-detalle").hidden = !$("r-detalle").hidden;
       $("r-ver").textContent = $("r-detalle").hidden ? "Ver de dónde sale" : "Ocultar";
       if (!$("r-detalle").hidden) this.mostrarDetalle();
     });
     $("r-acciones").addEventListener("click", e => {
+      const fee = e.target.closest("[data-r-fee]");
+      if (fee) return this.anotarDiferencia("gasto", Number(fee.dataset.rFee));
+      const sobra = e.target.closest("[data-r-sobra]");
+      if (sobra) return this.anotarDiferencia("ingreso", Number(sobra.dataset.rSobra));
       const g = e.target.closest("[data-r-gasto]");
       if (g) abrirFormulario("gasto", { monto: Number(g.dataset.rGasto) });
       const i = e.target.closest("[data-r-ingreso]");

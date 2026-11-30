@@ -111,6 +111,16 @@
           <label for="hoja-nota">Nota <span class="opcional">(opcional)</span></label>
           <input id="hoja-nota" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ej.: Uber Eats, súper, taxi">
         </div>
+        <details id="hoja-extra-gasto" class="hoja-extra" hidden>
+          <summary>Más opciones <span class="opcional">(efectivo, en proceso)</span></summary>
+          <div class="hoja-extra-campos">
+            <div class="campo hoja-efectivo">
+              <label for="hoja-efectivo">Me dieron en efectivo <span class="opcional">(opcional)</span></label>
+              <input id="hoja-efectivo" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Ej.: 20">
+            </div>
+            <button type="button" id="hoja-proceso" class="chip" aria-pressed="false">En proceso en el banco</button>
+          </div>
+        </details>
         <button id="hoja-continuar" class="boton-grande guardar">Continuar</button>
       </div>
       <div id="hoja-mas">
@@ -1083,9 +1093,18 @@
       <button id="r-ver" class="enlace">Ver de dónde sale</button>
       <div id="r-detalle" hidden></div>
       <div class="campo">
-        <label for="r-dinero">Lo que tienes de verdad (efectivo + cuenta)</label>
+        <label for="r-dinero">Lo que tienes de verdad (efectivo + cuentas)</label>
         <input id="r-dinero" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Escribe cuánto tienes">
+        <p class="ayuda">Usa el saldo <strong>disponible</strong> del banco: el que ya descuenta lo que está en proceso.</p>
       </div>
+      <details id="r-partes" class="r-partes">
+        <summary>Sumar por partes <span class="opcional">(opcional)</span></summary>
+        <div class="campo"><label for="r-p1">Cuenta 1</label><input id="r-p1" data-r-parte type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div>
+        <div class="campo"><label for="r-p2">Cuenta 2</label><input id="r-p2" data-r-parte type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div>
+        <div class="campo"><label for="r-p3">Otra cuenta</label><input id="r-p3" data-r-parte type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div>
+        <div class="campo"><label for="r-p4">Efectivo</label><input id="r-p4" data-r-parte type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div>
+        <p id="r-suma" class="estado"></p>
+      </details>
       <button id="r-revisar" class="boton-chico lleno">Revisar</button>
       <p id="r-resultado" class="mensaje-sobrante"></p>
       <div id="r-acciones" class="pl-botones"></div>
