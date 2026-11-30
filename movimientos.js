@@ -24,12 +24,14 @@ const Movimientos = {
     if (!palabras.length) return true;
     const esOtro = m.tipo === "ingreso" && !esCheque(m);
     const texto = this.normal([m.nota, m.categoria, NOMBRES_TIPO[m.tipo], m.tipo === "ingreso" ? (esOtro ? "otro ingreso" : "cheque") : ""].join(" "));
-    const monto = String(redondear(m.monto));
+    const monto = redondear(m.monto);
+    const montoSimple = String(monto), montoFijo = monto.toFixed(2);
     return palabras.every(w => {
       if (texto.includes(w)) return true;
-      const n = w.replace(/^\$/, "").replace(/,/g, "");
+      const n = w.replace(/[$,]/g, "");
       if (!/^\d+(\.\d*)?$/.test(n)) return false;
-      return monto === n || monto.startsWith(n.includes(".") ? n : n + ".");
+      // Coincide con el monto sin formato ("5.5") o con 2 decimales ("5.50"), completo o por el inicio ("5." / "5")
+      return [montoSimple, montoFijo].some(t => t === n || t.startsWith(n.includes(".") ? n : n + "."));
     });
   },
 

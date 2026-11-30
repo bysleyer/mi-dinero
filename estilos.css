@@ -2357,3 +2357,11 @@ html.bloqueado body > *:not(.candado) { visibility: hidden; }
 .ap-check { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--borde-fuerte, #2f3b44); background: none; color: var(--menta, #4fd1b5); font: inherit; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
 .ap-mover { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); font: inherit; font-size: 1.1rem; cursor: pointer; }
 .ap-mover:disabled { opacity: .3; cursor: default; }
+
+/* Texto largo sin espacios (notas del consejero, mensajes de Roberto): se parte y no genera scroll horizontal */
+.cj-lista li, .cj-lista p, .rb-m, .rb-charla li { overflow-wrap: anywhere; min-width: 0; }
+.cj-regla > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+/* Gastos planeados: la cifra nunca se parte; el nombre cede el espacio */
+.pl-item .deuda-cabeza { min-width: 0; }
+.pl-item .deuda-cabeza .pl-monto { white-space: nowrap; flex-shrink: 0; }
+.pl-vencido { color: var(--error); font-weight: 700; }

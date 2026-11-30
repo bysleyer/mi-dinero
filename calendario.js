@@ -13,6 +13,11 @@ const Calendario = {
   PISTA_15: "Si queda saldo de renta, la administradora inicia acción legal",
 
   // ---------- Fechas importantes (de mis datos) ----------
+  // ¿Esta fecha es el día X del mes? En un mes corto, el día 29-31 cae en el último día del mes
+  coincideDia(fecha, dia) {
+    return fecha.getDate() === Math.min(dia, new Date(fecha.getFullYear(), fecha.getMonth() + 1, 0).getDate());
+  },
+
   diaDelMes(id, porDefecto) {
     const f = Datos.actual.fechasImportantes.find(x => x.id === id);
     return f ? f.diaDelMes : porDefecto;
@@ -103,7 +108,7 @@ const Calendario = {
     if (f.getDay() === this.diaDeCobro()) {
       marcas.push(`<span class="marca-cobro" title="Día de cobro (cheque de la semana de arriba)">$↑</span>`);
     }
-    const esRenta = dia === this.diaDelMes("venceRenta", 1);
+    const esRenta = this.coincideDia(f, this.diaDelMes("venceRenta", 1));
     if (esRenta) marcas.push(`<span class="marca-renta">Renta</span>`);
     // Bloque 9: iniciales de lo que vence ese día (R, L, I, T). En el día 1 ya dice "Renta".
     const letras = [...new Set((this._vencimientos[fecha] || []).map(v => v.letra).filter(Boolean))]
@@ -111,7 +116,7 @@ const Calendario = {
     // Bloque 12: lo movido a este día lleva "↻"
     const movido = (this._vencimientos[fecha] || []).some(v => v.movido);
     if (letras.length) marcas.push(`<span class="marca-vence${movido ? " movido" : ""}">${letras.join(" ")}${movido ? "↻" : ""}</span>`);
-    const es15 = dia === this.diaDelMes("accionLegal", 15);
+    const es15 = this.coincideDia(f, this.diaDelMes("accionLegal", 15));
     if (es15) clases.push("dia-15");
 
     const descripcion = [
@@ -150,11 +155,13 @@ const Calendario = {
       const horas = delaSemana.reduce((s, j) => s + j.horas, 0);
       // Neto del mes: por semana (las horas extra se cuentan por semana), solo días del mes
       const horasDelMes = delaSemana.filter(j => j.fecha.startsWith(prefijoMes)).reduce((s, j) => s + j.horas, 0);
+      // La semana se calcula completa (con sus horas extra) y se reparte al mes según las horas que caen en él
+      const netoSemana = Jornadas.netoDeHoras(horas);
       delaSemana.filter(j => j.fecha.startsWith(prefijoMes)).forEach(j => {
         if (j.horas > 0) mesTotales.trabajados++; else mesTotales.noTrabajados++;
       });
       mesTotales.horas += horasDelMes;
-      mesTotales.neto += Jornadas.netoDeHoras(horasDelMes);
+      if (horas > 0) mesTotales.neto += netoSemana * horasDelMes / horas;
 
       // El cheque de esta semana se cobra el día de cobro de la semana siguiente
       const cobro = Jornadas.sumarDias(semana[0], 7 + ((this.diaDeCobro() + 6) % 7));
@@ -203,7 +210,7 @@ const Calendario = {
     const cuando = dif === 0 ? "Hoy" : dif === 1 ? "Mañana" : dif === -1 ? "Ayer" : dif > 0 ? `Dentro de ${dif} días` : `Hace ${-dif} días`;
     const j = Almacen.leerJornadas().find(x => x.fecha === f);
     const libre = !j && Proyeccion.esLibre(f) ? this.libreDe(f) : null;
-    const es15 = dia === this.diaDelMes("accionLegal", 15);
+    const es15 = this.coincideDia(d, this.diaDelMes("accionLegal", 15));
     const pastillas = [
       d.getDay() === this.diaDeCobro() ? `<span class="cd-pill">cobro</span>` : "",
       es15 ? `<span class="cd-pill r">día 15</span>` : "",
@@ -270,7 +277,7 @@ const Calendario = {
       $("form-campos").insertAdjacentHTML("afterbegin", `<div class="ayuda cal-vence"><strong>Vence este día:</strong><ul>${filas}</ul></div>`);
     }
     // Día 15: el aviso legal va arriba, en su recuadro, con lo que se debe (no entre los campos)
-    if (Jornadas.aFecha(fecha).getDate() === this.diaDelMes("accionLegal", 15)) {
+    if (this.coincideDia(Jornadas.aFecha(fecha), this.diaDelMes("accionLegal", 15))) {
       const atr = Proyeccion.rentaAtrasada();
       $("form-campos").insertAdjacentHTML("afterbegin", `<div class="pista-15" role="note"><strong>${fecha === hoy() ? "Hoy" : "Este día"} es el límite de la renta atrasada:</strong>
         ${this.PISTA_15.charAt(0).toLowerCase() + this.PISTA_15.slice(1)}.${atr > 0.005 ? ` <b>Debes ${dineroCorto(atr)}.</b>` : ""}</div>`);

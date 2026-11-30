@@ -128,7 +128,7 @@ const Acuerdo = {
       const dia = Jornadas.aFecha(d).getDate();
       if (dia === 1 && d > hoyClave) { saldo = redondear(saldo + p.renta); rentas++; }
       if (pagoDe[d]) { saldo = redondear(saldo - pagoDe[d]); pagado = redondear(pagado + pagoDe[d]); }
-      if (p.recargo.activo && dia === p.recargo.dia && d > hoyClave && saldo > 0.005) {
+      if (p.recargo.activo && dia === Math.min(p.recargo.dia, new Date(Jornadas.aFecha(d).getFullYear(), Jornadas.aFecha(d).getMonth() + 1, 0).getDate()) && d > hoyClave && saldo > 0.005) {
         saldo = redondear(saldo + p.recargo.monto); recargos = redondear(recargos + p.recargo.monto);
       }
       saldoRenta[d] = saldo;

@@ -169,7 +169,7 @@ const Futuro = {
     const cobros = fechas.map((f, i) => pr.porDia[f].lineas.some(z => z.tipo === "cheque")
       ? `<circle cx="${x(i)}" cy="${H - M.aba + 10}" r="3.5" class="fu-cobro-punto"/>` : "").join("");
     const diaLegal = Calendario.diaDelMes("accionLegal", 15);
-    const i15 = Proyeccion.rentaAtrasada() > 0.005 ? fechas.findIndex(f => Jornadas.aFecha(f).getDate() === diaLegal) : -1;
+    const i15 = Proyeccion.rentaAtrasada() > 0.005 ? fechas.findIndex(f => Calendario.coincideDia(Jornadas.aFecha(f), diaLegal)) : -1;
     const linea15 = i15 >= 0 ? `<line x1="${x(i15)}" x2="${x(i15)}" y1="${M.arr - 6}" y2="${H - M.aba}" class="fu-linea-15"/>
       <text x="${x(i15) + (x(i15) > W - 110 ? -5 : 5)}" y="${M.arr - 9}" class="fu-txt-15" text-anchor="${x(i15) > W - 110 ? "end" : "start"}">${Jornadas.aFecha(fechas[i15]).toLocaleDateString("es", { weekday: "short" }).replace(".", "")} ${diaLegal} · renta</text>` : "";
 
@@ -322,7 +322,8 @@ const Futuro = {
     if (!dias.length) {
       tarjetas.push({ titulo: "¿Cuánto cobro en 3 meses?", grande: "Falta un dato", texto: "En tus datos no están tus días de trabajo.", clase: "" });
     } else {
-      const cheques = pr.chequesInfo.filter(c => c.fecha <= pr.hasta);
+      // (el cheque real ya registrado está en "Dinero que tengo": no se suma otra vez, igual que Escenarios.repartir)
+      const cheques = pr.chequesInfo.filter(c => c.fecha <= pr.hasta && c.origen !== "real");
       const total = cheques.reduce((s, c) => s + c.monto, 0);
       const libres = Proyeccion.diasLibresEntre(pr.desde, pr.hasta);
       tarjetas.push({ titulo: "¿Cuánto cobro en 3 meses?", grande: dineroCorto(total),

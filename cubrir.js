@@ -98,7 +98,7 @@ const Cubrir = {
     const cheque = pr.cheques.find(c => c <= f.fecha && Jornadas.sumarDias(Plan.claveSemana(Jornadas.aFecha(c)), -1) >= hoyClave);
     if (!cheque) return null;
     const lunes = Jornadas.sumarDias(Plan.claveSemana(Jornadas.aFecha(cheque)), -7);
-    const horas = Math.ceil(falta / valor);
+    const horas = Math.ceil(Number((falta / valor).toPrecision(12)));  // con tolerancia: 47.85 / 15.95 = 3.0000000000000004 no es 4
     return { horas, valor, cheque, lunes, domingo: Jornadas.sumarDias(lunes, 6),
              mod: { extras: [{ fecha: cheque, monto: redondear(horas * valor), nombre: `Horas extra (${horas} h)` }] } };
   },
@@ -118,7 +118,7 @@ const Cubrir = {
         const aporta = redondear(queda - prueba);
         // Si basta con mover una parte del teléfono: el resto se paga en su fecha
         if (o.accion === "mover" && aporta < o.monto - 0.005) {
-          const mover = redondear(Math.min(o.monto, Math.ceil(queda * 100) / 100));
+          const mover = redondear(Math.min(o.monto, Math.ceil(Number((queda * 100).toPrecision(12))) / 100));
           o = { ...o, partes: [{ fecha: o.fecha, monto: redondear(o.monto - mover) }, { fecha: o.dest, monto: mover }],
                 detalle: `Dividirlo: ${dinero(o.monto - mover)} en su fecha (${Futuro.diaCorto(o.fecha)}) y ${dinero(mover)} el ${Futuro.diaCorto(o.dest)}.`,
                 mod: { excluir: [o.clave], extras: [{ fecha: o.fecha, monto: -redondear(o.monto - mover), nombre: `${o.nombre} (parte 1)` },

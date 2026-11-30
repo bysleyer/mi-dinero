@@ -736,6 +736,8 @@ const Pestanas = {
 
 if (Datos.actual && !(typeof Sync !== "undefined" && Sync.soloVer())) {
   if ($("cal-titulo")) new MutationObserver(() => { try { Nav.cejas(); } catch (e) {} }).observe($("cal-titulo"), { childList: true, characterData: true, subtree: true });
+  // Las cejas (p. ej. "N pendientes" de Gastos planeados) se refrescan cuando cambian los datos, no solo al navegar
+  ["movimientos-cambiaron", "jornadas-cambiaron"].forEach(ev => window.addEventListener(ev, () => { try { Nav.cejas(); } catch (e) { /* solo texto */ } }));
   Nav.iniciar();
   Pestanas.iniciar();
   Inicio.iniciar();
