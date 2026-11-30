@@ -12,14 +12,10 @@ const Plan = {
   ID_DEUDA_RENTA: "deudaRenta",
 
   // ---------- Cálculos ----------
+  // Misma fuente de verdad que el resto de la app (Jornadas): horas normales, pago de extra y proporción neto/bruto
+  // aprendida de los cheques reales. Antes usaba 40 h, ×1.5 y la proporción fija de mis datos.
   ingreso(horas) {
-    const ing = Datos.actual.ingresos;
-    const pagoExtra = ing.pagoPorHora * 1.5; // 26 × 1.5 = 39
-    const normales = Math.min(horas, this.HORAS_NORMALES);
-    const extra = Math.max(0, horas - this.HORAS_NORMALES);
-    const bruto = normales * ing.pagoPorHora + extra * pagoExtra;
-    const proporcion = ing.netoSemanal.monto / ing.brutoSemanal; // neto ÷ bruto de mis datos
-    return { bruto, neto: bruto * proporcion };
+    return { bruto: Jornadas.bruto(horas), neto: Jornadas.netoDeHoras(horas) };
   },
 
   semanal(mensual) {

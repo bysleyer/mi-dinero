@@ -82,16 +82,23 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const guardado = () => cache.match(req, { ignoreSearch: true });
+    // Respuesta buena = ok y, si es código/estilos/datos, que no sea una página HTML
+    // (un portal cautivo contesta 200 con HTML en lugar del .js o .css)
+    const esCodigo = /\.(js|css|json)$|manifest/i.test(new URL(req.url).pathname);
+    const buena = r => !!r && r.ok && !(esCodigo && /text\/html/i.test(r.headers.get("content-type") || ""));
     try {
       // Primero la red ("no-cache": pregunta al servidor si hay versión nueva)
       const red = fetch(req, { cache: "no-cache" }).then(resp => {
-        if (resp && resp.ok) cache.put(req, resp.clone());
+        if (buena(resp)) cache.put(req, resp.clone());
         return resp;
       });
       const tarde = new Promise(resolver => setTimeout(resolver, ESPERA_RED_MS, null));
       const resp = await Promise.race([red, tarde]);
-      if (resp) return resp;
-      return (await guardado()) || (await red); // la red tarda: copia guardada si existe
+      if (buena(resp)) return resp;
+      // Red lenta, con error (503/404...) o con un portal: copia guardada si existe
+      const copia = await guardado();
+      if (copia) return copia;
+      return resp || (await red); // sin copia: lo que conteste la red, como último recurso
     } catch (err) {
       const copia = await guardado();
       if (copia) return copia;
