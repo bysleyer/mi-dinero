@@ -42,7 +42,7 @@ const Prestamo = {
       if (n > 0) $("ps-total").value = redondear(pago * n).toFixed(2);
     } else {
       const total = Number($("ps-total").value);
-      if (total > 0) $("ps-semanas").value = Math.ceil(redondear(total / pago));
+      if (total > 0) $("ps-semanas").value = Math.ceil((total - 0.005) / pago) // el último pago es el resto: 200.40 con pagos de 100 son 3 semanas;
     }
   },
 
@@ -268,7 +268,7 @@ const Prestamo = {
 
   guardar() {
     if (!this._ultimo) return;
-    const lista = Almacen.leer("simulaciones") || [];
+    const lista = Almacen.leerLista("simulaciones");
     lista.push({ id: Almacen.nuevoId(), creado: Almacen.ahora(), ...this._ultimo });
     Almacen.guardar("simulaciones", lista);
     Pantalla.aviso("Simulación guardada");
@@ -277,12 +277,12 @@ const Prestamo = {
 
   async borrar(id) {
     if (!(await preguntar("¿Borrar esta simulación?", "Sí, borrar"))) return;
-    Almacen.guardar("simulaciones", (Almacen.leer("simulaciones") || []).map(x => x.id === id ? { ...x, borrado: true, modificado: Almacen.ahora() } : x));
+    Almacen.guardar("simulaciones", (Almacen.leerLista("simulaciones")).map(x => x.id === id ? { ...x, borrado: true, modificado: Almacen.ahora() } : x));
     this.mostrarGuardadas();
   },
 
   mostrarGuardadas() {
-    const lista = (Almacen.leer("simulaciones") || []).filter(x => !x.borrado).slice().reverse();
+    const lista = (Almacen.leerLista("simulaciones")).filter(x => !x.borrado).slice().reverse();
     const f = v => v === "ya" ? "ya" : v ? Futuro.diaCorto(v) : "+2 años";
     $("ps-guardadas").innerHTML = lista.length === 0 ? `<p class="vacio">No has guardado simulaciones.</p>` : lista.map(x => `
       <li>

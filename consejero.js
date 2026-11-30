@@ -11,7 +11,7 @@
 const Consejero = {
   ARCHIVO: "consejero.json",
 
-  leer() { return Almacen.leer("consejero"); },
+  leer() { const c = Almacen.leerMapa("consejero"); return Object.keys(c).length ? c : null; }, // tipo incorrecto: se trata como "sin datos"
 
   // ---------- Bajar el consejero.json del repositorio de datos ----------
   async bajar() {
@@ -265,7 +265,7 @@ Object.assign(Consejero, {
   },
 
   // ---------- Notas para el consejero (se sincronizan) ----------
-  notas() { return (Almacen.leer("notasConsejero") || []).filter(n => !n.borrado); },
+  notas() { return Almacen.leerLista("notasConsejero").filter(n => !n.borrado); },
 
   // C1 · Contestar con un toque: "Hecho", "No pude" o "Después" bajo el próximo paso y bajo cada punto tipo "paso".
   // Cada toque deja UNA nota con { ref, estado } (viaja con la sincronización); tocar otro botón cambia esa misma nota.
@@ -292,7 +292,7 @@ Object.assign(Consejero, {
   responderPaso(ref, estado) {
     const texto = this._refs[ref];
     if (!texto || !this.ESTADOS[estado]) return;
-    const lista = Almacen.leer("notasConsejero") || [];
+    const lista = Almacen.leerLista("notasConsejero");
     const ahora = Almacen.ahora();
     const nota = `${this.ESTADOS[estado]}: ${texto}`.slice(0, 400);
     const i = lista.map(n => !n.borrado && n.ref === ref).lastIndexOf(true);
@@ -306,7 +306,7 @@ Object.assign(Consejero, {
   guardarNota() {
     const texto = $("cj-nota").value.trim();
     if (!texto) return;
-    const lista = Almacen.leer("notasConsejero") || [];
+    const lista = Almacen.leerLista("notasConsejero");
     const ahora = Almacen.ahora();
     lista.push({ id: Almacen.nuevoId(), texto, creado: ahora, modificado: ahora });
     Almacen.guardar("notasConsejero", lista);

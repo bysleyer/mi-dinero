@@ -78,7 +78,14 @@ const Sync = {
     const body = { message: `Mi dinero: ${this.config().aparato || "un aparato"}`, content: this.aBase64(JSON.stringify(datos)) };
     if (sha) body.sha = sha;
     const r = await this.api(`/contents/${this.ARCHIVO}`, { method: "PUT", body: JSON.stringify(body) });
-    if (r.status === 409 || r.status === 422) return { conflicto: true };
+    if (r.status === 409) return { conflicto: true };
+    if (r.status === 422) {
+      // 422 también es "dato inválido": solo es choque de versión si el mensaje habla del sha
+      let msg = "";
+      try { msg = String((await r.clone().json()).message || ""); } catch (e) { /* sin cuerpo legible */ }
+      if (/sha/i.test(msg)) return { conflicto: true };
+      throw new Error(`GitHub no aceptó el archivo (422)${msg ? ": " + msg : ""}.`);
+    }
     if (!r.ok) throw new Error(this.error(r));
     return { ok: true };
   },

@@ -1,17 +1,20 @@
 /*
  * PAPELERA (Plan 2, 3.1): lo que borraste en los últimos 30 días se puede recuperar.
  * No guarda nada aparte: los borrados ya se marcan con "borrado: true" (así los entiende la sincronización).
- * Recuperar = quitar esa marca. Lo que se borró a los 60 segundos de crearlo se considera un error de dedo y no sale.
+ * Recuperar = quitar esa marca. Se muestra todo lo borrado, aunque se haya borrado al instante de crearlo.
  */
 const Papelera = {
   DIAS: 30,
-  SEGUNDOS_ERROR: 60,
 
   TIPOS: [
     { clave: "movimientos", todos: () => Almacen.leerTodosLosMovimientos(), nombre: "Movimiento" },
     { clave: "jornadas", todos: () => Almacen.leerTodasLasJornadas(), nombre: "Jornada" },
     { clave: "planeados", todos: () => Almacen.leerTodosLosPlaneados(), nombre: "Gasto planeado" },
-    { clave: "acuerdos", todos: () => Almacen.leerTodosLosAcuerdos(), nombre: "Conversación" }
+    { clave: "acuerdos", todos: () => Almacen.leerTodosLosAcuerdos(), nombre: "Conversación" },
+    { clave: "deudasPropias", todos: () => Almacen.leerTodasLasDeudasPropias(), nombre: "Deuda" },
+    { clave: "pagosPropios", todos: () => Almacen.leerTodosLosPagosPropios(), nombre: "Pago fijo" },
+    { clave: "recibos", todos: () => Almacen.leerTodosLosRecibos(), nombre: "Recibo" },
+    { clave: "diasLibres", todos: () => Almacen.leerTodosLosDiasLibres(), nombre: "Día libre" }
   ],
 
   etiqueta(clave, x) {
@@ -21,6 +24,10 @@ const Papelera = {
     }
     if (clave === "jornadas") return `Jornada del ${fechaCorta(x.fecha)}${x.horas ? ` · ${x.horas} h` : ""}`;
     if (clave === "planeados") return `${x.nombre || "Gasto planeado"}${x.monto ? ` · ${dinero(x.monto)}` : ""}`;
+    if (clave === "deudasPropias") return `${x.nombre || "Deuda"}${x.monto ? ` · ${dinero(x.monto)}` : ""}`;
+    if (clave === "pagosPropios") return `${x.nombre || "Pago fijo"}${x.monto ? ` · ${dinero(x.monto)}` : ""}`;
+    if (clave === "recibos") return `Recibo${x.mes ? ` de ${x.mes}` : ""}${x.monto ? ` · ${dinero(x.monto)}` : ""}`;
+    if (clave === "diasLibres") return `Día libre del ${x.desde ? fechaCorta(x.desde) : "?"}${x.hasta && x.hasta !== x.desde ? ` al ${fechaCorta(x.hasta)}` : ""}${x.motivo ? ` · ${x.motivo}` : ""}`;
     return `Conversación con ${x.con || "alguien"}${x.fecha ? ` (${fechaCorta(x.fecha)})` : ""}`;
   },
 
@@ -34,8 +41,6 @@ const Papelera = {
         if (!x.borrado || !x.modificado) return;
         const cuando = new Date(x.modificado).getTime();
         if (!(cuando >= limite)) return;
-        const creado = x.creado ? new Date(x.creado).getTime() : null;
-        if (creado != null && cuando - creado < this.SEGUNDOS_ERROR * 1000) return;
         salida.push({ clave: t.clave, id: x.id, texto: this.etiqueta(t.clave, x), tipo: t.nombre, cuando: x.modificado });
       });
     });
@@ -51,6 +56,11 @@ const Papelera = {
     const lista = t.todos().map(y => y.id === id ? { ...y, borrado: false, modificado: Almacen.ahora() } : y);
     if (!Almacen.guardar(clave, lista)) return false;
     // Un pago que había salido de un sobre vuelve a salir de él
+    // Una deuda propia recupera también los planes de pago que se quitaron con ella (mismo momento de borrado)
+    if (clave === "deudasPropias") {
+      const planes = Almacen.leerTodosLosPlanesDeuda().map(p => p.deudaId === id && p.borrado && Math.abs(new Date(p.modificado) - new Date(x.modificado)) < 5000 ? { ...p, borrado: false, modificado: Almacen.ahora() } : p);
+      Almacen.guardar("planesDeuda", planes);
+    }
     if (clave === "movimientos") {
       Plan.moverSobreRenta(-(x.descontadoSobreRenta || 0));
       Plan.moverSobreServicios(-(x.descontadoSobreServicios || 0));
