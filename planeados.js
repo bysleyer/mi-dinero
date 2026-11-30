@@ -342,6 +342,10 @@ const Planeados = {
 
   // ---------- Textos ----------
   textoDia(f) { return Jornadas.textoDia(f).toLowerCase(); },
+  // Igual, pero con el año si no es el actual (una fecha de otro año no debe parecer de este)
+  textoDiaAño(f) { return Jornadas.textoDia(f, f.slice(0, 4) !== hoy().slice(0, 4)).toLowerCase(); },
+  // Ya pasó la fecha y sigue sin comprarse (un gasto que se repite se renueva solo, no se marca)
+  vencido(g) { return !this.repetido(g) && !this.comprado(g) && !!g.fechaLimite && g.fechaLimite < hoy(); },
   plata(n) { return n < 0 ? `−${dinero(-n)}` : dinero(n); },
   textoCorre(d, que) {
     if (d === Infinity) return `${que}: con este gasto ya no se alcanza en 2 años`;
@@ -456,8 +460,8 @@ const Planeados = {
                 <span class="deuda-nombre">${escapar(g.nombre)}</span>
                 <span class="deuda-nombre pl-monto">${dineroCorto(g.monto)}</span>
               </div>
-              <p class="deuda-sub">Necesito tenerlo para el ${this.textoDia(g.fechaLimite)} · ${g.tipo === "espera" ? "Puede esperar" : "Lo necesito"}</p>
-              <p class="pl-estado ${e.clase}">${e.texto}${fechas && e.clase === "elegido" ? `: ${fechas}` : ""}${noCabe.has(g.id) ? ` · <span class="pl-nocabe">no cabe esta semana</span>` : ""}</p>
+              <p class="deuda-sub">Necesito tenerlo para el ${this.textoDiaAño(g.fechaLimite)} · ${g.tipo === "espera" ? "Puede esperar" : "Lo necesito"}</p>
+              <p class="pl-estado ${e.clase}">${this.vencido(g) ? `<span class="pl-vencido">Vencido</span> · ` : ""}${e.texto}${fechas && e.clase === "elegido" ? `: ${fechas}` : ""}${noCabe.has(g.id) ? ` · <span class="pl-nocabe">no cabe esta semana</span>` : ""}</p>
               <div class="pl-botones">
                 ${e.clase !== "comprado" ? `<button class="boton-chico lleno" data-pl-cuando="${g.id}">¿Cuándo lo compro?</button>
                   <button class="boton-chico" data-pl-compre="${g.id}">Ya lo compré</button>` : ""}
@@ -1089,6 +1093,8 @@ Formularios.planeado = {
     if (montoTxt === "" || !(monto > 0)) return mostrarError("El monto debe ser mayor que 0.");
     if (!fechaLimite) return mostrarError(rep === "no" ? "Elige para qué fecha lo necesitas." : "Elige la primera vez.");
     const anterior = Planeados.editando ? Almacen.leerPlaneados().find(x => x.id === Planeados.editando) : null;
+    // Una fecha que ya pasó no sirve para planear (salvo que sea la que ya tenía al editar otra cosa)
+    if (rep === "no" && fechaLimite < hoy() && !(anterior && anterior.fechaLimite === fechaLimite)) return mostrarError("Esa fecha ya pasó. Elige hoy o un día que viene.");
     const comunes = { nombre, monto, categoria: $("f-categoria").value, nota: $("f-nota").value.trim() };
 
     // 2.4 · Se repite: las partes son todas las veces de los próximos 2 años
