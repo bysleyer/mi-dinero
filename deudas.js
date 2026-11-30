@@ -144,7 +144,7 @@ const Deudas = {
         ${sinAvance ? "" : `<p class="deuda-sub">${/^Prioridad /.test(etiqueta) ? "" : `<span class="etiqueta">${etiqueta}</span> `}Original ${dineroCorto(d.monto)} · pagado ${Math.round(avance * 100)}%</p>
         <div class="barra"><div class="barra-relleno" style="--p:${avance}"></div></div>`}
         ${d.id === Plan.ID_DEUDA_RENTA ? Datos.cargosRenta().map(c =>
-          `<p class="deuda-sub">Cargo de renta ${fechaCorta(c.fecha)}: +${dinero(c.monto)}</p>`).join("") +
+          `<p class="deuda-sub">Cargo de renta ${fechaCorta(c.cargo)} (vence el ${fechaCorta(c.fecha)}): +${dinero(c.monto)}</p>`).join("") +
           (() => {
             const delMes = Proyeccion.rentaMeses().filter(c => c.cargada && c.pendiente > 0.005);
             if (sinAvance && !delMes.length) return ""; // solo lo atrasado: ya lo dice el monto de arriba

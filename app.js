@@ -35,7 +35,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 120, fecha: "30 nov 2026" };
+const VERSION_APP = { numero: 121, fecha: "30 nov 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -144,8 +144,11 @@ const Datos = {
   },
 
   // ---------- Renta: el saldo de deudaRenta es TODO lo que debo en el portal ----------
-  // Cada vencimiento (día 1) se suma la renta del mes a ese saldo, una sola vez por mes,
-  // a partir del primer vencimiento después de instalar esta versión (los meses pasados no se tocan).
+  // La renta de cada mes se suma a ese saldo el día que LLEGA LA FACTURA (por defecto el 23 del mes anterior),
+  // una sola vez por mes, aunque venza el día 1. Empieza en el primer vencimiento guardado en "rentaCargosDesde"
+  // (los meses anteriores no se tocan).
+  DIA_FACTURA_RENTA: 23,
+
   claveDe(d) {
     const p = n => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
@@ -157,32 +160,43 @@ const Datos = {
     return this.claveDe(new Date(año, mes, Math.min(dia, new Date(año, mes + 1, 0).getDate())));
   },
 
+  // Día en que llega la factura de la renta que vence en (año, mes): el 23 del mes anterior (nunca después del vencimiento)
+  diaFacturaRenta(año, mes, datos = this.actual) {
+    const g = datos && datos.gastosFijos.find(x => x.id === "renta");
+    const dia = (g && g.facturaDia) || this.DIA_FACTURA_RENTA;
+    const ant = new Date(año, mes - 1, 1);
+    const f = this.claveDe(new Date(ant.getFullYear(), ant.getMonth(), Math.min(dia, new Date(año, mes, 0).getDate())));
+    const v = this.diaRenta(año, mes, datos);
+    return f < v ? f : v;
+  },
+
   iniciarCargosRenta() {
     if (Almacen.leer("rentaCargosDesde")) return;
     const h = new Date();
-    let a = h.getFullYear(), m = h.getMonth();
-    if (this.diaRenta(a, m) <= hoy()) m++;          // el de este mes ya pasó (o es hoy): ya está en el portal
-    const d = new Date(a, m, 1);
+    let d = new Date(h.getFullYear(), h.getMonth(), 1);
+    // La factura que ya llegó (o llega hoy) ya está en el portal: se empieza con la siguiente
+    while (this.diaFacturaRenta(d.getFullYear(), d.getMonth()) <= hoy()) d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
     // Es un valor inicial, no un cambio del dueño: no se sella "ahora" (así no le gana al de otro aparato)
     const antes = Almacen.aplicandoSync;
     Almacen.aplicandoSync = true;
     try { Almacen.guardar("rentaCargosDesde", this.diaRenta(d.getFullYear(), d.getMonth())); } finally { Almacen.aplicandoSync = antes; }
   },
 
-  // Cargos de renta [{ fecha, monto }] desde el primer vencimiento nuevo hasta "hasta"
+  // Cargos de renta [{ fecha (vencimiento), cargo (día que llega la factura), monto }] con factura hasta "hasta"
   cargosRenta(hasta = hoy()) {
     const desde = Almacen.leer("rentaCargosDesde");
-    if (!desde || desde > hasta || !this.base) return [];
+    if (!desde || !this.base) return [];
     const lista = [];
     const [a0, m0] = desde.split("-").map(Number);
-    for (let i = 0; ; i++) {
+    for (let i = 0; i < 600; i++) {
       const primero = new Date(a0, m0 - 1 + i, 1);
-      if (this.claveDe(primero) > hasta) break;
+      const cargo = this.diaFacturaRenta(primero.getFullYear(), primero.getMonth());
+      if (cargo > hasta) break;
       const datos = this.enFecha(this.claveDe(primero)); // el monto que vale ese mes (Datos fijos)
       const g = datos.gastosFijos.find(x => x.id === "renta");
       if (!g) continue;
       const fecha = this.diaRenta(primero.getFullYear(), primero.getMonth(), datos);
-      if (fecha >= desde && fecha <= hasta) lista.push({ fecha, monto: g.monto });
+      if (fecha >= desde) lista.push({ fecha, cargo: this.diaFacturaRenta(primero.getFullYear(), primero.getMonth(), datos), monto: g.monto });
     }
     return lista;
   },
