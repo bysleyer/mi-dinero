@@ -35,7 +35,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 116, fecha: "30 nov 2026" };
+const VERSION_APP = { numero: 117, fecha: "30 nov 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -406,6 +406,11 @@ const Formularios = {
       }
       base.deudaId = deudaId;
       base.nota = Datos.deudas().find(d => d.id === deudaId).nombre;
+      // Renta de un mes: la nota lo dice (antes quedaba "Renta atrasada" aunque fuera la de este mes)
+      if (deudaId === Plan.ID_DEUDA_RENTA) {
+        const mes = mesDeRentaVencimiento(formularioExtra) || (/^\d{4}-\d{2}-\d{2}$/.test(base.rentaMes || "") ? nombreMesRenta(base.rentaMes) : null);
+        if (mes) base.nota = `Renta de ${mes}`;
+      }
       return base;
     }
   },
@@ -504,6 +509,13 @@ let formularioAbierto = null;
 let formularioExtra = null; // datos extra para el movimiento (ej.: qué vencimiento se pagó)
 
 // "valores" (opcional) rellena el formulario, ej.: { deudaId: "deudaLuz", monto: 100 }
+// "renta-0@2026-12-01" -> "diciembre" (null si el vencimiento no es de la renta)
+function nombreMesRenta(fecha) { return Jornadas.aFecha(fecha).toLocaleDateString("es", { month: "long" }); }
+function mesDeRentaVencimiento(extra) {
+  const m = extra && extra.vencimiento && /^renta-\d+@(\d{4}-\d{2}-\d{2})$/.exec(extra.vencimiento);
+  return m ? nombreMesRenta(m[1]) : null;
+}
+
 function abrirFormulario(tipo, valores = {}) {
   formularioAbierto = tipo;
   formularioExtra = valores.extra || null;
@@ -534,6 +546,15 @@ function abrirFormulario(tipo, valores = {}) {
   if (valores.selector) ponerSelectorDeTipo(tipo);
   if (tipo === "gasto") ponerChipsDeCategoria();
   if (f.alCambiar) f.alCambiar();
+  // "Ya lo pagué" de la renta de un mes: el formulario habla de ESA renta, no de "una deuda de meses anteriores"
+  const mesRenta = tipo === "pagoDeuda" ? mesDeRentaVencimiento(formularioExtra) : null;
+  if (mesRenta) {
+    $("form-titulo").textContent = `Pagué la renta de ${mesRenta}`;
+    const ayuda = $("form-campos").querySelector(".ayuda");
+    if (ayuda) ayuda.textContent = `Este pago cuenta para la renta de ${mesRenta}, no para lo que debes de meses anteriores.`;
+    const op = $("f-deuda") && $("f-deuda").querySelector(`option[value="${Plan.ID_DEUDA_RENTA}"]`);
+    if (op) op.textContent = `Renta de ${mesRenta} (vence el ${fechaCorta(formularioExtra.vencimiento.split("@")[1])})`;
+  }
   $("form-error").textContent = "";
   ponerTextoGuardar();
   $("ventana").hidden = false;
