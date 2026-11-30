@@ -62,6 +62,41 @@ const Respaldo = {
       && new Date(m.fecha + "T12:00:00").toISOString().slice(0, 10) === m.fecha; // "2026-02-31" no existe
   },
 
+  // Revisa que cada clave opcional del respaldo tenga el TIPO que la app espera al arrancar
+  // (lista de objetos, mapa de objetos, objeto, número...). Ausente o null = no viene, se acepta.
+  // Devuelve el mensaje del primer problema, o "" si todo cuadra.
+  validarTipos(r) {
+    const esObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+    const esNum = v => typeof v === "number" && isFinite(v);
+    const hay = k => r[k] !== undefined && r[k] !== null;
+    const listas = ["jornadas", "planeados", "cambiosDatos", "simulaciones", "diasLibres", "deudasPropias",
+      "pagosPropios", "recibos", "notasConsejero", "mensajesRoberto", "acuerdos", "acuerdoRenta", "planesDeuda"];
+    for (const k of listas) {
+      if (!hay(k)) continue;
+      if (!Array.isArray(r[k])) return `La clave "${k}" del respaldo debe ser una lista.`;
+      if (r[k].some(x => !esObj(x))) return `La clave "${k}" del respaldo tiene elementos dañados (cada uno debe ser un registro).`;
+    }
+    const objetos = ["plan", "config", "futuro", "lineaTiempo", "escenarios", "dineroInicial", "revision",
+      "acuerdoSimulado", "prioridad", "progreso", "pagosMovidos", "liberado", "cierres", "avisosVistos", "dañados"];
+    for (const k of objetos) {
+      if (hay(k) && !esObj(r[k])) return `La clave "${k}" del respaldo debe ser un registro, no ${Array.isArray(r[k]) ? "una lista" : "un valor suelto"}.`;
+    }
+    if (hay("pagosMovidos") && Object.values(r.pagosMovidos).some(v => !esObj(v))) {
+      return 'La clave "pagosMovidos" del respaldo tiene entradas dañadas.';
+    }
+    if (hay("dañados") && Object.values(r.dañados).some(v => typeof v !== "string")) return 'La clave "dañados" del respaldo debe traer textos.';
+    if (hay("plan") && r.plan.sobres !== undefined && !esObj(r.plan.sobres)) return 'La clave "plan.sobres" del respaldo está dañada.';
+    if (hay("dineroInicial") && !esNum(r.dineroInicial.monto)) return 'La clave "dineroInicial" del respaldo no trae un monto numérico.';
+    if (hay("revision") && !esNum(r.revision.monto)) return 'La clave "revision" del respaldo no trae un monto numérico.';
+    if (hay("lineaTiempo") && !esNum(r.lineaTiempo.dineroHoy)) return 'La clave "lineaTiempo" del respaldo no trae dineroHoy numérico.';
+    if (hay("rentaCargosDesde") && !(typeof r.rentaCargosDesde === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.rentaCargosDesde))) {
+      return 'La clave "rentaCargosDesde" del respaldo debe ser una fecha AAAA-MM-DD.';
+    }
+    if (r.versionFormato !== undefined && !esNum(r.versionFormato)) return 'La clave "versionFormato" del respaldo debe ser un número.';
+    if (r.creado !== undefined && r.creado !== null && typeof r.creado !== "string") return 'La clave "creado" del respaldo debe ser texto.';
+    return "";
+  },
+
   // Lee el texto de un archivo y dice qué es. Devuelve { tipo, contenido, resumen } o { error }.
   analizar(texto) {
     let obj;
@@ -83,6 +118,8 @@ const Respaldo = {
       if (!Array.isArray(jornadas) || jornadas.some(j => !jornadaBuena(j))) {
         return { error: "El respaldo tiene jornadas dañadas. No se cargó nada." };
       }
+      const errorTipos = this.validarTipos(obj);
+      if (errorTipos) return { error: errorTipos + " No se cargó nada." };
       if (obj.versionFormato > Almacen.VERSION_FORMATO) {
         return { error: "Este respaldo es de una versión más nueva de la app. Actualiza la app primero." };
       }
@@ -337,9 +374,24 @@ const Respaldo = {
     if (typeof Papelera !== "undefined") Papelera.dibujar();
     if (typeof Candado !== "undefined") Candado.dibujar();
     if (typeof Sync !== "undefined") Sync.mostrarEstado();
+    this.mostrarDanados();
     $("respaldo-origen").textContent = Datos.origen === "ejemplo"
       ? "Estás usando datos de EJEMPLO. Carga tu mis-datos.json abajo."
       : "Estás usando tus propias cifras.";
+  },
+
+  // Aviso discreto: hay datos que la app no pudo leer (se guardaron aparte y van en el respaldo, clave "dañados")
+  mostrarDanados() {
+    const claves = Object.keys(Almacen.leerDanados());
+    let p = $("respaldo-danados");
+    if (!claves.length) { if (p) p.remove(); return; }
+    if (!p) {
+      p = document.createElement("p");
+      p.id = "respaldo-danados";
+      p.className = "nota-sobre";
+      $("respaldo-origen").after(p);
+    }
+    p.textContent = `Aviso: ${claves.length === 1 ? "1 dato no se pudo leer" : claves.length + " datos no se pudieron leer"} (${claves.join(", ")}). Se guardó una copia aparte y va dentro del respaldo que descargues, para que no se pierda.`;
   },
 
   // ---------- Avisos en la pantalla principal ----------
