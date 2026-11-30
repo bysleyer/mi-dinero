@@ -89,10 +89,17 @@ const Deudas = {
       const deHoy = libreHoy;
       const extra = Math.max(0, sobrante) + extraSemanal + deHoy;
       libreHoy = 0;
+      // Parte semanal (sobrante + extra): se reparte aparte, sobre una copia de los saldos, para saber cuánto de ella
+      // va a deudas sin mezclar lo libre de hoy (que el colchón puede absorber primero)
+      const semanal = Math.max(0, sobrante) + extraSemanal;
+      const aColchonSemanal = deHoy > 0
+        ? Plan.repartirExtra(semanal, { pct, colchon, meta, saldos: { ...saldos }, orden }).aColchon
+        : null;
       const r = Plan.repartirExtra(extra, { pct, colchon, meta, saldos, orden });
       colchon += r.aColchon;
       if (!resultado.fechaColchon && colchon >= meta - this.CERO) resultado.fechaColchon = new Date(fecha);
-      const paraDeudas = extra - r.aColchon - deHoy; // el ritmo es por semana (sin lo libre de hoy)
+      // el ritmo es por semana: solo la parte semanal que va a deudas, nunca negativa (sin lo libre de hoy)
+      const paraDeudas = Math.max(0, semanal - (aColchonSemanal ?? r.aColchon));
 
       if (cuota > 0 && resultado.ritmoConPrestamo == null) resultado.ritmoConPrestamo = paraDeudas;
       if (cuota === 0 && resultado.ritmoSinPrestamo == null) resultado.ritmoSinPrestamo = paraDeudas;
