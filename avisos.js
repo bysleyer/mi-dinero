@@ -154,6 +154,16 @@ const Avisos = {
         texto: `Parece que pagas ${x.nota} cada mes (unos ${dinero(x.monto)}, hacia el día ${x.dia}). ¿Lo agrego a Pagos fijos?`,
         acciones: [["Agregar como esencial", "pf-esencial"], ["Agregar como suscripción", "pf-suscripcion"]] }));
     } catch (e) { /* sin esta sugerencia */ }
+    // Facturas que ya se generaron y no has anotado (monto y vencimiento exactos), y cambios de precio que se acercan
+    try {
+      Recibos.pendientes().forEach(x => campana.push({ id: `factura-${x.id}-${x.mes}`, firma: x.mes, clave: `${x.id}@${x.mes}`,
+        texto: `Ya salió la factura de ${x.nombre} (se genera el día ${x.dia}). Anótala con su monto y su fecha de vencimiento para que los números sean exactos.`,
+        acciones: [["Anotar factura", "recibo"]] }));
+      Vencimientos.facturasDeDatos().filter(g => g.cambio && g.cambio.desde >= hoyClave && Jornadas.diasEntre(hoyClave, g.cambio.desde) <= 10).forEach(g =>
+        campana.push({ id: `cambio-${g.id}-${g.cambio.desde}`, firma: `${g.cambio.monto}`,
+          texto: `${g.nombre}: el ${Futuro.diaCorto(g.cambio.desde)} cambia a ${dinero(g.cambio.monto)} al mes${g.cambio.nota ? ` (${g.cambio.nota.toLowerCase()})` : ""}. Si puedes, llama antes para renovar el descuento.`,
+          acciones: [["Ver pagos fijos", "pagosfijos"]] }));
+    } catch (e) { /* un aviso nunca debe romper los demás */ }
     const sinFecha = Planeados.sinFecha();
     if (sinFecha) campana.push({ id: "sin-fecha", firma: String(sinFecha), texto: `Tienes ${sinFecha} ${sinFecha === 1 ? "gasto planeado" : "gastos planeados"} sin fecha.`, acciones: [["Ver", "planeados"]] });
     Datos.deudas().filter(x => x.venceInmediato && Datos.saldoDeuda(x.id) > 0.005 && !Almacen.leerPagosMovidos()[`${x.id}@inmediato`]).forEach(x =>
@@ -271,6 +281,8 @@ const Avisos = {
       Nav.ir("pagosfijos");
       return PagosFijos.abrirEditor(null, acc.slice(3), x ? { nombre: x.nota, monto: x.monto, dia: x.dia } : undefined);
     }
+    if (acc === "recibo" && clave) { const [id, mes] = clave.split("@"); Nav.ir("pagosfijos"); return PagosFijos.abrirRecibo(id, mes); }
+    if (acc === "pagosfijos") return Nav.ir("pagosfijos");
     if (acc === "acuerdos" && clave) { Nav.ir("deudas"); return Acuerdos.abrir(clave); }
     if (acc === "cierre") { Cierre._pedido = clave || null; return Nav.ir("cierre"); }
     if (acc === "liberado") { Nav.ir("deudas"); return Liberado.abrir(); }
