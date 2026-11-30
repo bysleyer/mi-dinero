@@ -144,13 +144,16 @@ const PagosFijos = {
       : p.estado === "cancelado" ? `<span class="pf-marca">Cancelada</span>` : "";
     const d = !apagado && this.delMes(p);
     const futuro = !apagado && this.cambioFuturo(p);
+    const pendiente = !apagado && !(d && d.recibo) && Recibos.pendientes().find(x => x.id === p.id);
     // Varía y todavía no llega el recibo de este mes: se dice en ámbar y el botón está en la misma fila
     const faltaRecibo = d && !d.recibo;
     const extra = [];
     if (faltaRecibo) extra.push(`<span class="pf-sub pf-alerta">${d.promedio ? `estimado (promedio de ${d.promedio}) · ` : ""}falta el recibo de ${this.nombreMes(d.mes).split(" ")[0]}</span>`);
+    if (d && d.recibo && !p.variable) extra.push(`<span class="pf-sub">Recibo de ${this.nombreMes(d.mes).split(" ")[0]}: ${dinero(d.monto)}${d.recibo.vence ? ` · vence el ${this.diaCorto(d.recibo.vence)}` : ""}${d.recibo.atrasado > 0 ? ` · más ${dinero(d.recibo.atrasado)} atrasados` : ""}</span>`);
+    if (pendiente) extra.push(`<span class="pf-sub pf-alerta">ya salió la factura de ${this.nombreMes(pendiente.mes).split(" ")[0]}: anótala</span>`);
     if (futuro) extra.push(`<span class="pf-sub pf-alerta">Desde el ${this.diaCorto(futuro.desde)}: ${dineroCorto(futuro.monto)} al mes${futuro.confirmar ? " (por confirmar)" : ""}</span>`);
     const sig = this.primeroDelMesQueViene();
-    const acciones = faltaRecibo ? `<button class="boton-chico lleno pf-accion-fila" data-rc-abrir="${escapar(p.id)}">Llegó el recibo</button>`
+    const acciones = faltaRecibo || pendiente ? `<button class="boton-chico lleno pf-accion-fila" data-rc-abrir="${escapar(p.id)}">Llegó el recibo</button>`
       : p.estado === "pausado" ? `<div class="pf-acciones-fila">
           <button class="boton-chico lleno" data-pf-reanudar-fila="${escapar(p.id)}">Reanudar</button>
           <button class="boton-chico" data-pf-reanudar-fila="${escapar(p.id)}" data-desde="${sig}">Reanudar el ${this.diaCorto(sig)}</button></div>` : "";
@@ -206,7 +209,13 @@ const PagosFijos = {
 
   // Lo de este mes en la lista: el recibo si llegó; si no, el estimado
   delMes(p) {
-    if (!p.variable || p.estado !== "activo") return null;
+    if (p.estado !== "activo") return null;
+    // Internet y teléfono (monto fijo en tus datos): solo hay "de este mes" si ya anotaste su recibo
+    if (!p.variable) {
+      if (!p.deDatos || !Recibos.admite(Vencimientos.gasto(p.id))) return null;
+      const mes = this.mesProximo(p.id), r = Recibos.delMes(p.id, mes);
+      return r ? { mes, monto: r.monto, estimado: false, recibo: r } : null;
+    }
     const mes = this.mesProximo(p.id);
     const r = Recibos.monto(p.id, p.monto, mes);
     return { mes, ...r };
@@ -224,6 +233,7 @@ const PagosFijos = {
   htmlRecibo() {
     const { pagoId, mes } = this.recibo;
     const luz = Datos.actual.gastosFijos.find(g => g.id === pagoId && g.partes); // con plan de pagos (la luz)
+    const g = Datos.actual.gastosFijos.find(x => x.id === pagoId);
     const cuota = luz && luz.partes && luz.deudaPlan && Datos.saldoDeuda(luz.deudaPlan) > 0 ? luz.partes.cuotaPlan : 0;
     const [a, m] = mes.split("-").map(Number);
     const meses = [-1, 0, 1].map(k => Resumen.aClave(new Date(a, m - 1 + k, 1)).slice(0, 7));
@@ -236,7 +246,22 @@ const PagosFijos = {
         <label for="f-rc-mes">¿De qué mes?</label>
         <select id="f-rc-mes">${meses.map(x => `<option value="${x}" ${x === mes ? "selected" : ""}>${this.nombreMes(x)}</option>`).join("")}</select>
       </div>
+      <div class="campo">
+        <label for="f-rc-vence">¿Qué día vence? <span class="ayuda">(la fecha que dice la factura)</span></label>
+        <input id="f-rc-vence" type="date" value="${escapar((ya && ya.vence) || Recibos.venceDe(pagoId, mes, this.venceEstandar(pagoId, mes)))}">
+      </div>
+      ${Recibos.admite(g) ? `<div class="campo">
+        <label for="f-rc-atrasado">¿Trae saldo atrasado? <span class="ayuda">(opcional: lo que quedó sin pagar de antes, aparte del monto de arriba)</span></label>
+        <input id="f-rc-atrasado" type="text" inputmode="decimal" placeholder="0.00" value="${ya && ya.atrasado ? redondear(ya.atrasado).toFixed(2) : ""}">
+      </div>` : ""}
       ${ya ? `<div class="pf-acciones"><button type="button" class="boton-chico boton-borrar" data-rc-borrar="${escapar(ya.id)}">Borrar este recibo</button></div>` : ""}`;
+  },
+
+  // Fecha de vencimiento de tus datos para ese mes (antes de anotar la factura)
+  venceEstandar(pagoId, mes) {
+    const g = Vencimientos.gasto(pagoId);
+    const [a, m] = mes.split("-").map(Number);
+    return g ? Vencimientos.fechaDelMes(a, m - 1, g.venceDia || 1) : hoy();
   },
 
   guardarRecibo(error) {
@@ -248,11 +273,16 @@ const PagosFijos = {
     const cuota = luz && luz.partes && luz.deudaPlan && Datos.saldoDeuda(luz.deudaPlan) > 0 ? luz.partes.cuotaPlan : 0;
     if (cuota && monto < cuota) return error(`El recibo incluye la cuota del plan (${dinero(cuota)}): tiene que ser al menos eso.`);
     const mes = $("f-rc-mes").value;
+    const vence = $("f-rc-vence").value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(vence)) return error("Escribe el día que vence la factura.");
+    const txtAtr = $("f-rc-atrasado") ? $("f-rc-atrasado").value.trim() : "";
+    const atrasado = txtAtr === "" ? 0 : redondear(Number(txtAtr));
+    if (txtAtr !== "" && !(atrasado >= 0)) return error("El saldo atrasado tiene que ser un número (o déjalo vacío).");
     const antes = Recibos.delMes(pagoId, mes);
-    Almacen.guardarRecibo({ pagoId, mes, monto });
+    Almacen.guardarRecibo({ pagoId, mes, monto, vence, atrasado });
     this.recibo = null;
-    this.listo(`Recibo de ${this.nombreMes(mes).split(" ")[0]}: ${dineroCorto(monto)}`, () => {
-      if (antes) Almacen.guardarRecibo({ pagoId, mes, monto: antes.monto });
+    this.listo(`Recibo de ${this.nombreMes(mes).split(" ")[0]}: ${dineroCorto(monto)}, vence el ${this.diaCorto(vence)}`, () => {
+      if (antes) Almacen.guardarRecibo({ pagoId, mes, monto: antes.monto, vence: antes.vence, atrasado: antes.atrasado });
       else { const r = Recibos.delMes(pagoId, mes); if (r) Almacen.borrarRecibo(r.id); }
     });
   },
@@ -416,7 +446,7 @@ const PagosFijos = {
     if (e.deDatos) {
       const def = this.PROPIOS_DE_DATOS.find(x => x.id === e.id);
       const g = Datos.actual.gastosFijos.find(x => x.id === e.id);
-      return (Recibos.varia(g) ? botonRecibo(e.id) : "") + `<p class="ayuda">Viene de tus datos. Lo que cambies aquí aplica desde la fecha que elijas; lo que ya pasó no se recalcula.</p>
+      return (Recibos.admite(g) ? botonRecibo(e.id) : "") + `<p class="ayuda">Viene de tus datos. Lo que cambies aquí aplica desde la fecha que elijas; lo que ya pasó no se recalcula.</p>
         ${this.camposDatos(def.seccion)}${this.campoDesde()}`;
     }
     const p = e.id ? this.propios().find(x => x.id === e.id) : null;
