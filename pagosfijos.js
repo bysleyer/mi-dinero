@@ -109,6 +109,8 @@ const PagosFijos = {
   textoEstado(p) {
     if (p.estado === "pausado") {
       const pa = this.pausaActual(p);
+      const prog = !pa && (p.pausas || []).find(x => x.hasta && x.hasta > hoy() && x.desde <= hoy());
+      if (prog) return `Pausada hasta el ${this.diaCorto(prog.hasta)}. Ese día vuelve a contar sola.`;
       return pa && pa.desde > hoy() ? `Se pausa el ${this.diaCorto(pa.desde)}` :
         `Pausada ${pa && pa.desde < hoy() ? `desde el ${this.diaCorto(pa.desde)}` : "desde hoy"}. Sigue pausada hasta que la reanudes.`;
     }
@@ -564,7 +566,8 @@ const PagosFijos = {
   async reanudar(id = this.editando && this.editando.id, desde = hoy()) {
     const p = Almacen.leerPagosPropios().find(x => x.id === id);
     Almacen.guardarPagoPropio({ ...p, canceladoDesde: null,
-      pausas: (p.pausas || []).map(x => x.hasta ? x : { ...x, hasta: desde }).filter(x => x.hasta > x.desde) });
+      // Cierra la pausa abierta y también la que ya tenía una fecha de regreso lejana (ej.: "reanudar el 1") para poder reanudar hoy
+      pausas: (p.pausas || []).map(x => !x.hasta || x.hasta > desde ? { ...x, hasta: desde } : x).filter(x => x.hasta > x.desde) });
     this.listo(desde > hoy() ? `${p.nombre} vuelve a contar el ${this.diaCorto(desde)}` : `${p.nombre} activa otra vez`, () => Almacen.guardarPagoPropio(p));
   },
 
