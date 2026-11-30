@@ -359,6 +359,12 @@ const Proyeccion = {
       });
   },
 
+  // Lo ya pagado de rentas que todavía no se cargan (ej.: la de diciembre pagada el 30 de nov): no baja lo atrasado
+  rentaAdelantada(hoyClave = hoy()) {
+    const meses = this.rentaMeses(hoyClave, Datos.claveDe(new Date(Jornadas.aFecha(hoyClave).getFullYear() + 1, 0, 1)));
+    return redondear(meses.filter(c => !c.cargada).reduce((s, c) => s + c.pagado, 0));
+  },
+
   // Renta atrasada = lo que debo en el portal menos la renta de este mes que aún no vence
   // (y más lo que ya adelanté de un mes que todavía no se carga)
   rentaAtrasada(hoyClave = hoy()) {

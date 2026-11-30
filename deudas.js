@@ -126,7 +126,7 @@ const Deudas = {
   },
 
   tarjetaDeuda(d, etiqueta) {
-    const saldo = Datos.saldoDeuda(d.id);
+    const saldo = Datos.saldoDeudaVista(d.id);
     const avance = d.monto > 0 ? Math.min(1, Math.max(0, (d.monto - saldo) / d.monto)) : 1;
     const pagada = saldo <= this.CERO;
     // Renta atrasada: la fecha límite (día 15) y "Ya lo pagué" van primero; sin pagos todavía, sobra la barra en 0 %
@@ -301,7 +301,7 @@ const Deudas = {
   avanceTotal() {
     let original = 0, pagado = 0;
     Datos.deudas().forEach(d => {
-      const saldo = Math.max(0, Datos.saldoDeuda(d.id));
+      const saldo = Math.max(0, Datos.saldoDeudaVista(d.id));
       original += Math.max(d.monto || 0, saldo);
       pagado += Math.max(0, (d.monto || 0) - saldo);
     });
