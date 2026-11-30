@@ -14,6 +14,11 @@ const dineroCorto = n => { const t = dinero(n); return t.endsWith(".00") ? t.sli
 
 const redondear = n => Math.round(n * 100) / 100;
 
+// Tope de cualquier monto que se escribe (el mismo de la hoja "+"): sin esto 1e308 pasa a Infinity, el JSON lo guarda como null y el respaldo ya no se puede importar
+const MONTO_MAX = 9999999.99;
+// Texto del error si el monto (ya redondeado) no es un número finito dentro del tope; "" si está bien
+const errorDeTope = m => !isFinite(m) || Math.abs(m) > MONTO_MAX ? `El monto no puede pasar de ${dinero(MONTO_MAX)}.` : "";
+
 // Fecha de hoy en formato AAAA-MM-DD (hora local)
 function hoy() {
   const d = new Date();
@@ -295,6 +300,7 @@ const Formularios = {
       if (horasTxt !== "") {
         const horas = Number(horasTxt);
         if (!(horas > 0)) return { error: "Las horas deben ser mayores que 0, o deja el campo vacío." };
+        if (horas > 168) return { error: "Las horas no pueden pasar de 168." };
         base.horas = horas;
         base.nota = `${horas} horas`;
         // Bloque 7: lo que la app estimaba para esas horas (solo informativo)
@@ -373,6 +379,7 @@ const Formularios = {
       if (efTxt !== "") {
         const ef = redondear(Number(efTxt));
         if (!(ef >= 0)) return { error: "Lo que te dieron en efectivo no puede ser negativo." };
+        if (!isFinite(ef) || ef > MONTO_MAX) return { error: `Lo que te dieron en efectivo no puede pasar de ${dinero(MONTO_MAX)}.` };
         if (ef > 0) {
           if (ef >= base.monto) return { error: "Lo que te dieron en efectivo debe ser menos que el monto. Si te lo dieron todo, no hay gasto que anotar." };
           base.montoTotal = base.monto;
@@ -460,6 +467,9 @@ const Formularios = {
       const monto = redondear(Number($("f-monto").value));
       const frecuencia = $("f-frecuencia").value, desde = $("f-desde").value, hasta = frecuencia === "una" ? desde : $("f-hasta").value;
       if (!(monto > 0)) return error("El monto tiene que ser mayor que 0.");
+      if (errorDeTope(monto)) return error(errorDeTope(monto));
+      const debes = redondear(Datos.saldoReparto($("f-deuda").value));
+      if (frecuencia === "una" && monto > debes + 0.005) return error(`El monto no puede ser más de lo que debes (${dinero(debes)}).`);
       if (!desde) return error("Elige desde qué fecha.");
       if (frecuencia === "semanal" && !hasta) return error("Elige hasta qué fecha.");
       if (hasta < desde) return error("La fecha final tiene que ser después de la inicial.");
@@ -648,6 +658,7 @@ async function guardarFormulario(evento) {
   if (f.permiteCero) {
     if (!(monto >= 0)) return mostrarError("El saldo no puede ser negativo.");
   } else if (!(monto > 0)) return mostrarError("El monto debe ser mayor que 0.");
+  if (errorDeTope(monto)) return mostrarError(errorDeTope(monto));
 
   const fecha = $("f-fecha").value;
   if (!fecha) return mostrarError("Elige la fecha.");
@@ -902,6 +913,7 @@ Formularios.corregirDinero = {
     const txt = $("f-monto").value.trim();
     const monto = redondear(Number(txt));
     if (txt === "" || !isFinite(monto)) return mostrarError("Escribe cuánto dinero tienes hoy.");
+    if (errorDeTope(monto)) return mostrarError(errorDeTope(monto).replace("El monto", "Lo que tienes hoy"));
     const ok = await preguntar(
       `¿Guardar ${dinero(monto)} como tu dinero de hoy?\nLos movimientos anteriores ya no cuentan para este número (no se borran).`,
       "Sí, guardar");

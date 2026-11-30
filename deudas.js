@@ -462,7 +462,7 @@ const Deudas = {
     $("d-extra").addEventListener("input", e => {
       const v = Number(e.target.value);
       const plan = Almacen.leerPlan();
-      plan.extraProyeccion = e.target.value.trim() === "" || !(v > 0) ? 0 : v;
+      plan.extraProyeccion = e.target.value.trim() === "" || !(v > 0) || !isFinite(v) ? 0 : Math.min(v, MONTO_MAX);
       Almacen.guardarPlan(plan);
       this.mostrarProyeccion();
     });
