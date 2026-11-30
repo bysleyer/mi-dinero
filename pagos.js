@@ -41,7 +41,7 @@ const Recibos = {
     return g.venceDia >= this.diaFactura(g) ? fecha.slice(0, 7) : Resumen.aClave(new Date(a, m, 1)).slice(0, 7);
   },
 
-  // Facturas que ya se generaron (hasta hace 20 días) y que todavía no anotaste ni pagaste: de ahí salen los avisos
+  // Facturas que ya se generaron (hasta hace 35 días, como lo vencido sin pagar) y que todavía no anotaste ni pagaste: de ahí salen los avisos
   pendientes(f = hoy()) {
     const lista = [];
     const pagados = [...Vencimientos.pagados()];
@@ -51,7 +51,7 @@ const Recibos = {
       if (!dia || !this.admite(g)) return;
       for (const mm of [m - 1, m - 2]) { // este mes y el pasado (por si todavía no la anotas)
         const gen = Vencimientos.fechaDelMes(a, mm, dia);
-        if (gen > f || Jornadas.diasEntre(gen, f) > 20) continue;
+        if (gen > f || Jornadas.diasEntre(gen, f) > Vencimientos.DIAS_ATRAS) continue;
         const mes = this.mesDeFactura(g, gen);
         if (this.delMes(g.id, mes)) break;
         if (pagados.some(k => k.startsWith(`${g.id}-`) && (k.split("@")[1] || "").slice(0, 7) === mes)) break;
