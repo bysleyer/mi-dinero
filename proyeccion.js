@@ -355,7 +355,7 @@ const Proyeccion = {
         const pagado = pagos.filter(m => m.vencimiento === `renta-0@${c.fecha}` || m.rentaMes === c.fecha ||
           (!m.vencimiento && !m.rentaMes && m.fecha === c.fecha)).reduce((s, m) => s + m.monto, 0);
         const usado = Math.min(c.monto, pagado);
-        return { ...c, pagado: redondear(usado), pendiente: redondear(c.monto - usado), cargada: c.fecha <= hoyClave };
+        return { ...c, pagado: redondear(usado), pendiente: redondear(c.monto - usado), cargada: c.cargo <= hoyClave };
       });
   },
 
