@@ -152,7 +152,7 @@ const Vencimientos = {
     const renta = this.gasto("renta");
     if (renta) lista.push({
       id: "renta", letra: "R", nombre: "Renta", dia: renta.venceDia || 1, orden: 1,
-      partes: () => [{ nombre: "Renta", monto: renta.monto, accion: { tipo: "gasto", categoria: "Otros" } }]
+      partes: () => [{ nombre: "Renta", monto: renta.monto, accion: { tipo: "pagoDeuda", deudaId: Plan.ID_DEUDA_RENTA } }]
     });
     // Paso 5: las facturas de mis datos (luz, internet, teléfono y cualquier otro pago mensual) salen de una
     // sola lista y se calculan igual: el monto vigente ese día, el recibo si varía, y la cuota del plan si hay.

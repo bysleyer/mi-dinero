@@ -187,18 +187,14 @@ const Datos = {
     return lista;
   },
 
-  // La renta del mes se paga como GASTO (desde "Lo que viene" con "Ya lo pagué"): vencimiento "renta-0@2026-12-01".
-  // Baja lo que se debe en el portal igual que un pago, pero no es un "pago de deuda".
-  esPagoRentaDelMes(m) { return m.tipo === "gasto" && /^renta-\d+@/.test(m.vencimiento || ""); },
-
   // Saldo de una deuda = monto en mis datos - pagos registrados ± ajustes a mano (+ cargos de renta)
   saldoDeuda(deudaId) {
     const deuda = this.deudas().find(d => d.id === deudaId);
     if (!deuda) return 0;
     const cambio = Almacen.leerMovimientos()
-      .filter(m => m.deudaId === deudaId || (deudaId === "deudaRenta" && this.esPagoRentaDelMes(m)))
+      .filter(m => m.deudaId === deudaId)
       .reduce((s, m) => {
-        if (m.tipo === "pagoDeuda" || m.tipo === "gasto") return s - m.monto;
+        if (m.tipo === "pagoDeuda") return s - m.monto;
         if (m.tipo === "ajuste") return s + m.diferencia;
         return s;
       }, 0);
@@ -385,22 +381,43 @@ const Formularios = {
         <select id="f-deuda">
           <option value="">Elige una…</option>
           ${Datos.deudas().map(d =>
-            `<option value="${d.id}">${escapar(d.nombre)} (debes ${dinero(Datos.saldoDeudaVista(d.id))})</option>`
+            `<option value="${d.id}">${escapar(d.nombre)} (debes ${dinero(Datos.saldoDeuda(d.id))})</option>`
           ).join("")}
         </select>
       </div>
-      ` + campoFecha(),
-    // La deuda de la renta es solo lo ATRASADO. La renta del mes se paga como gasto: desde "Lo que viene" o desde Gasté.
+      <div class="campo" id="campo-renta-para" hidden>
+        <label for="f-renta-para">¿Para qué es?</label>
+        <select id="f-renta-para">
+          <option value="">Elige…</option>
+          ${Proyeccion.rentaMeses(hoy(), Jornadas.sumarDias(hoy(), 62)).filter(c => c.pendiente > 0.005).slice(0, 2).map(c => {
+            const mes = Jornadas.aFecha(c.fecha).toLocaleDateString("es", { month: "long" });
+            return `<option value="${c.fecha}">Renta de ${mes} (vence el ${fechaCorta(c.fecha)})</option>`;
+          }).join("")}
+          <option value="atrasada">Renta atrasada (lo que ya debías)</option>
+        </select>
+      </div>` + campoFecha(),
+    // La renta: hay que saber si es la del mes que viene o lo atrasado (con "Ya lo pagué" ya se sabe)
+    alCambiar() {
+      $("campo-renta-para").hidden = $("f-deuda").value !== Plan.ID_DEUDA_RENTA || !!(formularioExtra && formularioExtra.vencimiento);
+    },
     leer(base) {
       const deudaId = $("f-deuda").value;
       if (!deudaId) return { error: "Elige a cuál deuda le pagaste." };
-      if (deudaId === Plan.ID_DEUDA_RENTA) base.rentaMes = "atrasada";
-      const saldo = Datos.saldoDeudaVista(deudaId);
+      if (deudaId === Plan.ID_DEUDA_RENTA && !$("campo-renta-para").hidden) {
+        if (!$("f-renta-para").value) return { error: "Elige para qué es: la renta del mes que viene o la renta atrasada." };
+        base.rentaMes = $("f-renta-para").value;
+      }
+      const saldo = Datos.saldoDeuda(deudaId);
       if (base.monto > saldo) {
         return { error: `El monto es mayor que lo que debes en esa deuda (${dinero(saldo)}).` };
       }
       base.deudaId = deudaId;
       base.nota = Datos.deudas().find(d => d.id === deudaId).nombre;
+      // Renta de un mes: la nota lo dice (antes quedaba "Renta atrasada" aunque fuera la de este mes)
+      if (deudaId === Plan.ID_DEUDA_RENTA) {
+        const mes = mesDeRentaVencimiento(formularioExtra) || (/^\d{4}-\d{2}-\d{2}$/.test(base.rentaMes || "") ? nombreMesRenta(base.rentaMes) : null);
+        if (mes) base.nota = `Renta de ${mes}`;
+      }
       return base;
     }
   },
@@ -499,6 +516,13 @@ let formularioAbierto = null;
 let formularioExtra = null; // datos extra para el movimiento (ej.: qué vencimiento se pagó)
 
 // "valores" (opcional) rellena el formulario, ej.: { deudaId: "deudaLuz", monto: 100 }
+// "renta-0@2026-12-01" -> "diciembre" (null si el vencimiento no es de la renta)
+function nombreMesRenta(fecha) { return Jornadas.aFecha(fecha).toLocaleDateString("es", { month: "long" }); }
+function mesDeRentaVencimiento(extra) {
+  const m = extra && extra.vencimiento && /^renta-\d+@(\d{4}-\d{2}-\d{2})$/.exec(extra.vencimiento);
+  return m ? nombreMesRenta(m[1]) : null;
+}
+
 function abrirFormulario(tipo, valores = {}) {
   formularioAbierto = tipo;
   formularioExtra = valores.extra || null;
@@ -529,6 +553,15 @@ function abrirFormulario(tipo, valores = {}) {
   if (valores.selector) ponerSelectorDeTipo(tipo);
   if (tipo === "gasto") ponerChipsDeCategoria();
   if (f.alCambiar) f.alCambiar();
+  // "Ya lo pagué" de la renta de un mes: el formulario habla de ESA renta, no de "una deuda de meses anteriores"
+  const mesRenta = tipo === "pagoDeuda" ? mesDeRentaVencimiento(formularioExtra) : null;
+  if (mesRenta) {
+    $("form-titulo").textContent = `Pagué la renta de ${mesRenta}`;
+    const ayuda = $("form-campos").querySelector(".ayuda");
+    if (ayuda) ayuda.textContent = `Este pago cuenta para la renta de ${mesRenta}, no para lo que debes de meses anteriores.`;
+    const op = $("f-deuda") && $("f-deuda").querySelector(`option[value="${Plan.ID_DEUDA_RENTA}"]`);
+    if (op) op.textContent = `Renta de ${mesRenta} (vence el ${fechaCorta(formularioExtra.vencimiento.split("@")[1])})`;
+  }
   $("form-error").textContent = "";
   ponerTextoGuardar();
   $("ventana").hidden = false;

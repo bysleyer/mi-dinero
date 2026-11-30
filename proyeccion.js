@@ -348,7 +348,7 @@ const Proyeccion = {
   // Rentas que todavía no vencen (vencen el día 1: hoy o después), con lo que ya se pagó de cada una.
   // Cuenta para ese mes: "Ya lo pagué" de ese mes, o "Pagué una deuda" diciendo que es la renta de ese mes.
   rentaMeses(hoyClave = hoy(), hasta = hoyClave) {
-    const pagos = Almacen.leerMovimientos().filter(m => (m.tipo === "pagoDeuda" && m.deudaId === Plan.ID_DEUDA_RENTA) || Datos.esPagoRentaDelMes(m));
+    const pagos = Almacen.leerMovimientos().filter(m => m.tipo === "pagoDeuda" && m.deudaId === Plan.ID_DEUDA_RENTA);
     return Datos.cargosRenta(hasta).map(c => ({ ...c, limite: c.fecha, meta: this.metaRenta(c.fecha) }))
       .filter(c => c.limite >= hoyClave)
       .map(c => {

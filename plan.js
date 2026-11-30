@@ -227,7 +227,6 @@ const Plan = {
 
   // ---------- Sobre de Renta y pagos de deuda ----------
   cuantoDescontarDeRenta(mov) {
-    if (Datos.esPagoRentaDelMes(mov)) return redondear(Math.min(mov.monto, Almacen.leerPlan().sobres.renta));
     if (mov.tipo !== "pagoDeuda" || mov.deudaId !== this.ID_DEUDA_RENTA) return 0;
     // Lo atrasado (o un pago planeado a lo atrasado) no sale del sobre de la renta del mes que viene
     if (mov.rentaMes === "atrasada" || (mov.vencimiento || "").startsWith("plandeuda-")) return 0;
