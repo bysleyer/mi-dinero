@@ -7,12 +7,19 @@
  */
 
 // ---------- Utilidades ----------
-const dinero = n =>
-  "$" + Number(n).toLocaleString("es-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Negativos con el mismo signo del resto de la app ("−$5.00", no "$-5.00"); -0 y lo que redondea a cero salen "$0.00"
+const dinero = n => {
+  const t = Math.abs(Number(n)).toLocaleString("es-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (Number(n) < 0 && t !== "0.00" ? "−" : "") + "$" + t;
+};
 // Igual que dinero(), pero sin ".00" cuando no hay centavos ($60 en vez de $60.00), como en el concepto
 const dineroCorto = n => { const t = dinero(n); return t.endsWith(".00") ? t.slice(0, -3) : t; };
 
-const redondear = n => Math.round(n * 100) / 100;
+// Redondeo a centavos robusto contra el error binario (1.005 -> 1.01, 0.285 -> 0.29); simétrico para negativos
+const redondear = n => {
+  const r = Math.sign(n) * Math.round(Number((Math.abs(n) * 100).toPrecision(15))) / 100;
+  return r === 0 ? 0 : r;
+};
 
 // Tope de cualquier monto que se escribe (el mismo de la hoja "+"): sin esto 1e308 pasa a Infinity, el JSON lo guarda como null y el respaldo ya no se puede importar
 const MONTO_MAX = 9999999.99;
@@ -212,15 +219,22 @@ const Datos = {
   saldoDeuda(deudaId) {
     const deuda = this.deudas().find(d => d.id === deudaId);
     if (!deuda) return 0;
-    const cambio = Almacen.leerMovimientos()
-      .filter(m => m.deudaId === deudaId)
-      .reduce((s, m) => {
-        if (m.tipo === "pagoDeuda") return s - m.monto;
-        if (m.tipo === "ajuste") return s + m.diferencia;
-        return s;
-      }, 0);
-    const cargos = deudaId === "deudaRenta" ? this.cargosRenta().reduce((s, c) => s + c.monto, 0) : 0;
-    return redondear(deuda.monto + cambio + cargos);
+    // Se recorre en orden cronológico (fecha + creado; el desempate es el orden guardado): un ajuste FIJA el saldo a saldoNuevo
+    // en su momento y lo posterior se aplica encima. Si es un ajuste viejo sin saldoNuevo, se usa la diferencia como respaldo.
+    const eventos = Almacen.leerMovimientos()
+      .filter(m => m.deudaId === deudaId && (m.tipo === "pagoDeuda" || m.tipo === "ajuste"))
+      .map((m, i) => ({ clave: m.fecha + "|" + (m.creado || ""), i, m }));
+    // Los cargos de renta entran en su fecha (antes que los movimientos de ese día, por la clave vacía)
+    if (deudaId === "deudaRenta") this.cargosRenta().forEach((c, i) => eventos.push({ clave: c.fecha + "|", i: -1 - i, cargo: c.monto }));
+    eventos.sort((x, y) => x.clave < y.clave ? -1 : x.clave > y.clave ? 1 : x.i - y.i);
+    let saldo = deuda.monto;
+    for (const e of eventos) {
+      if (e.cargo !== undefined) saldo += e.cargo;
+      else if (e.m.tipo === "pagoDeuda") saldo -= e.m.monto;
+      else if (typeof e.m.saldoNuevo === "number" && isFinite(e.m.saldoNuevo)) saldo = e.m.saldoNuevo;
+      else saldo += e.m.diferencia;
+    }
+    return redondear(saldo);
   },
 
   // Saldo para MOSTRAR: en la renta no resta lo pagado por adelantado (la renta de un mes que todavía no se carga)
