@@ -38,8 +38,10 @@ const Deudas = {
   // ---------- Alerta del día 15 ----------
   diasParaDia(dia, hoyFecha = new Date()) {
     const hoy = new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), hoyFecha.getDate());
-    let objetivo = new Date(hoy.getFullYear(), hoy.getMonth(), dia);
-    if (hoy.getDate() > dia) objetivo = new Date(hoy.getFullYear(), hoy.getMonth() + 1, dia);
+    // Si el mes es corto (día 31 en febrero), se usa su último día en vez de desbordar al mes siguiente
+    const enMes = (a, m) => new Date(a, m, Math.min(dia, new Date(a, m + 1, 0).getDate()));
+    let objetivo = enMes(hoy.getFullYear(), hoy.getMonth());
+    if (objetivo < hoy) objetivo = enMes(hoy.getFullYear(), hoy.getMonth() + 1);
     return Math.round((objetivo - hoy) / 86400000);
   },
 
@@ -254,7 +256,7 @@ const Deudas = {
     const fechas = {};
     Object.entries(d.ceros).forEach(([id, f]) => { if (f) fechas[id] = f === "ya" ? "pagada" : aFecha(f); });
     const libre = aFecha(d.libre);
-    const semanas = libre && libre !== "ya" ? Math.max(1, Math.ceil((libre - Jornadas.aFecha(hoy())) / (7 * 86400000))) : null;
+    const semanas = libre && libre !== "ya" ? Math.max(1, Math.ceil(Math.round((libre - Jornadas.aFecha(hoy())) / 86400000) / 7)) : null;
     return { fechas, libre, semanas, fechaColchon: aFecha(d.colchonLleno), sinContar: d.sinContar || [] };
   },
 
