@@ -5,58 +5,137 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Batalla Naval</title>
 <style>
-:root{--bg:#07162b;--panel:#0d2745;--line:#1d4672;--txt:#e8f1fb;--mut:#8fa9c6;--acc:#33b5ff;--hit:#ff4d4d;--ok:#3ddc97;--c:min(8.2vw,40px)}
+:root{--bg:#06142a;--panel:#0d2745;--line:#1d4672;--txt:#e8f1fb;--mut:#8fa9c6;--acc:#33b5ff;--hit:#ff5a4d;--ok:#3ddc97;--c:min(8vw,39px);--g:2px;--pad:4px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#10335c,var(--bg));color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#12396a,var(--bg));color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
 #app{width:100%;max-width:560px;padding:16px 12px calc(24px + env(safe-area-inset-bottom));text-align:center}
-h1{margin:8px 0 2px;font-size:30px;letter-spacing:.5px}
+h1{margin:8px 0 2px;font-size:32px;letter-spacing:1px;text-shadow:0 0 22px #33b5ff88}
 h2{margin:6px 0 10px;font-size:20px}
 p{margin:6px 0;color:var(--mut)}
-button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.97)}
-button.pri{background:linear-gradient(#2aa6f0,#1676c4);border-color:#4cc0ff;font-weight:600}
-button:disabled{opacity:.4;cursor:default}
+button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;touch-action:manipulation;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.2)}button:active{transform:scale(.96)}
+button.pri{background:linear-gradient(#2aa6f0,#1676c4);border-color:#4cc0ff;font-weight:600;box-shadow:0 4px 18px #1676c466}
+button:disabled{opacity:.4;cursor:default;filter:none}
 .col{display:flex;flex-direction:column;gap:10px;margin:14px 0}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;text-align:left}
 .card h3{margin:0 0 8px;font-size:17px}
-label{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--txt)}
+label{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--txt);white-space:nowrap}
 select,input[type=text]{font:inherit;background:#06203a;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
 input[type=checkbox]{width:20px;height:20px}
-.grid{display:inline-grid;grid-template-columns:repeat(11,var(--c));gap:2px;user-select:none;touch-action:manipulation}
-.grid.mini{--c:min(5.4vw,26px);gap:1px}
-.lb{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:calc(var(--c)*.4)}
-.cell{width:var(--c);height:var(--c);background:linear-gradient(#134a7c,#0b3157);border-radius:4px;position:relative;cursor:pointer}
-.mini .cell{border-radius:2px;cursor:default}
-.cell.ship{background:linear-gradient(#9fb2c6,#6d8399);box-shadow:inset 0 0 0 1px #c9d6e3}
-.cell.miss::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#dcecff;opacity:.85}
-.cell.hit,.cell.sunk{animation:pop .3s}
-.cell.hit{background:linear-gradient(#ff6a4d,#c12a1f)}
-.cell.sunk{background:linear-gradient(#7a1d1d,#3d0d0d)}
-.cell.hit::after,.cell.sunk::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:calc(var(--c)*.6)}
-.cell.pv{background:linear-gradient(#5fd39a,#2c9d6b)}
-.cell.bad{background:linear-gradient(#e26b6b,#a33)}
-.cell.atk:hover{outline:2px solid var(--acc);outline-offset:-2px}
-.cell.last{outline:2px solid #ffd54a;outline-offset:-2px}
-@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-.ships{display:flex;flex-direction:column;gap:6px}
+.snd{position:fixed;top:10px;right:10px;z-index:30;padding:6px 10px;border-radius:999px;font-size:18px}
+
+/* ---------- mar ---------- */
+.wrap{position:relative;display:inline-block}
+.board{position:relative;display:inline-block;padding:var(--pad);border-radius:14px;overflow:hidden;isolation:isolate;
+ border:2px solid #2d6aa3;box-shadow:0 8px 30px #0008, inset 0 0 40px #0006;
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20'%3E%3Cpath d='M0 10Q15 0 30 10T60 10' fill='none' stroke='white' stroke-opacity='.13' stroke-width='2'/%3E%3C/svg%3E") 0 0/60px 20px,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='30'%3E%3Cpath d='M0 15Q22 3 45 15T90 15' fill='none' stroke='white' stroke-opacity='.09' stroke-width='2'/%3E%3C/svg%3E") 20px 10px/90px 30px,
+  radial-gradient(120% 80% at 20% 0%,#2288c0 0,transparent 60%),
+  linear-gradient(#0f4f86,#07264a);
+ animation:waves 10s linear infinite}
+@keyframes waves{to{background-position:60px 0,-70px 10px,0 0,0 0}}
+.mini{--c:min(6vw,28px);--g:1px;--pad:3px}
+.grid{display:inline-grid;grid-template-columns:repeat(11,var(--c));gap:var(--g);user-select:none;touch-action:manipulation;position:relative;z-index:0}
+.lb{display:flex;align-items:center;justify-content:center;color:#a9d3f5;font-size:calc(var(--c)*.4);font-weight:600}
+.cell{width:var(--c);height:var(--c);background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:3px;position:relative}
+.cell.atk{cursor:crosshair}
+@media(hover:hover){.cell.atk:hover{background-color:rgba(255,90,77,.18);background-size:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23ff5a4d' stroke-width='2'%3E%3Ccircle cx='20' cy='20' r='11'/%3E%3Cpath d='M20 3v10M20 27v10M3 20h10M27 20h10'/%3E%3C/g%3E%3C/svg%3E")}}
+.cell.pv{background:rgba(61,220,151,.45)}
+.cell.bad{background:rgba(255,90,77,.45)}
+.cell.last{outline:2px solid #ffd54a;outline-offset:-2px;z-index:3}
+.cell i{position:absolute;pointer-events:none;display:block}
+
+/* ---------- barcos ---------- */
+.shipo{position:absolute;z-index:1;pointer-events:none;
+ width:calc(var(--c)*var(--len) + var(--g)*(var(--len) - 1));height:var(--c);
+ left:calc(var(--pad) + (var(--c) + var(--g))*(var(--c0) + 1));
+ top:calc(var(--pad) + (var(--c) + var(--g))*(var(--r) + 1))}
+.shipo.v{left:calc(var(--pad) + (var(--c) + var(--g))*(var(--c0) + 1) + var(--c));transform-origin:0 0;transform:rotate(90deg)}
+.shipo svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45));animation:bob 3.2s ease-in-out infinite alternate;animation-delay:calc(var(--r)*-.5s)}
+.shipo::before{content:"";position:absolute;left:-2%;right:-2%;top:12%;bottom:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.28),transparent);z-index:-1}
+@keyframes bob{from{transform:translateY(-2%) rotate(-.8deg)}to{transform:translateY(2%) rotate(.8deg)}}
+.shipo.wreck svg{animation:none;filter:grayscale(1) brightness(.5) sepia(.35) drop-shadow(0 3px 2px rgba(0,0,0,.6));transform:rotate(-3deg) translateY(4%)}
+.shipo.wreck::before{background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+.shipo.sinking svg{animation:sink 1.8s ease-in forwards}
+@keyframes sink{0%{filter:drop-shadow(0 3px 2px rgba(0,0,0,.45));transform:none}
+ 20%{transform:rotate(-7deg) translateY(2%);filter:brightness(1.6) drop-shadow(0 0 8px #ff8a00)}
+ 100%{transform:rotate(-3deg) translateY(4%);filter:grayscale(1) brightness(.5) sepia(.35)}}
+.mshp{display:block;height:22px}.mshp svg{width:100%;height:100%;display:block}
 .sp{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#0a2038;cursor:pointer}
 .sp.sel{border-color:var(--acc);box-shadow:0 0 0 2px #33b5ff55}
 .sp.done .nm{color:var(--ok)}
-.blk{display:flex;gap:2px}.blk i{width:14px;height:14px;background:#8aa0b6;border-radius:3px;display:block}
-.sp.dead .nm{text-decoration:line-through;color:var(--hit)}.sp.dead .blk i{background:var(--hit)}
+.sp.dead .nm{text-decoration:line-through;color:var(--hit)}.sp.dead .mshp svg{filter:grayscale(1) brightness(.5)}
 .nm{flex:1;text-align:left}
-.msg{min-height:48px;margin:8px 0;font-size:18px;font-weight:600}
+.ships{display:flex;flex-direction:column;gap:6px}
+.fleet{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.fleet .sp{padding:4px 8px;cursor:default;font-size:13px}.fleet .mshp{height:16px}
+
+/* ---------- efectos ---------- */
+.cell .ring{inset:20%;border:2px solid rgba(255,255,255,.7);border-radius:50%;opacity:0;z-index:2}
+.cell .ring.fx{animation:ripple 1s ease-out forwards}.cell .ring.r2{animation-delay:.18s}
+@keyframes ripple{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.cell .foam{inset:36%;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 6px #fff8;z-index:2}
+.cell .foam.fx{animation:foam .6s ease-out}
+@keyframes foam{0%{transform:scale(3);opacity:0}30%{opacity:1}100%{transform:scale(1)}}
+.cell .boom{inset:-70%;border-radius:50%;z-index:4;background:radial-gradient(circle,#fff 0,#ffe27a 18%,#ff7a1f 42%,transparent 68%);animation:boom .75s ease-out forwards}
+.cell .boom::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#ffd54a;
+ box-shadow:-26px -14px #ff9f1a,24px -18px #ffd54a,-18px 22px #ff6a1f,20px 20px #ffe27a,0 -30px #ff9f1a,0 30px #ff6a1f,-32px 4px #ffd54a,32px 2px #ff9f1a;animation:sparks .75s ease-out forwards}
+@keyframes boom{0%{transform:scale(.1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes sparks{0%{transform:scale(.2);opacity:1}100%{transform:scale(2);opacity:0}}
+.cell .fire{inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:calc(var(--c)*.72);
+ filter:drop-shadow(0 0 6px #ff8a00);animation:flick .5s ease-in-out infinite alternate}
+.cell .fire::before{content:"🔥"}
+.cell .fire.big{font-size:calc(var(--c)*.8)}
+@keyframes flick{from{transform:scale(.9) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg) translateY(-4%)}}
+.cell .smoke{left:30%;top:10%;width:40%;height:40%;border-radius:50%;background:rgba(30,30,30,.6);filter:blur(3px);z-index:3;opacity:0;animation:smoke 2.6s ease-out infinite}
+.mini .smoke{display:none}
+@keyframes smoke{0%{transform:translateY(0) scale(.5);opacity:.7}100%{transform:translateY(-140%) scale(1.7);opacity:0}}
+.banner{position:absolute;left:0;right:0;top:34%;z-index:10;pointer-events:none;font-size:clamp(30px,10vw,50px);font-weight:900;letter-spacing:2px;opacity:0;animation:ban 1.25s ease-out forwards;
+ text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 26px currentColor}
+.banner small{display:block;font-size:15px;letter-spacing:.5px;font-weight:600;color:#fff;text-shadow:0 2px 4px #000}
+.banner.miss{color:#7fd1ff}.banner.hit{color:#ff7a3d}.banner.sunk{color:#ffd54a}
+@keyframes ban{0%{transform:scale(2.4) rotate(-8deg);opacity:0}14%{transform:scale(1) rotate(-3deg);opacity:1}72%{opacity:1;transform:scale(1.04) rotate(-3deg)}100%{transform:scale(1) rotate(-3deg) translateY(-16px);opacity:0}}
+.shake{animation:shake .55s}
+@keyframes shake{10%,50%,90%{transform:translate(-5px,2px)}30%,70%{transform:translate(5px,-2px)}}
+.flash{position:absolute;inset:0;border-radius:14px;z-index:9;pointer-events:none;animation:flash .5s ease-out forwards}
+.flash.hit{background:#ff7a3d}.flash.sunk{background:#ffd54a}
+@keyframes flash{0%{opacity:.45}100%{opacity:0}}
+.msg{min-height:50px;margin:6px 0 10px;font-size:17px;font-weight:600}
 .msg small{display:block;color:var(--mut);font-weight:400;font-size:14px}
-.hitmsg{color:var(--hit)}.missmsg{color:var(--acc)}.sunkmsg{color:#ffb020}
+.hitmsg{color:#ff8a6a}.missmsg{color:var(--acc)}.sunkmsg{color:#ffd54a}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .side{margin-top:14px}.side h3{font-size:14px;color:var(--mut);margin:4px 0}
-.fleet{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-.fleet .sp{padding:4px 8px;cursor:default;font-size:13px}
-.over{font-size:64px;margin:10px 0}
-.cover{padding-top:18vh}
+.over{font-size:64px;margin:10px 0;animation:bounce 1s ease-out}
+@keyframes bounce{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
+.cover{padding-top:16vh}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.conf i{position:absolute;top:-20px;left:var(--x);width:9px;height:14px;background:var(--k);transform:rotate(var(--r));animation:fall var(--d) linear var(--dl) forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+
+/* ---------- menú ---------- */
+.hero{position:relative;height:150px;border-radius:18px;overflow:hidden;margin:10px 0 6px;border:2px solid #2d6aa3;box-shadow:0 8px 30px #0008;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20'%3E%3Cpath d='M0 10Q15 0 30 10T60 10' fill='none' stroke='white' stroke-opacity='.18' stroke-width='2'/%3E%3C/svg%3E") 0 0/60px 20px,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='30'%3E%3Cpath d='M0 15Q22 3 45 15T90 15' fill='none' stroke='white' stroke-opacity='.1' stroke-width='2'/%3E%3C/svg%3E") 20px 10px/90px 30px,
+ linear-gradient(#ff9a5a 0,#ffcf7a 28%,#2a86c2 29%,#0a3a68 100%);animation:waves 10s linear infinite}
+.hero::before{content:"";position:absolute;left:62%;top:14px;width:46px;height:46px;border-radius:50%;background:#fff3c4;box-shadow:0 0 40px 14px #ffe9a066}
+.sail{position:absolute;bottom:22px;left:0;animation:sail 16s linear infinite}
+.sail.s1{width:240px;height:60px}.sail.s2{width:110px;height:55px;bottom:50px;animation-duration:24s;animation-delay:-9s;opacity:.85}
+.sail svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px #0006);animation:bob 3s ease-in-out infinite alternate}
+@keyframes sail{from{transform:translateX(-260px)}to{transform:translateX(calc(min(100vw,560px) + 20px))}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="hullG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3c3d4"/><stop offset=".55" stop-color="#7c91a7"/><stop offset="1" stop-color="#4d6177"/></linearGradient>
+ <linearGradient id="deckG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4dee8"/><stop offset="1" stop-color="#9eafc0"/></linearGradient>
+ <linearGradient id="flightG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6c7c"/><stop offset="1" stop-color="#3d4a58"/></linearGradient>
+ <linearGradient id="subG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7692"/><stop offset=".5" stop-color="#3a5069"/><stop offset="1" stop-color="#23323f"/></linearGradient>
+</defs></svg>
+<button class="snd" data-act="snd" id="sndbtn" aria-label="Sonido">🔊</button>
 <div id="app"></div>
 <script>
 "use strict";
@@ -66,9 +145,64 @@ const app=document.getElementById('app');
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const coord=i=>'ABCDEFGHIJ'[i%N]+(Math.floor(i/N)+1);
 
+// ---------- sonido ----------
+let AC=null,muted=false;try{muted=localStorage.getItem('bn-mute')==='1'}catch(e){}
+function ctx(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function burst(t0,dur,type,f0,f1,vol,q){const a=ctx();if(!a)return;
+  const buf=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=a.createBufferSource();s.buffer=buf;const T=a.currentTime+t0;
+  const f=a.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,T);f.frequency.exponentialRampToValueAtTime(f1,T+dur);f.Q.value=q||1;
+  const g=a.createGain();g.gain.setValueAtTime(vol,T);g.gain.exponentialRampToValueAtTime(.001,T+dur);
+  s.connect(f);f.connect(g);g.connect(a.destination);s.start(T)}
+function tone(t0,dur,f0,f1,vol,type){const a=ctx();if(!a)return;const T=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f0,T);o.frequency.exponentialRampToValueAtTime(f1,T+dur);
+  g.gain.setValueAtTime(vol,T);g.gain.exponentialRampToValueAtTime(.001,T+dur);o.connect(g);g.connect(a.destination);o.start(T);o.stop(T+dur+.05)}
+function sfx(k){if(muted)return;
+  if(k==='miss'){burst(0,.45,'bandpass',2400,500,.35,.8);tone(0,.18,520,200,.1)}
+  else if(k==='hit'){burst(0,.6,'lowpass',1400,80,.7);tone(0,.4,140,35,.5,'triangle')}
+  else if(k==='sunk'){burst(0,.6,'lowpass',1400,80,.7);tone(0,.4,140,35,.5,'triangle');burst(.35,1.3,'lowpass',900,50,.6);tone(.35,1.2,90,25,.45,'sawtooth')}
+  else if(k==='place')tone(0,.08,600,900,.1,'square');
+  else if(k==='win')[523,659,784,1047].forEach((f,i)=>tone(i*.15,.4,f,f,.2,'triangle'));
+  else if(k==='lose')[392,330,262,196].forEach((f,i)=>tone(i*.25,.5,f,f*.97,.18,'sawtooth'))}
+
+// ---------- dibujo de barcos (vista desde arriba, proa a la derecha) ----------
+function shipSVG(i,len){
+  const L=len*100,K='#2a3a4d';
+  const hull=(y0,y1)=>`<path d="M12 ${y0}H${L-52}Q${L-14} ${y0+8} ${L-5} 50Q${L-14} ${y1-8} ${L-52} ${y1}H12Q3 ${y1} 3 ${y1-9}V${y0+9}Q3 ${y0} 12 ${y0}Z" fill="url(#hullG)" stroke="${K}" stroke-width="3"/>`;
+  const turret=(x,y)=>`<rect x="${x}" y="${y-6}" width="36" height="4" rx="1" fill="${K}"/><rect x="${x}" y="${y+2}" width="36" height="4" rx="1" fill="${K}"/><circle cx="${x}" cy="${y}" r="15" fill="#7b8fa4" stroke="${K}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="6" fill="#a9bacb"/>`;
+  const bridge=(x,w)=>`<rect x="${x}" y="36" width="${w}" height="28" rx="6" fill="#dfe8f0" stroke="${K}" stroke-width="2.5"/><rect x="${x+6}" y="42" width="${w-12}" height="8" rx="2" fill="#35566f"/>`;
+  const funnel=x=>`<circle cx="${x}" cy="50" r="11" fill="#3b4b5e" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="50" r="5" fill="#1c2733"/>`;
+  const plane=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-4" y="-14" width="8" height="28" rx="3" fill="#e6edf3" stroke="${K}" stroke-width="1.5"/><rect x="-15" y="-3.5" width="30" height="7" rx="3" fill="#e6edf3" stroke="${K}" stroke-width="1.5"/><circle cx="14" cy="0" r="3" fill="#c0392b"/></g>`;
+  let b='';
+  if(i===0){ // portaaviones
+    b=hull(18,82)+`<rect x="16" y="24" width="${L-84}" height="52" rx="5" fill="url(#flightG)" stroke="${K}" stroke-width="2"/>
+    <line x1="26" y1="50" x2="${L-84}" y2="50" stroke="#fff" stroke-width="3" stroke-dasharray="16 11" opacity=".75"/>
+    <rect x="${L*.56}" y="10" width="58" height="24" rx="5" fill="#8fa0b3" stroke="${K}" stroke-width="2.5"/><rect x="${L*.56+8}" y="16" width="26" height="8" rx="2" fill="#35566f"/><circle cx="${L*.56+46}" cy="22" r="5" fill="#c0392b"/>
+    ${plane(70,38)}${plane(135,64)}${plane(215,38)}`;
+  }else if(i===1){ // acorazado
+    b=hull(22,78)+`<rect x="16" y="29" width="${L-80}" height="42" rx="6" fill="url(#deckG)"/>
+    ${turret(70,50)}${turret(135,50)}${bridge(205,46)}${funnel(280)}${turret(325,50)}`;
+  }else if(i===2){ // crucero
+    b=hull(26,74)+`<rect x="16" y="32" width="${L-80}" height="36" rx="6" fill="url(#deckG)"/>
+    ${turret(58,50)}${bridge(110,42)}${funnel(185)}${turret(228,50)}`;
+  }else if(i===3){ // submarino
+    b=`<rect x="4" y="31" width="${L-8}" height="38" rx="19" fill="url(#subG)" stroke="#1a2530" stroke-width="3"/>
+    <rect x="20" y="37" width="${L-50}" height="6" rx="3" fill="#fff" opacity=".18"/>
+    <rect x="12" y="23" width="18" height="9" rx="3" fill="#2c3f52" stroke="#1a2530" stroke-width="2"/><rect x="12" y="68" width="18" height="9" rx="3" fill="#2c3f52" stroke="#1a2530" stroke-width="2"/>
+    <rect x="115" y="38" width="76" height="24" rx="10" fill="#5a7894" stroke="#1a2530" stroke-width="2.5"/>
+    <line x1="160" y1="38" x2="160" y2="28" stroke="#1a2530" stroke-width="4"/><circle cx="160" cy="26" r="3.5" fill="#c0392b"/>
+    <circle cx="${L-30}" cy="50" r="5" fill="#9fc4e4" opacity=".7"/>`;
+  }else{ // destructor
+    b=hull(28,72)+`<rect x="16" y="34" width="${L-76}" height="32" rx="6" fill="url(#deckG)"/>
+    ${turret(34,50)}${bridge(78,34)}${funnel(135)}`;
+  }
+  return `<svg viewBox="0 0 ${L} 100" preserveAspectRatio="none" aria-hidden="true">${b}</svg>`;
+}
+
 // ---------- estado ----------
 let S={screen:'menu'};
-let G=null; // partida
+let G=null;
 
 function newPlayer(name,ai){return{name,ai,ships:FLEET.map(f=>({n:f.n,len:f.len,cells:null,hits:0})),inc:new Array(TOT).fill(0)}}
 function cellsFor(start,len,horiz){
@@ -92,17 +226,26 @@ function fire(att,idx){
   if(def.inc[idx])return null;
   const si=def.ships.findIndex(s=>s.cells.includes(idx));
   G.last[att]=idx;
-  if(si<0){def.inc[idx]=1;return{res:'miss',idx}}
-  const sh=def.ships[si];sh.hits++;def.inc[idx]=2;
-  if(sh.hits===sh.len){sh.cells.forEach(c=>def.inc[c]=3);
-    return{res:'sunk',idx,ship:sh,win:def.ships.every(s=>s.hits===s.len)}}
-  return{res:'hit',idx};
+  let r;
+  if(si<0){def.inc[idx]=1;r={res:'miss',idx}}
+  else{
+    const sh=def.ships[si];sh.hits++;def.inc[idx]=2;
+    if(sh.hits===sh.len){sh.cells.forEach(c=>def.inc[c]=3);
+      r={res:'sunk',idx,ship:sh,win:def.ships.every(s=>s.hits===s.len)}}
+    else r={res:'hit',idx};
+  }
+  G.fresh={def,idx,res:r.res,sunk:r.ship||null};
+  sfx(r.res);
+  return r;
 }
 function text(r,who){
   const c=coord(r.idx);
   if(r.res==='miss')return `<span class="missmsg">${who} ${c}: ¡Agua!</span>`;
   if(r.res==='hit')return `<span class="hitmsg">${who} ${c}: ¡Tocado!</span>`;
   return `<span class="sunkmsg">${who} ${c}: ¡Hundido! (${r.ship.n})</span>`;
+}
+function setBanner(r,who){
+  G.banner={cls:r.res,title:{miss:'¡AGUA!',hit:'¡TOCADO!',sunk:'¡HUNDIDO!'}[r.res],sub:`${who} → ${coord(r.idx)}${r.res==='sunk'?' · '+r.ship.n:''}`};
 }
 
 // ---------- IA ----------
@@ -126,7 +269,6 @@ function aiPick(def,level){
     const par=free.filter(i=>(Math.floor(i/N)+i%N)%2===0);
     return rnd(par.length?par:free);
   }
-  // difícil: densidad de probabilidad
   const w=new Array(TOT).fill(0);
   def.ships.filter(s=>s.hits<s.len).forEach(s=>{
     [true,false].forEach(h=>{for(let st=0;st<TOT;st++){
@@ -140,30 +282,48 @@ function aiPick(def,level){
 }
 
 // ---------- vistas ----------
+function shipsOverlay(p,mode){
+  return p.ships.map((s,i)=>{
+    if(!s.cells)return '';
+    const sunk=s.hits===s.len;
+    if(mode==='atk'&&!sunk)return '';
+    const a=s.cells[0],r=Math.floor(a/N),c=a%N,horiz=s.cells.length<2||s.cells[1]===a+1;
+    const fresh=G&&G.fresh&&G.fresh.sunk===s;
+    return `<div class="shipo ${horiz?'h':'v'} ${sunk?'wreck':''} ${fresh?'sinking':''}" style="--r:${r};--c0:${c};--len:${s.len}">${shipSVG(i,s.len)}</div>`;
+  }).join('');
+}
 function gridH(p,mode,extra){
-  let h=`<div class="grid ${mode==='mini'?'mini':''}" ${extra||''}><div class="lb"></div>`;
+  let h=`<div class="board ${mode==='mini'?'mini':''}">`;
+  h+=`<div class="grid" ${extra||''}><div class="lb"></div>`;
   for(let c=0;c<N;c++)h+=`<div class="lb">${'ABCDEFGHIJ'[c]}</div>`;
-  const m=mode==='atk'?{}:occ(p);
   const last=G&&G.last[p===G.p[0]?1:0];
+  const fr=G&&G.fresh&&G.fresh.def===p?G.fresh.idx:-1;
   for(let r=0;r<N;r++){
     h+=`<div class="lb">${r+1}</div>`;
     for(let c=0;c<N;c++){
-      const i=r*N+c,v=p.inc[i];let k='cell';
-      if(mode==='atk')k+=v===0?' atk':'';
-      else if(m[i]!==undefined&&v<2)k+=' ship';
-      if(v===1)k+=' miss';else if(v===2)k+=' hit';else if(v===3)k+=' sunk';
+      const i=r*N+c,v=p.inc[i],fx=i===fr;let k='cell',inner='';
+      if(mode==='atk'&&v===0)k+=' atk';
+      if(v===1)inner=`${fx?'<i class="ring fx"></i><i class="ring fx r2"></i>':''}<i class="foam ${fx?'fx':''}"></i>`;
+      else if(v>=2)inner=`${fx?'<i class="boom"></i>':''}<i class="fire ${v===3?'big':''}"></i><i class="smoke"></i>`;
       if(last===i&&mode!=='place')k+=' last';
-      h+=`<div class="${k}" data-i="${i}"></div>`;
+      h+=`<div class="${k}" data-i="${i}">${inner}</div>`;
     }
   }
+  h+='</div>'+shipsOverlay(p,mode==='atk'?'atk':'all');
+  if(fr>=0&&G.fresh.res!=='miss'&&mode!=='place')h+=`<div class="flash ${G.fresh.res}"></div>`;
   return h+'</div>';
 }
 function fleetH(p){
-  return `<div class="fleet">${p.ships.map(s=>`<div class="sp ${s.hits===s.len?'dead':''}"><span class="blk">${'<i></i>'.repeat(s.len)}</span><span class="nm">${s.n}</span></div>`).join('')}</div>`;
+  return `<div class="fleet">${p.ships.map((s,i)=>`<div class="sp ${s.hits===s.len?'dead':''}"><span class="mshp" style="width:${s.len*17}px">${shipSVG(i,s.len)}</span><span class="nm">${s.n}</span></div>`).join('')}</div>`;
+}
+function confetti(){
+  const col=['#ffd54a','#ff7a3d','#33b5ff','#3ddc97','#ff5a8a','#fff'];
+  return `<div class="conf">${Array.from({length:60},()=>`<i style="--x:${Math.random()*100}%;--k:${rnd(col)};--r:${Math.random()*360}deg;--d:${2.6+Math.random()*2.4}s;--dl:${Math.random()*1.2}s"></i>`).join('')}</div>`;
 }
 
 function menuH(){
-  return `<h1>⚓ Batalla Naval</h1><p>El clásico juego de hundir la flota</p>
+  return `<div class="hero"><div class="sail s1">${shipSVG(1,4)}</div><div class="sail s2">${shipSVG(4,2)}</div></div>
+  <h1>⚓ Batalla Naval</h1><p>El clásico juego de hundir la flota</p>
   <div class="card"><h3>🤖 Contra la computadora</h3>
     <label>Dificultad
       <select id="lvl"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select></label>
@@ -179,10 +339,10 @@ function menuH(){
 function placeH(){
   const p=G.p[G.placing];
   const ships=p.ships.map((s,i)=>`<div class="sp ${G.sel===i?'sel':''} ${s.cells?'done':''}" data-act="pick" data-i="${i}">
-    <span class="blk">${'<i></i>'.repeat(s.len)}</span><span class="nm">${s.n}${s.cells?' ✓':''}</span></div>`).join('');
+    <span class="mshp" style="width:${s.len*22}px">${shipSVG(i,s.len)}</span><span class="nm">${s.n}${s.cells?' ✓':''}</span></div>`).join('');
   return `<h2>${G.hot?p.name+': ':''}coloca tu flota</h2>
   <p>Toca una casilla para colocar el barco seleccionado. Toca un barco ya puesto para moverlo.</p>
-  ${gridH(p,'place','id="pgrid"')}
+  <div class="wrap">${gridH(p,'place','id="pgrid"')}</div>
   <div class="row"><button data-act="rot">🔄 Girar (${G.horiz?'horizontal':'vertical'})</button><button data-act="rand">🎲 Al azar</button><button data-act="clear">🗑 Quitar</button></div>
   <div class="ships">${ships}</div>
   <div class="row"><button class="pri" data-act="ready" ${allPlaced(p)?'':'disabled'}>¡Listo!</button><button data-act="menu">Salir</button></div>`;
@@ -190,14 +350,17 @@ function placeH(){
 
 function battleH(){
   const me=G.p[G.turn],en=G.p[1-G.turn];
-  const hotNote=G.hot?`<h2>Turno de ${me.name}</h2>`:`<h2>Tu turno</h2>`;
-  const msgs=G.msg.map(m=>`<div>${m}</div>`).join('')||'<small>Toca una casilla del mar enemigo para disparar</small>';
+  const f=G.fresh,bad=f&&f.res!=='miss';
+  const hotNote=G.hot?`<h2>Turno de ${me.name}</h2>`:`<h2>${G.locked?'Turno de la computadora':'Tu turno'}</h2>`;
+  let msgs=G.msg.map(m=>`<div>${m}</div>`).join('')||'<small>Toca una casilla del mar enemigo para disparar</small>';
+  if(G.locked)msgs+='<small class="dots">La computadora está apuntando</small>';
+  const b=G.banner?`<div class="banner ${G.banner.cls}">${G.banner.title}<small>${G.banner.sub}</small></div>`:'';
   return `${hotNote}
   <div class="msg">${msgs}</div>
   ${G.wait?`<div class="row"><button class="pri" data-act="endturn">Terminar turno</button></div>`:''}
-  <div ${G.locked||G.wait?'style="pointer-events:none"':''}>${gridH(en,'atk','id="agrid"')}</div>
+  <div class="wrap ${bad&&f.def===en?'shake':''}" ${G.locked||G.wait?'style="pointer-events:none"':''}>${gridH(en,'atk','id="agrid"')}${b}</div>
   ${fleetH(en)}
-  <div class="side"><h3>Tu flota</h3>${gridH(me,'mini')}</div>
+  <div class="side"><h3>Tu flota</h3><div class="wrap ${bad&&f.def===me?'shake':''}">${gridH(me,'mini')}</div></div>
   <div class="row"><button data-act="menu">Abandonar</button></div>`;
 }
 
@@ -206,10 +369,10 @@ function overH(){
   const mine=!G.hot&&!w.ai;
   const title=G.hot?`🏆 ¡Ganó ${w.name}!`:(mine?'🏆 ¡Ganaste!':'💥 Perdiste');
   const loser=G.p[1-G.winner];
-  const shots=G.p[1-G.winner].inc.filter(v=>v).length;
-  return `<div class="over">${mine||G.hot?'🎉':'🌊'}</div><h1>${title}</h1>
+  const shots=loser.inc.filter(v=>v).length;
+  return `${mine||G.hot?confetti():''}<div class="over">${mine||G.hot?'🎉':'🌊'}</div><h1>${title}</h1>
   <p>${w.name} hundió toda la flota en ${shots} disparos.</p>
-  <div class="side"><h3>${loser.name}: así quedó su mar</h3>${gridH(loser,'mini')}</div>
+  <div class="side"><h3>${loser.name}: así quedó su mar</h3><div class="wrap">${gridH(loser,'mini')}</div></div>
   <div class="col"><button class="pri" data-act="again">Jugar otra vez</button><button data-act="menu">Menú</button></div>`;
 }
 
@@ -226,6 +389,8 @@ function render(){
   else if(S.screen==='over')h=overH();
   else if(S.screen==='cover')h=coverH();
   app.innerHTML=h;
+  document.getElementById('sndbtn').textContent=muted?'🔇':'🔊';
+  if(G){G.fresh=null;G.banner=null}
 }
 
 // ---------- flujo ----------
@@ -242,7 +407,7 @@ function start(hot){
   beginPlacing(0);
 }
 function beginPlacing(i){
-  G.placing=i;G.sel=0;G.horiz=true;G.last=[null,null];G.msg=[];G.turn=0;G.wait=false;G.locked=false;
+  G.placing=i;G.sel=0;G.horiz=true;G.last=[null,null];G.msg=[];G.turn=0;G.wait=false;G.locked=false;G.fresh=null;G.banner=null;
   if(G.hot&&i===1){showCover({title:`Turno de ${G.p[1].name}`,sub:`${G.p[0].name}, ya puedes soltar el dispositivo. ${G.p[1].name} colocará su flota.`,btn:`Soy ${G.p[1].name}`},()=>{S.screen='place';render()});return}
   S.screen='place';render();
 }
@@ -255,7 +420,7 @@ function placeAt(i){
   if(G.sel===null)return;
   const cs=cellsFor(i,p.ships[G.sel].len,G.horiz);
   if(!canPlace(p,cs,G.sel))return;
-  p.ships[G.sel].cells=cs;G.sel=nextUnplaced(p);render();
+  p.ships[G.sel].cells=cs;G.sel=nextUnplaced(p);sfx('place');render();
 }
 function preview(i){
   const p=G.p[G.placing],g=document.getElementById('pgrid');if(!g)return;
@@ -274,28 +439,29 @@ function startBattle(){
   if(G.hot)showCover({title:`Empieza ${G.p[0].name}`,sub:`${G.p[1].name}, entrega el dispositivo.`,btn:`Soy ${G.p[0].name}`},()=>{S.screen='battle';render()});
   else{S.screen='battle';render()}
 }
-function finish(w){G.winner=w;S.screen='over';render()}
+function finish(w){G.winner=w;S.screen='over';render();sfx(!G.hot&&w===1?'lose':'win')}
 
 function humanFire(i){
   if(G.locked||G.wait)return;
   const r=fire(G.turn,i);if(!r)return;
   if(G.hot){
-    G.msg=[text(r,'Disparaste a')];
-    if(r.win)return finish(G.turn);
+    G.msg=[text(r,'Disparaste a')];setBanner(r,G.p[G.turn].name);
+    if(r.win){G.locked=true;render();setTimeout(()=>finish(G.turn),1700);return}
     if(G.again&&r.res!=='miss'){render();return}
     G.wait=true;render();return;
   }
-  G.msg=[text(r,'Tú →')];
-  if(r.win)return finish(0);
+  G.msg=[text(r,'Tú →')];setBanner(r,'Tú');
+  if(r.win){G.locked=true;render();setTimeout(()=>finish(0),1700);return}
   if(G.again&&r.res!=='miss'){render();return}
-  G.locked=true;render();setTimeout(aiTurn,850);
+  G.locked=true;render();setTimeout(aiTurn,1500);
 }
 function aiTurn(){
   if(!G||S.screen!=='battle')return;
   const r=fire(1,aiPick(G.p[0],G.level));
-  G.msg=[G.msg[0]&&!G.aiChain?G.msg[0]:'',text(r,'Computadora →')].filter(Boolean);
-  if(r.win)return finish(1);
-  if(G.again&&r.res!=='miss'){G.aiChain=true;render();setTimeout(aiTurn,850);return}
+  G.msg=[(G.msg[0]&&!G.aiChain)?G.msg[0]:'',text(r,'Computadora →')].filter(Boolean);
+  setBanner(r,'Computadora');
+  if(r.win){render();setTimeout(()=>finish(1),1700);return}
+  if(G.again&&r.res!=='miss'){G.aiChain=true;render();setTimeout(aiTurn,1500);return}
   G.aiChain=false;G.locked=false;render();
 }
 
@@ -310,11 +476,9 @@ app.addEventListener('click',e=>{
     else if(a==='menu'){G=null;S.screen='menu';render()}
     else if(a==='pick'){const p=G.p[G.placing],i=+b.dataset.i;p.ships[i].cells=null;G.sel=i;render()}
     else if(a==='rot'){G.horiz=!G.horiz;render()}
-    else if(a==='rand'){randomFleet(G.p[G.placing]);G.sel=null;render()}
+    else if(a==='rand'){randomFleet(G.p[G.placing]);G.sel=null;sfx('place');render()}
     else if(a==='clear'){G.p[G.placing].ships.forEach(s=>s.cells=null);G.sel=0;render()}
-    else if(a==='ready'){
-      if(G.hot&&G.placing===0)beginPlacing(1);else startBattle();
-    }
+    else if(a==='ready'){if(G.hot&&G.placing===0)beginPlacing(1);else startBattle()}
     else if(a==='endturn'){
       const nx=1-G.turn;G.turn=nx;G.wait=false;G.msg=[];
       showCover({title:`Turno de ${G.p[nx].name}`,sub:`${G.p[1-nx].name}, entrega el dispositivo.`,btn:`Soy ${G.p[nx].name}`},()=>{S.screen='battle';render()});
@@ -330,6 +494,10 @@ app.addEventListener('click',e=>{
   }
   if(cell&&S.screen==='place')placeAt(+cell.dataset.i);
   else if(cell&&S.screen==='battle'&&cell.closest('#agrid'))humanFire(+cell.dataset.i);
+});
+document.getElementById('sndbtn').addEventListener('click',()=>{
+  muted=!muted;try{localStorage.setItem('bn-mute',muted?'1':'0')}catch(e){}
+  document.getElementById('sndbtn').textContent=muted?'🔇':'🔊';if(!muted)sfx('place');
 });
 app.addEventListener('mouseover',e=>{
   if(S.screen!=='place')return;
