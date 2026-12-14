@@ -340,7 +340,7 @@ function placeH(){
   const p=G.p[G.placing];
   const ships=p.ships.map((s,i)=>`<div class="sp ${G.sel===i?'sel':''} ${s.cells?'done':''}" data-act="pick" data-i="${i}">
     <span class="mshp" style="width:${s.len*22}px">${shipSVG(i,s.len)}</span><span class="nm">${s.n}${s.cells?' ✓':''}</span></div>`).join('');
-  return `<h2>${G.hot?p.name+': ':''}coloca tu flota</h2>
+  return `<h2>${G.hot?p.name+': coloca tu flota':'Coloca tu flota'}</h2>
   <p>Toca una casilla para colocar el barco seleccionado. Toca un barco ya puesto para moverlo.</p>
   <div class="wrap">${gridH(p,'place','id="pgrid"')}</div>
   <div class="row"><button data-act="rot">🔄 Girar (${G.horiz?'horizontal':'vertical'})</button><button data-act="rand">🎲 Al azar</button><button data-act="clear">🗑 Quitar</button></div>
