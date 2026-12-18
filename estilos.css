@@ -2000,6 +2000,8 @@ html, body { overscroll-behavior: none; }
 /* v113: 14 categorías (con Comisiones): las dos últimas comparten la fila, cada una a la mitad */
 .hoja-cats .cat-tile:nth-last-child(2):nth-child(4n + 1),
 .hoja-cats .cat-tile:last-child:nth-child(4n + 2) { grid-column: span 2; flex-direction: row; min-height: 48px; gap: 8px; }
+/* v125: 15 categorías (con Snacks y bebidas): "Otros" llena las dos casillas que quedan en la última fila */
+.hoja-cats .cat-tile:last-child:nth-child(4n + 3) { grid-column: span 2; flex-direction: row; gap: 8px; }
 /* v113: ¿Cuadra mi dinero? sumar por partes */
 .r-partes { margin: 4px 0 12px; }
 .r-partes summary { cursor: pointer; padding: 8px 0; color: var(--menta); }
