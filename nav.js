@@ -136,6 +136,8 @@ const Nav = {
     "Súper": '<path d="M3 4h2.5l2.2 11h10.6l2-8H6.6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/>',
     "Comida a domicilio": '<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
     "Bebidas": '<path d="M7 4h10l-1.4 16.5H8.4z"/><path d="M7.4 9h9.2M12 4V2"/>',
+    // v125: la máquina de vending (Bestway): soda, Monster o snack, todo junto
+    "Snacks y bebidas": '<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h5M8 10.5h5M8 14.5h5M16 6.5v8M8 18.5h8"/>',
     "Casa": '<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
     "Salud": '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
     "Ropa": '<path d="M8.5 3.5 4 6l1.8 4 2.2-1v11.5h8V9l2.2 1L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/>',

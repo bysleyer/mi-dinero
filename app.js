@@ -47,7 +47,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 124, fecha: "30 nov 2026" };
+const VERSION_APP = { numero: 125, fecha: "18 dic 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -256,7 +256,7 @@ const Datos = {
 
 // ---------- Formularios ----------
 // Orden = orden de los cuadritos de la hoja del + (4 por fila; "Otros" al final, a lo ancho)
-const CATEGORIAS = ["Comida", "Súper", "Comida a domicilio", "Bebidas", "Transporte", "Hijos", "Casa", "Salud",
+const CATEGORIAS = ["Comida", "Súper", "Comida a domicilio", "Bebidas", "Snacks y bebidas", "Transporte", "Hijos", "Casa", "Salud",
                     "Ropa", "Teléfono", "Luz", "Internet", "Comisiones", "Otros"];
 // Las que salen de lo apartado para comida cada semana (el súper es comida). "Comida a domicilio" NO: cuenta contra tu Libre.
 const CATEGORIAS_COMIDA = ["Comida", "Súper"];
