@@ -2367,3 +2367,67 @@ html.bloqueado body > *:not(.candado) { visibility: hidden; }
 .pl-item .deuda-cabeza { min-width: 0; }
 .pl-item .deuda-cabeza .pl-monto { white-space: nowrap; flex-shrink: 0; }
 .pl-vencido { color: var(--error); font-weight: 700; }
+
+/* ¿Y SI GASTO…? (v127, ysigasto.js) — mismas reglas que la maqueta propuestas/ysigasto (opción D: B y C juntas) */
+.ysg h1 { margin-top: 6px; }
+.ysg-solo { margin: 0 0 12px; color: var(--suave); font-size: .875rem; }
+
+/* El monto, grande como en la hoja del + */
+.ysg-monto { display: flex; align-items: center; gap: 6px; background: var(--tarjeta); border: 1px solid var(--borde-fuerte, #2c3a44);
+  border-radius: 16px; padding: 0 16px; min-height: 72px; }
+.ysg-monto:focus-within { border-color: var(--menta); }
+.ysg-monto span { font-size: 2rem; font-weight: 800; color: var(--suave); }
+.ysg-monto input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--texto); font: inherit;
+  font-size: 2.25rem; font-weight: 800; font-variant-numeric: tabular-nums; outline: none; padding: 0; }
+.ysg-monto input::placeholder { color: #3d4a54; }
+
+.ysg-vacio { color: var(--suave); margin: 18px 2px; }
+
+/* El veredicto: una frase grande y una línea */
+.ysg-veredicto { border-left: 4px solid var(--ok); }
+.ysg-veredicto.rojo { border-left-color: var(--error); }
+.ysg-veredicto.amarillo { border-left-color: var(--aviso); }
+.ysg-v-titulo { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.2; color: var(--ok); font-variant-numeric: tabular-nums; }
+.ysg-veredicto.rojo .ysg-v-titulo { color: var(--error); }
+.ysg-veredicto.amarillo .ysg-v-titulo { color: var(--aviso); }
+.ysg-v-sub { margin: 4px 0 0; color: var(--texto); font-size: 1rem; line-height: 1.35; }
+
+.ysg-nota { color: var(--suave); font-size: .875rem; line-height: 1.4; }
+
+.ysg-acciones { display: grid; gap: 10px; margin: 14px 0 0; }
+.ysg-acciones .boton-grande, .ysg-acciones .boton-mediano { width: 100%; }
+.ysg-mas { justify-self: center; font-size: .9375rem; min-height: 44px; }
+
+.ysg-filas { list-style: none; margin: 4px 0 0; padding: 0; }
+.ysg-fila { border-top: 1px solid var(--borde); }
+.ysg-fila:first-child { border-top: 0; }
+.ysg-fila-boton { width: 100%; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 2px 10px; text-align: left;
+  background: none; border: 0; color: var(--texto); font: inherit; padding: 12px 2px; min-height: 60px; cursor: pointer; align-items: center; }
+.ysg-fila-dia { font-weight: 700; font-size: 1rem; }
+.ysg-fila-txt { grid-column: 1; color: var(--suave); font-size: .9375rem; }
+.ysg-fila.rojo .ysg-fila-txt { color: #ffb3aa; }
+.ysg-fila.verde .ysg-fila-txt { color: var(--ok); }
+.ysg-fila.amarillo .ysg-fila-txt { color: var(--aviso); }
+.ysg-dot { grid-column: 2; grid-row: 1 / span 2; width: 14px; height: 14px; border-radius: 7px; background: var(--ok); }
+.ysg-dot.rojo { background: var(--error); }
+.ysg-dot.amarillo { background: var(--aviso); }
+.ysg-fila.abierta { background: var(--panel2, #1c262d); border-radius: 12px; border-top-color: transparent; padding: 0 10px; margin: 4px -10px; box-shadow: inset 0 0 0 1px #2c5a4f; }
+.ysg-fila.abierta + .ysg-fila { border-top-color: transparent; }
+.ysg-cobro { font-size: .6875rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--menta);
+  border: 1px solid #2c5a4f; border-radius: 6px; padding: 1px 5px; margin-left: 4px; vertical-align: 2px; }
+.ysg-otra { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 12px;
+  border-top: 1px solid var(--borde); color: var(--suave); font-weight: 700; }
+.ysg-otra input { background: var(--fondo); color: var(--texto); border: 1px solid var(--borde-fuerte, #2c3a44); border-radius: 10px;
+  min-height: 44px; padding: 0 10px; font: inherit; }
+
+.ysg-barra { position: relative; height: 18px; margin: 16px 0 6px; border-radius: 9px; background: #10161a; overflow: visible; }
+.ysg-barra-cupo { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; background: #1d3a33; }
+.ysg-barra-gasto { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px 0 0 9px; background: var(--ok); }
+.ysg-barra-pasa { position: absolute; top: 0; bottom: 0; border-radius: 0 9px 9px 0; background: var(--error);
+  background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.18) 0 6px, transparent 6px 12px); }
+.ysg-barra-marca { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--texto); border-radius: 1px; }
+.ysg-barra-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: .9375rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.ysg-barra-pie span { white-space: nowrap; }
+.ysg-barra-pie b { color: var(--texto); }
+.ysg-barra-pie .rojo, .ysg-barra-pie .rojo b { color: #ffb3aa; }
+.ysg-v-dia { margin: 0 0 2px; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); }

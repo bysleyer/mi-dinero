@@ -565,10 +565,16 @@ const Planeados = {
   },
 
   // ---------- ¿Y si gasto…? (un gasto de prueba: no se guarda nada) ----------
-  // Usa la misma pantalla de "¿Cuándo lo compro?". Lo de "un poco más adelante" busca hasta 30 días.
+  // v127: abre la pantalla simple de ysigasto.js (respuesta con barra + días en rojo o verde). Su "Más opciones" abre la completa
+  // de abajo (abrirCompleto), que usa la misma pantalla de "¿Cuándo lo compro?". Lo de "un poco más adelante" busca hasta 30 días.
   temporal: null,
 
   abrirTemporal(monto = null, fecha = hoy(), origen = "pantalla-futuro") {
+    if (typeof YSG !== "undefined" && $("pantalla-ysg")) return YSG.abrir(monto, fecha, origen);
+    return this.abrirCompleto(monto, fecha, origen);
+  },
+
+  abrirCompleto(monto = null, fecha = hoy(), origen = "pantalla-futuro") {
     this.temporal = { id: "temporal", temporal: true, nombre: "¿Y si gasto…?", monto: monto > 0 ? redondear(monto) : 0,
                       fecha, fechaLimite: Jornadas.sumarDias(fecha, 30), categoria: "Otros", tipo: "espera" };
     this.origenTemporal = origen;
