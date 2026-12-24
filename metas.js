@@ -1,5 +1,5 @@
 /*
- * METAS (v128): un gasto planeado que se junta con aportes en cada cobro. Idea del dueño (24 dic 2026).
+ * METAS (v128; flecha en Lo que viene v129): un gasto planeado que se junta con aportes en cada cobro. Idea del dueño (24 dic 2026).
  * Reglas:
  *  - Primero lo esencial: un aporte sugerido nunca usa dinero que la cuenta necesita para un pago (renta, servicios, comida…):
  *    su tope es lo libre de ese cobro (lo más bajo de ahí en adelante), igual que el reparto de deudas de proyeccion.js.
@@ -181,6 +181,7 @@ const Metas = {
               <div class="mov-detalle">${venc.cuandoCorto(s.fecha, dias).replace("Vence", "Toca")} · ${con.indexOf(s) + 1} de ${con.length}</div>
             </div>
             <div class="pago-lado"><span class="mov-monto">${dineroCorto(s.aporte)}</span>
+              <svg class="pago-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
               <button class="boton-chico lleno" data-meta-abrir="${g.id}">Aportar</button></div>
           </li>` });
       }
@@ -193,6 +194,7 @@ const Metas = {
               <div class="mov-detalle">${venc.cuandoCorto(g.fechaLimite, dias).replace("Vence", "Toca")} · ${dineroCorto(juntado)} de ${dineroCorto(g.monto)}</div>
             </div>
             <div class="pago-lado"><span class="mov-monto">${dineroCorto(juntado)}</span>
+              <svg class="pago-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
               <button class="boton-chico lleno" data-meta-comprar="${g.id}">Ya lo compré</button></div>
           </li>` });
       }
