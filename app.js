@@ -47,7 +47,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 125, fecha: "18 dic 2026" };
+const VERSION_APP = { numero: 126, fecha: "24 dic 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -1058,6 +1058,20 @@ const Transporte = {
     return d.trenIda ? [{ nombre: "Tren", monto: d.trenIda }] : [];
   },
 
+  // Presupuesto de transporte entre dos fechas: solo los días que se reservan (sin feriados, días libres ni "No trabajé"),
+  // con la misma regla que la cuenta de "Libre".
+  presupuesto(inicio, fin) {
+    const g = this.gasto();
+    const jornadas = {};
+    Almacen.leerJornadas().forEach(j => { jornadas[j.fecha] = j; });
+    let dias = 0;
+    for (let f = inicio; f <= fin; f = Jornadas.sumarDias(f, 1)) {
+      const i = Jornadas.diasEntre(Plan.claveSemana(Jornadas.aFecha(f)), f);
+      if (Proyeccion.diaConTransporte(f, i, g.diasPorSemana, jornadas)) dias++;
+    }
+    return redondear(dias * g.porDia);
+  },
+
   resumen() {
     const g = this.gasto();
     const hoyClave = hoy();
@@ -1071,7 +1085,7 @@ const Transporte = {
     return {
       hoy: redondear(deHoy.reduce((s, x) => s + x.monto, 0)),
       semana: redondear(lista.filter(x => x.fecha >= lunes && x.fecha <= domingo).reduce((s, x) => s + x.monto, 0)),
-      semanal: g.monto,
+      semanal: this.presupuesto(lunes, domingo),
       porDia: g.porDia,
       ultimoHoy: deHoy[deHoy.length - 1] || null
     };
