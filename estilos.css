@@ -2431,3 +2431,68 @@ html.bloqueado body > *:not(.candado) { visibility: hidden; }
 .ysg-barra-pie b { color: var(--texto); }
 .ysg-barra-pie .rojo, .ysg-barra-pie .rojo b { color: #ffb3aa; }
 .ysg-v-dia { margin: 0 0 2px; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); }
+
+/* v128: "¿Y si gasto…?" después del día y metas con aportes (metas.js) — mismas reglas que las maquetas 2 y 3 de propuestas/ysigasto */
+.ysg-sub { margin: -2px 0 6px; color: var(--suave); font-size: .875rem; }
+
+/* Después de ese día */
+.ysg-sems { list-style: none; margin: 0; padding: 0; }
+.ysg-sem { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 10px 0; border-top: 1px solid var(--borde); align-items: baseline; }
+.ysg-sem:first-child { border-top: 0; }
+.ysg-sem-nombre { font-weight: 700; }
+.ysg-sem-num { font-weight: 800; font-size: 1.125rem; color: var(--ok); font-variant-numeric: tabular-nums; text-align: right; }
+.ysg-sem-num.rojo { color: var(--error); }
+.ysg-sem-sin { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.ysg-despues .ysg-nota { margin: 6px 0 0; }
+
+/* Para juntarlo */
+.ysg-j-hoy { margin: 0; font-size: 1.0625rem; }
+.ysg-j-hoy b { color: var(--ok); font-variant-numeric: tabular-nums; }
+.ysg-j-barra { position: relative; height: 14px; margin: 12px 0 8px; border-radius: 7px; background: #10161a; overflow: hidden; }
+.ysg-j-barra.chica { height: 8px; margin: 8px 0 4px; border-radius: 4px; }
+.ysg-j-llega { position: absolute; left: 0; top: 0; bottom: 0; background: #1d3a33; }
+.ysg-j-llega.corto { background: #1d3a33; box-shadow: inset -3px 0 0 var(--error); }
+.ysg-j-ya { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); }
+.ysg-j-pie { margin: 0; color: var(--texto); line-height: 1.4; }
+.ysg-j-pie .rojo, .pl-juntar .rojo { color: #ffb3aa; font-weight: 700; }
+.ysg-j-detalle { margin-top: 8px; }
+.ysg-j-detalle summary { min-height: 44px; display: flex; align-items: center; color: var(--menta); font-weight: 700; cursor: pointer; }
+.ysg-j-lista { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+.ysg-j-lista li { display: grid; grid-template-columns: 1fr 90px 100px; gap: 8px; padding: 8px 0; border-top: 1px solid var(--borde); align-items: center; }
+.ysg-j-lista li.cab { border-top: 0; color: var(--suave); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding-top: 0; }
+.ysg-j-lista li.cero { color: var(--suave); }
+.ysg-j-suma { text-align: right; color: var(--ok); font-weight: 700; }
+.ysg-j-lista li.cero .ysg-j-suma { color: var(--suave); font-weight: 400; }
+.ysg-j-lista li.cab span:not(:first-child), .ysg-j-lleva { text-align: right; }
+.ysg-j-detalle .ysg-nota { margin: 8px 0 0; }
+
+/* Gastos planeados */
+.pl-juntar p { margin: 0; font-size: .875rem; color: var(--suave); }
+.pl-juntar b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.marca-meta { font-size: .7rem; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--menta); color: #06201a; vertical-align: middle; text-transform: uppercase; letter-spacing: .03em; }
+.mt-lleva { margin: 0; font-size: 1.125rem; color: var(--suave); }
+.mt-lleva b { font-size: 2rem; font-weight: 800; color: var(--ok); font-variant-numeric: tabular-nums; }
+.mt-estado { margin: 0; line-height: 1.4; }
+.mt-estado.rojo { color: #ffb3aa; font-weight: 700; }
+.mt-aportar { border-left: 4px solid var(--ok); }
+.mt-a-titulo { margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--ok); font-variant-numeric: tabular-nums; }
+.mt-aportar .ysg-nota { margin: 4px 0 12px; }
+.mt-a-botones { display: grid; gap: 10px; }
+.mt-a-botones .boton-grande { width: 100%; }
+.mt-a-botones .enlace { justify-self: center; min-height: 44px; }
+.mt-a-otra { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+.mt-a-otra .boton-mediano { white-space: nowrap; padding: 0 16px; }
+.mt-a-botones { min-width: 0; }
+.ysg-monto.chico { min-height: 48px; border-radius: 14px; padding: 0 12px; }
+.ysg-monto.chico span { font-size: 1.125rem; }
+.ysg-monto.chico input { font-size: 1.125rem; font-weight: 700; width: 100%; }
+.mt-pasos { list-style: none; margin: 0; padding: 0; }
+.mt-paso { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 10px 0; border-top: 1px solid var(--borde); align-items: baseline; }
+.mt-paso:first-child { border-top: 0; }
+.mt-p-dia { font-weight: 700; }
+.mt-p-aporte { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; color: var(--ok); }
+.mt-p-nota { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.mt-paso.hecho .mt-p-aporte { color: var(--suave); }
+.mt-paso.sig { background: var(--panel2, #1c262d); border-radius: 12px; margin: 4px -10px; padding: 10px; border-top-color: transparent; box-shadow: inset 0 0 0 1px #2c5a4f; }
+.mt-paso.sig + .mt-paso { border-top-color: transparent; }
+.mt-fila .mov-tipo { font-weight: 700; }

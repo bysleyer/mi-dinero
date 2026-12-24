@@ -5,6 +5,8 @@
  * No tiene cuentas propias: usa las de planeados.js (motor, evaluar, caben, sugerencias, prCon), así los números son los de siempre.
  * "Más opciones" abre la pantalla completa de antes (¿Cuándo lo compro? en modo prueba: en partes, mover un pago, comida extrema…).
  * Salió de la maqueta propuestas/ysigasto (opción D: B y C juntas) del repositorio privado; el HTML y los estilos son los mismos.
+ * v128 (maquetas 2 y 3): "Después del …" (las 4 semanas siguientes, con y sin el gasto), "Si lo planeas como meta" (metas.js),
+ * el día elegido también en la lista, y "Planearlo para el …" crea una meta con aportes en cada cobro.
  */
 const YSG = {
   monto: 0,
@@ -41,6 +43,7 @@ const YSG = {
     const set = new Set([hoyC]);
     c.m.pr.cheques.filter(f => f > hoyC && f <= fin).slice(0, 4).forEach(f => set.add(f));
     if (c.verde) set.add(c.verde);
+    if (c.m.pr.porDia[this.dia]) set.add(this.dia); // el día elegido también sale en la lista
     return [...set].filter(f => c.m.pr.porDia[f]).sort();
   },
 
@@ -71,7 +74,8 @@ const YSG = {
           const cuando = e.diaAgrega ? `El ${Jornadas.textoDia(e.diaAgrega).toLowerCase()}` : "Ese día";
           const para = this.paraQue(e, pc);
           // Si la app no puede decir qué pago queda corto (el gasto cae el mismo día de los pagos), se dice en cuánto quedarías
-          return para ? `${cuando}${para}.` : e.diaAgrega && pc.porDia[e.diaAgrega] ? `${cuando} quedarías en ${Futuro.plata(pc.porDia[e.diaAgrega].saldoFin)}.` : `${cuando}.`;
+          // (\u2060: que "−$72.45" no se parta en dos renglones)
+          return para ? `${cuando}${para}.` : e.diaAgrega && pc.porDia[e.diaAgrega] ? `${cuando} quedarías en ${Futuro.plata(pc.porDia[e.diaAgrega].saldoFin).replace("−$", "−\u2060$")}.` : `${cuando}.`;
         })() };
     }
     if (e.color === "amarillo") {
@@ -81,7 +85,7 @@ const YSG = {
     }
     const b0 = f === this.dia && c.bajo ? c.bajo : e.minCon;
     const b = { ...b0, saldo: b0.saldo < 0 && b0.saldo > -Planeados.TOLERANCIA ? 0 : b0.saldo }; // menos de $1 la app lo cuenta como redondeo
-    return { color: "verde", e, titulo: "Te alcanza", sub: `Después de gastarlo, lo más bajo que quedarías es ${Futuro.plata(b.saldo)}, el ${this.dc(b.fecha)}.` };
+    return { color: "verde", e, titulo: "Te alcanza", sub: `Después de gastarlo, lo más bajo que quedarías es ${Futuro.plata(b.saldo).replace("−$", "−\u2060$")}, el ${this.dc(b.fecha)}.` };
   },
 
   // ---------- Pantalla ----------
@@ -162,7 +166,7 @@ const YSG = {
         <p class="ysg-v-dia">${cuando}${this.esCobro(c, this.dia) ? " · día de cobro" : ""}</p>
         <p class="ysg-v-titulo">${v.titulo}</p>${v.sub ? `<p class="ysg-v-sub">${escapar(v.sub)}</p>` : ""}
         ${barra}
-      </section>` + this.listaFechas(c) + this.acciones(this.dia);
+      </section>` + this.tarjetaDespues(c) + this.tarjetaMeta(c) + this.listaFechas(c) + this.acciones(this.dia);
   },
 
   // Los días que importan, en rojo o verde
@@ -188,6 +192,87 @@ const YSG = {
       ${c.hueco ? `<p class="ysg-nota">Aunque no gastes nada, el ${this.dc(c.hueco.fecha)} ya te faltan ${dinero(c.hueco.falta)}.</p>` : ""}`;
   },
 
+  // ---------- Cuánto se junta para un gasto en cada cobro (lo más que se puede: todo lo libre) ----------
+  // pr: la cuenta SIN el gasto. Hoy cuenta lo libre de hoy; cada cobro antes del día suma lo libre que trae.
+  // Libre en una fecha = lo más bajo de ahí en adelante, menos lo que ya se juntó (igual que el reparto de deudas de proyeccion.js).
+  juntar(pr, fecha, monto) {
+    const fechas = Object.keys(pr.porDia).sort();
+    const min = {};
+    let m = Infinity;
+    for (let i = fechas.length - 1; i >= 0; i--) { m = Math.min(m, pr.porDia[fechas[i]].saldoFin); min[fechas[i]] = m; }
+    const hoyC = hoy();
+    const puntos = [hoyC, ...pr.cheques.filter(c => c > hoyC && c <= fecha)].filter(f => min[f] !== undefined);
+    let llevas = 0;
+    const pasos = puntos.map(f => {
+      const libre = Math.max(0, redondear(min[f] - llevas));
+      const suma = redondear(Math.min(monto - llevas, libre));
+      llevas = redondear(llevas + suma);
+      return { fecha: f, suma, llevas, cobro: f !== hoyC };
+    });
+    return { pasos, hoy: pasos.length ? pasos[0].llevas : 0, total: llevas, falta: redondear(Math.max(0, monto - llevas)), monto, fecha };
+  },
+
+  // Semanas después del día del gasto: lo más bajo de cada semana, con y sin el gasto
+  semanasDespues(c, dia) {
+    const { m, prCon } = c;
+    const fechas = m.fechas.filter(f => f >= dia && prCon.porDia[f]);
+    const sem = [];
+    for (let i = 0; i < 4; i++) {
+      const ini = Jornadas.sumarDias(dia, i * 7), fin = Jornadas.sumarDias(ini, 6);
+      const del = fechas.filter(f => f >= ini && f <= fin);
+      if (!del.length) break;
+      let con = null, sin = null;
+      del.forEach(f => {
+        const vc = prCon.porDia[f].saldoFin, vs = m.pr.porDia[f].saldoFin;
+        if (!con || vc < con.saldo) con = { fecha: f, saldo: redondear(vc) };
+        if (!sin || vs < sin.saldo) sin = { fecha: f, saldo: redondear(vs) };
+      });
+      sem.push({ ini, fin: del[del.length - 1], con, sin });
+    }
+    return sem;
+  },
+
+  tarjetaDespues(c) {
+    const sem = this.semanasDespues(c, this.dia);
+    if (!sem.length) return "";
+    const filas = sem.map((s, i) => {
+      const rojo = s.con.saldo < -0.005;
+      const titulo = i === 0 ? (this.dia === hoy() ? "Esta semana" : `Semana del ${this.dc(s.ini)}`) : `Semana del ${this.dc(s.ini)}`;
+      return `<li class="ysg-sem ${rojo ? "rojo" : "verde"}">
+          <span class="ysg-sem-nombre">${titulo}</span>
+          <span class="ysg-sem-num ${rojo ? "rojo" : ""}">${Futuro.plata(s.con.saldo)}</span>
+          <span class="ysg-sem-sin">sin el gasto: ${Futuro.plata(s.sin.saldo)}</span>
+        </li>`;
+    }).join("");
+    // Qué semanas quedan cortas (puede ser la del gasto o una que viene, como la de la renta)
+    const rojas = sem.filter(s => s.con.saldo < -0.005);
+    const nombres = rojas.map(s => `la del ${this.dc(s.ini)}`);
+    const nota = !rojas.length ? "" : rojas.length === sem.length ? "En estas 4 semanas te faltaría dinero."
+      : rojas.length === 1 ? `Solo te faltaría dinero la semana del ${this.dc(rojas[0].ini)}.`
+      : `Te faltaría dinero en ${rojas.length} semanas: ${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}.`;
+    return `<section class="tarjeta ysg-despues">
+        <h2>Después del ${this.dc(this.dia)}</h2>
+        <p class="ysg-sub">Lo más bajo que te quedaría cada semana</p>
+        <ul class="ysg-sems">${filas}</ul>
+        ${nota ? `<p class="ysg-nota">${nota}</p>` : ""}
+      </section>`;
+  },
+
+  // Si lo planeas como meta (metas.js): cuánto aportarías por cobro y si llegas a tiempo
+  tarjetaMeta(c) {
+    const hoyC = hoy();
+    if (typeof Metas === "undefined" || !c.m.pr.cheques.some(x => x > hoyC && x <= this.dia)) return "";
+    const p = Metas.plan({ pr: c.m.pr, monto: this.monto, fecha: this.dia });
+    const con = p.pasos.filter(x => x.aporte > 0.005);
+    const tipico = con.length ? Math.max(...con.map(x => x.aporte)) : 0;
+    return `<section class="tarjeta ysg-juntar">
+        <h2>Si lo planeas como meta</h2>
+        <p class="ysg-j-hoy">Aportarías hasta <b>${dineroCorto(tipico)}</b> por cobro, en ${con.length} ${con.length === 1 ? "aporte" : "aportes"}.</p>
+        <p class="ysg-nota">Primero van tus pagos. Tu Libre solo baja con lo que tú aportes.</p>
+        <p class="ysg-j-pie">${p.falta > 0.005 ? `<span class="rojo">Para el ${this.dc(this.dia)} te faltarían ${dinero(p.falta)}.</span>${p.logra ? ` Lo completas el ${this.dc(p.logra)}.` : ""}` : `Lo juntas completo el ${this.dc(p.logra)}.`}</p>
+      </section>`;
+  },
+
   // ---------- Eventos ----------
   iniciar() {
     const main = document.createElement("main");
@@ -201,6 +286,7 @@ const YSG = {
       const gu = e.target.closest("[data-ysg-guardar]");
       if (gu) {
         const m = this.monto, f = gu.dataset.ysgGuardar; this.cerrar();
+        if (typeof Metas !== "undefined") Metas.pendiente = { fecha: f, monto: m }; // al guardar, se crea una meta con aportes
         abrirFormulario("planeado"); $("f-monto").value = m.toFixed(2); $("f-fecha").value = f; return;
       }
       if (e.target.closest("[data-ysg-mas]")) { $("pantalla-ysg").hidden = true; Planeados.abrirCompleto(this.monto, this.dia, this.origen); }

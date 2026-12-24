@@ -165,7 +165,7 @@ const Planeados = {
   },
 
   sinFecha() {
-    return Almacen.leerPlaneados().filter(g => !this.comprado(g) && !(g.elegido && g.elegido.length)).length;
+    return Almacen.leerPlaneados().filter(g => !g.meta && !this.comprado(g) && !(g.elegido && g.elegido.length)).length; // una meta no lleva fecha elegida
   },
 
   // ---------- El motor: misma cuenta de proyeccion.js ----------
@@ -362,7 +362,7 @@ const Planeados = {
     const hoyC = hoy(), domingo = Jornadas.sumarDias(Plan.claveSemana(Jornadas.aFecha(hoyC)), 6);
     const items = [], ids = [], fuera = [];
     Almacen.leerPlaneados().forEach(g => {
-      if (this.comprado(g)) return;
+      if (this.comprado(g) || g.meta) return; // las metas se juntan con aportes (metas.js), no son un gasto de esta semana
       if (g.elegido && g.elegido.length) {
         let esta = false;
         g.elegido.forEach((p, i) => {
@@ -470,6 +470,7 @@ const Planeados = {
               </div>
             </li>`;
         }).join("");
+    if (typeof Metas !== "undefined") Metas.enLista(); // v128: metas con aportes y "Llevas $X de $Y"
   },
 
   // La fila de un gasto que se repite (2.4)
@@ -1090,6 +1091,7 @@ Formularios.planeado = {
       <input id="f-nota" type="text" maxlength="120">
     </div>`,
   guardar(mostrarError) {
+    if (typeof Metas !== "undefined" && Metas.pendiente && !Planeados.editando) return Metas.guardarDesdeFormulario(mostrarError); // desde "¿Y si gasto…?"
     const nombre = $("f-nombre").value.trim();
     const montoTxt = $("f-monto").value.trim();
     const monto = redondear(Number(montoTxt));

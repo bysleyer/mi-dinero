@@ -296,6 +296,9 @@ const Proyeccion = {
       if (x.fecha >= hoyClave && x.fecha <= fin) lineas.push({ fecha: x.fecha, orden: x.monto >= 0 ? 0.5 : 16, tipo: "simulado",
         id: "simulado", nombre: x.nombre, monto: x.monto });
     });
+    // Metas (metas.js): lo ya aportado queda apartado, como un sobre: se resta desde hoy (no es dinero libre)
+    if (typeof Metas !== "undefined") Metas.apartados(excluirPlaneado).forEach(a => lineas.push({ fecha: hoyClave, orden: 0.1, tipo: "apartado",
+      id: "meta", planeado: true, planeadoId: a.id, nombre: `Apartado para ${a.nombre} (meta)`, monto: -a.monto }));
     lineas.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.orden - b.orden);
 
     // Colchón protegido: esa parte del dinero no se cuenta como disponible

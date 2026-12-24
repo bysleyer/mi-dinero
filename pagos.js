@@ -496,6 +496,7 @@ const Vencimientos = {
             </li>`;
         }).join("");
     this._filas = filas;
+    if (typeof Metas !== "undefined") Metas.enLoQueViene(this); // v128: el aporte que toca y lo juntado de las metas
   },
 
   // "Ya lo pagué": abre el formulario del Bloque 2 con el monto (editable)
