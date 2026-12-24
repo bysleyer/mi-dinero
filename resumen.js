@@ -125,7 +125,9 @@ const Resumen = {
     $("r-categorias").innerHTML = c.porCategoria.filter(cat => cat.total > 0.005 || this.presupuestoSemanal(cat.nombre) != null).map(cat => {
       const parte = c.totalGastado > 0 ? cat.total / c.totalGastado : 0;
       const semanal = this.presupuestoSemanal(cat.nombre);
-      const tope = semanal == null ? null : redondear(semanal * c.rango.factor);
+      // Transporte se cuenta día por día: un feriado o día libre no tiene presupuesto
+      const tope = semanal == null ? null : cat.nombre === "Transporte"
+        ? Transporte.presupuesto(c.rango.inicio, c.rango.fin) : redondear(semanal * c.rango.factor);
       // Comida y Súper salen de lo mismo apartado: la barra de Comida cuenta los dos (v102)
       const conSuper = cat.nombre === "Comida" && c.totalSuper > 0.005;
       const usado = cat.nombre === "Comida" ? redondear(cat.total + c.totalSuper) : cat.total;
