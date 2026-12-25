@@ -21,7 +21,8 @@ const YSG = {
   },
 
   calcular() {
-    const clave = `${this.monto}|${this.dia}|${localStorage.getItem(Almacen.prefijo + "movimientos")}`;
+    // v130: la cuenta guardada también cambia con los gastos planeados y con el día
+    const clave = `${this.monto}|${this.dia}|${hoy()}|${localStorage.getItem(Almacen.prefijo + "movimientos")}|${localStorage.getItem(Almacen.prefijo + "planeados")}`;
     if (this._cache && this._cache.clave === clave) return this._cache;
     const g = this.gasto(this.monto, this.dia);
     const m = Planeados.motor(g);
@@ -63,7 +64,25 @@ const YSG = {
   },
 
   // El veredicto en una frase y una línea debajo
+  // Centavos: si el gasto deja corto un pago aunque sea por $0.01 (o agranda lo que ya faltaba), sale en rojo con la cifra exacta
   veredicto(c, f = this.dia) {
+    const v = this.veredictoBase(c, f);
+    if (v.color === "rojo" || !v.e) return v;
+    const pc = f === this.dia ? c.prCon : Planeados.prCon(c.m, [{ fecha: f, monto: this.monto }]);
+    let mas = 0, dia = null;
+    c.m.fechas.filter(x => x >= f).forEach(x => {
+      const d = redondear(Math.max(0, -pc.porDia[x].saldoFin) - Math.max(0, -c.m.pr.porDia[x].saldoFin));
+      if (d > mas + 0.0001) { mas = d; dia = x; }
+    });
+    if (mas < 0.005) return v;
+    const yaFaltaba = c.m.pr.porDia[dia].saldoFin < -0.005;
+    return { color: "rojo", e: { ...v.e, agrega: mas, diaAgrega: dia },
+             titulo: `Te quedarías corto ${dinero(mas)}${yaFaltaba ? " más" : ""}`,
+             sub: `El ${Jornadas.textoDia(dia).toLowerCase()} quedarías en ${Futuro.plata(pc.porDia[dia].saldoFin).replace("−$", "−\u2060$")}.` };
+  },
+
+  // El veredicto de siempre (planeados.js), antes de mirar los centavos
+  veredictoBase(c, f = this.dia) {
     const e = f === this.dia ? c.e : Planeados.evaluar(c.m, f, this.monto);
     if (e.color === "gris") return { color: "rojo", titulo: "Ese día todavía no hay dinero", sub: "" };
     if (e.color === "rojo") {
@@ -258,18 +277,19 @@ const YSG = {
       </section>`;
   },
 
-  // Si lo planeas como meta (metas.js): cuánto aportarías por cobro y si llegas a tiempo
+  // Si lo planeas como meta: lo que te tocaría por cobro, junto con tus otras metas (no cuenta el mismo dinero dos veces)
   tarjetaMeta(c) {
     const hoyC = hoy();
-    if (typeof Metas === "undefined" || !c.m.pr.cheques.some(x => x > hoyC && x <= this.dia)) return "";
-    const p = Metas.plan({ pr: c.m.pr, monto: this.monto, fecha: this.dia });
-    const con = p.pasos.filter(x => x.aporte > 0.005);
+    if (!c.m.pr.cheques.some(x => x > hoyC && x <= this.dia)) return "";
+    const r = Metas.sugeridos({ id: "ysg", monto: this.monto, fecha: this.dia }).res.ysg;
+    const con = r.pasos.filter(x => x.aporte > 0.005);
     const tipico = con.length ? Math.max(...con.map(x => x.aporte)) : 0;
+    const otras = Metas.vivas().filter(g => g.fechaLimite && g.fechaLimite >= hoyC).length;
     return `<section class="tarjeta ysg-juntar">
         <h2>Si lo planeas como meta</h2>
-        <p class="ysg-j-hoy">Aportarías hasta <b>${dineroCorto(tipico)}</b> por cobro, en ${con.length} ${con.length === 1 ? "aporte" : "aportes"}.</p>
-        <p class="ysg-nota">Primero van tus pagos. Tu Libre solo baja con lo que tú aportes.</p>
-        <p class="ysg-j-pie">${p.falta > 0.005 ? `<span class="rojo">Para el ${this.dc(this.dia)} te faltarían ${dinero(p.falta)}.</span>${p.logra ? ` Lo completas el ${this.dc(p.logra)}.` : ""}` : `Lo juntas completo el ${this.dc(p.logra)}.`}</p>
+        <p class="ysg-j-hoy">Te tocarían hasta <b>${dineroCorto(tipico)}</b> por cobro, en ${con.length} ${con.length === 1 ? "aporte" : "aportes"}.</p>
+        <p class="ysg-nota">Tu Libre solo baja con lo que tú aportes.${otras ? ` Ya cuenta lo que te toca para tus otras metas.` : ""}</p>
+        <p class="ysg-j-pie">${r.falta > 0.005 ? `<span class="rojo">Para el ${this.dc(this.dia)} te faltarían ${dinero(r.falta)}.</span>${r.logra ? ` Lo completarías el ${this.dc(r.logra)}.` : ""}` : `Lo juntas completo el ${this.dc(r.logra)}.`}</p>
       </section>`;
   },
 
@@ -287,7 +307,7 @@ const YSG = {
       if (gu) {
         const m = this.monto, f = gu.dataset.ysgGuardar; this.cerrar();
         if (typeof Metas !== "undefined") Metas.pendiente = { fecha: f, monto: m }; // al guardar, se crea una meta con aportes
-        abrirFormulario("planeado"); $("f-monto").value = m.toFixed(2); $("f-fecha").value = f; return;
+        Planeados.abrirFormulario(); $("f-monto").value = m.toFixed(2); $("f-fecha").value = f === hoy() ? "" : f; return; // desde hoy: sin fecha (la elige si quiere)
       }
       if (e.target.closest("[data-ysg-mas]")) { $("pantalla-ysg").hidden = true; Planeados.abrirCompleto(this.monto, this.dia, this.origen); }
     });
