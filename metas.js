@@ -1,84 +1,28 @@
 /*
- * METAS (v128; flecha en Lo que viene v129): un gasto planeado que se junta con aportes en cada cobro. Idea del dueño (24 dic 2026).
- * Reglas:
- *  - Primero lo esencial: un aporte sugerido nunca usa dinero que la cuenta necesita para un pago (renta, servicios, comida…):
- *    su tope es lo libre de ese cobro (lo más bajo de ahí en adelante), igual que el reparto de deudas de proyeccion.js.
- *  - La meta no aparta nada por su cuenta: lo sugerido es solo una sugerencia. Libre solo baja cuando él anota un aporte.
- *  - Aportes parejos: lo que falta se reparte entre los cobros que quedan; si un cobro no da (la semana de la renta),
- *    aporta menos y los siguientes lo reponen. Si aporta menos (u "Esta vez no"), lo que falte se vuelve a repartir.
- *  - Lo aportado queda apartado, como un sobre: proyeccion.js lo resta desde hoy (Metas.apartados) hasta que lo compra.
- *  - El aporte que toca sale en "Lo que viene" como un pago más; el día de la meta sale "lo juntado" con "Ya lo compré".
- * Se guarda como un gasto planeado con meta: { hechos: { AAAA-MM-DD: monto } } (sin fechas elegidas: no se cuenta como gasto).
- * Salió de la maqueta propuestas/ysigasto (maqueta 3) del repositorio privado; el HTML y los estilos son los mismos.
+ * METAS (v128; flecha en Lo que viene v129; v130: todos los gastos planeados son metas). Idea del dueño (24 y 25 dic 2026).
+ * Reglas (sus palabras del 25 dic, maqueta 4 en propuestas/ysigasto del repositorio privado):
+ *  - Todo gasto planeado que no se repite es una meta: no aparta nada de Libre; solo cuenta lo que él aporta.
+ *  - La fecha es opcional. Las metas sin fecha van al final de la lista.
+ *  - Ninguna meta recibe dinero primero: cada una recibe solo lo que él le aporte.
+ *  - Meta sin fecha: no hay aporte sugerido; la app dice "a tu ritmo lo logras el …" según lo que lleva aportado.
+ *  - Meta con fecha: dice cuánto toca por cobro para llegar. Las sugerencias de todas las metas se cuentan juntas: nunca se cuenta
+ *    el mismo dinero dos veces y si un cobro no da para todas, se reparte parejo. Lo sugerido nunca usa dinero de un pago.
+ *  - Llega la fecha sin juntarlo: pregunta si mueve la fecha o lo compra con lo que lleva.
+ *  - Los gastos que se repiten se quedan como estaban (son pagos).
+ *  - Lo aportado queda apartado (proyeccion.js lo resta desde hoy) hasta que lo compra; nunca más que el precio.
+ *  - Un aporte se anota el día que se hace (dos el mismo día se suman); nunca más de lo que falta; si deja corto un pago, pregunta.
+ * Se guarda como un gasto planeado con meta: { hechos: { AAAA-MM-DD: monto }, saltos: [inicio del cobro de "Esta vez no"] }.
  */
 const Metas = {
   actual: null,
   origen: "pantalla-planeados",
-
-  // ---------- La cuenta ----------
-  minDesde(pr) {
-    const fechas = Object.keys(pr.porDia).sort(), min = {};
-    let m = Infinity;
-    for (let i = fechas.length - 1; i >= 0; i--) { m = Math.min(m, pr.porDia[fechas[i]].saldoFin); min[fechas[i]] = m; }
-    return min;
-  },
-
-  // pr: la cuenta SIN esta meta. hechos: { fecha: monto } aportes ya hechos (0 si dijo que esta vez no).
-  plan({ pr, monto, fecha, hechos = {} }) {
-    const min = this.minDesde(pr), hoyC = hoy();
-    const cobros = [hoyC, ...pr.cheques.filter(c => c > hoyC && c <= fecha)].filter(f => min[f] !== undefined);
-    // Lo aportado antes de hoy ya está apartado (se cuenta como llevado)
-    const previo = redondear(Object.entries(hechos).filter(([f]) => f < hoyC).reduce((s, [, v]) => s + Number(v), 0));
-    let llevas = previo;
-    const pasos = cobros.map((f, i) => {
-      const resta = redondear(monto - llevas);
-      const tope = Math.max(0, redondear(min[f] - llevas));
-      const quedan = cobros.length - i;
-      let aporte, hecho = false;
-      if (hechos[f] !== undefined) { aporte = Math.min(Number(hechos[f]), resta); hecho = true; }
-      else {
-        const parejo = resta / quedan;
-        aporte = Math.min(resta, tope, i === cobros.length - 1 ? resta : Math.ceil(parejo)); // redondeado a dólares, el último exacto
-        aporte = Math.max(0, redondear(aporte));
-      }
-      llevas = redondear(llevas + aporte);
-      return { fecha: f, hoy: f === hoyC, aporte, tope, llevas, hecho, libreDespues: redondear(min[f] - llevas) };
-    });
-    const falta = redondear(Math.max(0, monto - llevas));
-    // Si no se junta a tiempo: con los cobros que siguen (dando lo libre) ¿cuándo se completa?
-    let logra = falta < 0.005 ? (pasos.filter(p => p.aporte > 0.005).slice(-1)[0] || {}).fecha || hoyC : null;
-    if (!logra) {
-      let lleva = llevas;
-      for (const c of pr.cheques.filter(c => c > fecha && min[c] !== undefined)) {
-        lleva = Math.max(lleva, Math.min(monto, redondear(min[c])));
-        if (lleva >= monto - 0.005) { logra = c; break; }
-      }
-    }
-    return { pasos, llevas, previo, falta, logra, monto, fecha, siguiente: pasos.find(p => !p.hecho && p.aporte > 0.005) || null };
-  },
+  pendiente: null, // { fecha, monto } cuando el formulario se abrió desde "¿Y si gasto…?"
+  moviendo: false,
+  error: null,
+  _largo: null,
 
   leer(id) { return Almacen.leerPlaneados().find(g => g.id === id); },
   esMeta(g) { return !!(g && g.meta); },
-  aportado(g) { return redondear(Object.values((g.meta || {}).hechos || {}).reduce((s, v) => s + Number(v), 0)); },
-  // La cuenta sin esta meta (Planeados.motor ya excluye el gasto planeado, y con él lo que tiene apartado)
-  calcular(g) {
-    const m = Planeados.motor(g);
-    return this.plan({ pr: m.pr, monto: g.monto, fecha: g.fechaLimite, hechos: (g.meta || {}).hechos || {} });
-  },
-
-  // Lo apartado de cada meta que sigue viva, para proyeccion.js (se resta desde hoy: es dinero que ya no está libre)
-  apartados(excluirPlaneado = null) {
-    const fuera = [].concat(excluirPlaneado || []);
-    let lista = [];
-    try { lista = Almacen.leerPlaneados(); } catch (e) { return []; }
-    return lista.filter(g => this.esMeta(g) && !fuera.includes(g.id) && !Planeados.comprado(g))
-      .map(g => ({ id: g.id, nombre: g.nombre, monto: this.aportado(g) })).filter(a => a.monto > 0.005);
-  },
-
-  crear({ nombre, monto, fecha }) {
-    const g = Almacen.guardarPlaneado({ nombre, monto, fechaLimite: fecha, categoria: "Otros", tipo: "necesito", enPartes: false, partes: 1, meta: { hechos: {} } });
-    return g.id;
-  },
 
   // ---------- Pantalla de la meta ----------
   abrir(id, origen) {
@@ -94,109 +38,313 @@ const Metas = {
     $(this.origen || "pantalla-inicio").hidden = false;
     window.dispatchEvent(new Event("movimientos-cambiaron"));
   },
-  mostrar() {
+
+  iniciar() {
+    const main = document.createElement("main");
+    main.id = "pantalla-meta"; main.className = "contenedor ysg mt"; main.hidden = true;
+    document.body.insertBefore(main, $("pantalla-cuando"));
+    main.addEventListener("click", e => {
+      if (e.target.closest("#mt-volver")) return this.cerrar();
+      const a = e.target.closest("[data-mt-aporte]"); if (a) return this.aportar(Number(a.dataset.mtAporte));
+      if (e.target.closest("[data-mt-saltar]")) return this.aportar(0, true);
+      if (e.target.closest("[data-mt-otra]")) { const t = $("mt-otra").value.trim(); return this.aportar(t === "" ? 0 : Number(t)); }
+      if (e.target.closest("[data-mt-mover]")) { this.moviendo = true; return this.mostrar(); }
+      if (e.target.closest("[data-mt-guardar-fecha]")) { const v = $("mt-nueva-fecha").value; if (!v) { this.error = "Elige la nueva fecha."; return this.mostrar(); } return this.moverFecha(v); }
+      if (e.target.closest("[data-mt-sin-fecha]")) return this.moverFecha(null);
+    });
+    document.addEventListener("click", e => {
+      const b = e.target.closest("[data-meta-abrir]"); if (b) return this.abrir(b.dataset.metaAbrir, Nav.visible());
+      const c = e.target.closest("[data-meta-comprar]"); if (c) Planeados.comprar(c.dataset.metaComprar);
+    });
+    window.addEventListener("movimientos-cambiaron", () => { this._largo = null; this.mostrar(); });
+    this.convertir();
+  }
+};
+
+// ---------- Las cuentas y las pantallas de las metas ----------
+{
+  const r2 = n => Math.round(n * 100) / 100;
+  const dc = f => Futuro.diaCorto(f);
+  const may = s => s.replace(/^./, x => x.toUpperCase());
+
+  // ---------- Gastos planeados de antes (con fecha elegida) pasan a ser metas ----------
+  // Una sola vez por dispositivo (v130): así la última vez de un gasto que dejó de repetirse se queda como estaba
+  Metas.convertir = function () {
+    if (localStorage.getItem("mi-dinero:metas-v130")) return;
+    localStorage.setItem("mi-dinero:metas-v130", "1");
+    const lista = Almacen.leerTodosLosPlaneados();
+    let cambio = false;
+    lista.forEach(g => {
+      if (g.borrado || g.meta || Planeados.repetido(g) || Planeados.comprado(g)) return;
+      if ((g.elegido || []).some((_, i) => Planeados.parteComprada(g, i))) return; // ya comprado en parte: se deja como estaba
+      g.meta = { hechos: {} }; g.elegido = null; g.enPartes = false; g.partes = 1; cambio = true;
+    });
+    if (cambio) Almacen.guardar("planeados", lista);
+  };
+
+  // ---------- La cuenta ----------
+  const M = Metas;
+  M.sumaHechos = g => r2(Object.values((g.meta || {}).hechos || {}).reduce((s, v) => s + Number(v), 0));
+  // Lo aportado nunca pasa del precio: si bajó el precio, lo de más vuelve a Libre
+  M.aportado = g => Math.min(g.monto, M.sumaHechos(g));
+  M.deMas = g => r2(Math.max(0, M.sumaHechos(g) - g.monto));
+  M.falta = g => r2(Math.max(0, g.monto - M.aportado(g)));
+  M.vivas = () => Almacen.leerPlaneados().filter(g => M.esMeta(g) && !Planeados.comprado(g));
+
+  // Los cobros: el periodo de un cobro va de su viernes hasta el día antes del siguiente
+  M.cobros = (pr) => pr.cheques.filter(c => c > hoy());
+  M.inicioPeriodo = (pr) => {
+    const fut = M.cobros(pr);
+    const paso = fut.length > 1 ? Jornadas.diasEntre(fut[0], fut[1]) : 7;
+    return Jornadas.sumarDias(fut[0] || hoy(), -paso);
+  };
+  M.aportoEstePeriodo = (g, pr) => {
+    const ini = M.inicioPeriodo(pr);
+    const h = (g.meta || {}).hechos || {};
+    return Object.keys(h).some(f => f >= ini && f <= hoy()) || ((g.meta || {}).saltos || []).includes(ini);
+  };
+
+  // A su ritmo: lo que lleva entre los cobros que han pasado desde su primer aporte (el de ahora cuenta)
+  M.ritmo = (g, pr) => {
+    const h = (g.meta || {}).hechos || {};
+    const fechas = Object.keys(h).filter(f => Number(h[f]) > 0.005).sort();
+    if (!fechas.length) return null;
+    const paso = (() => { const fut = M.cobros(pr); return fut.length > 1 ? Jornadas.diasEntre(fut[0], fut[1]) : 7; })();
+    const ini = M.inicioPeriodo(pr);
+    const periodos = fechas[0] >= ini ? 1 : 1 + Math.ceil(Jornadas.diasEntre(fechas[0], ini) / paso);
+    const porCobro = r2(M.aportado(g) / periodos);
+    const falta = M.falta(g);
+    if (falta < 0.005) return { porCobro, logra: null, completo: true };
+    const k = Math.ceil(falta / porCobro - 1e-9);
+    const prL = M._largo || (M._largo = Proyeccion.calcular({ horizonte: 730 }));
+    const fut = prL.cheques.filter(c => c > hoy());
+    return { porCobro, logra: fut[k - 1] || null, cobros: k };
+  };
+
+  // Aportes sugeridos de TODAS las metas con fecha, a la vez: en cada cobro, lo que toca a cada una (lo que le falta entre
+  // los cobros que le quedan). Si lo libre de ese cobro no alcanza para todas, se reparte parejo (ninguna va primero).
+  // Lo libre de un cobro = lo más bajo de ahí en adelante, menos lo ya sugerido antes (así nunca se cuenta el mismo dinero dos veces).
+  M.sugeridos = (extra = null) => {
+    const metas = M.vivas().filter(g => g.fechaLimite && g.fechaLimite >= hoy()).map(g => ({ g, id: g.id, monto: g.monto, fecha: g.fechaLimite, resta: M.falta(g) }));
+    if (extra) metas.push({ ...extra, resta: extra.monto });
+    const hasta = metas.reduce((m, x) => x.fecha > m ? x.fecha : m, hoy());
+    const pr = Proyeccion.calcular({ horizonte: Math.max(92, Jornadas.diasEntre(hoy(), hasta) + 35) });
+    const fechas = Object.keys(pr.porDia).sort(), min = {};
+    let m = Infinity;
+    for (let i = fechas.length - 1; i >= 0; i--) { m = Math.min(m, pr.porDia[fechas[i]].saldoFin); min[fechas[i]] = m; }
+    const ini = M.inicioPeriodo(pr);
+    const puntos = [hoy(), ...M.cobros(pr).filter(c => c <= hasta)];
+    const pasos = {}; metas.forEach(x => { pasos[x.id] = []; });
+    let usado = 0;
+    puntos.forEach((f, pi) => {
+      const libre = Math.max(0, r2((min[f] ?? 0) - usado));
+      const piden = metas.map(x => {
+        if (x.resta < 0.005 || f > x.fecha) return 0;
+        if (pi === 0 && x.g && M.aportoEstePeriodo(x.g, pr)) return 0; // ya aportó (o dijo "esta vez no") en este cobro
+        const quedan = puntos.filter((p, j) => j >= pi && p <= x.fecha).length;
+        const ultimo = puntos.filter(p => p <= x.fecha).slice(-1)[0] === f;
+        return ultimo ? x.resta : Math.min(x.resta, Math.ceil(x.resta / Math.max(1, quedan)));
+      });
+      const total = piden.reduce((s, v) => s + v, 0);
+      const factor = total > libre + 0.005 ? libre / total : 1;
+      metas.forEach((x, i) => {
+        const a = factor < 1 ? Math.floor(piden[i] * factor) : r2(piden[i]); // si no alcanza para todas: parejo, en dólares enteros
+        x.resta = r2(x.resta - a); usado = r2(usado + a);
+        pasos[x.id].push({ fecha: f, hoy: f === hoy(), aporte: a, pedia: r2(piden[i]), recortado: factor < 1 && piden[i] > 0.005 });
+      });
+    });
+    // ¿Cuándo se completa cada una si sigue lo sugerido? Si no llega a su fecha, con lo libre de los cobros que siguen
+    const prL = M._largo || (M._largo = Proyeccion.calcular({ horizonte: 730 }));
+    const fl = Object.keys(prL.porDia).sort(), minL = {};
+    m = Infinity;
+    for (let i = fl.length - 1; i >= 0; i--) { m = Math.min(m, prL.porDia[fl[i]].saldoFin); minL[fl[i]] = m; }
+    const res = {};
+    metas.forEach(x => {
+      const con = pasos[x.id].filter(p => p.aporte > 0.005);
+      let logra = x.resta < 0.005 ? (con.slice(-1)[0] || {}).fecha || hoy() : null;
+      if (!logra) {
+        const extraUsado = usado; // lo sugerido a todas ya no está libre
+        for (const c of prL.cheques.filter(c => c > x.fecha)) { if (r2(minL[c] - extraUsado) >= x.resta - 0.005) { logra = c; break; } }
+      }
+      res[x.id] = { pasos: pasos[x.id], falta: x.resta, logra, siguiente: pasos[x.id].find(p => p.aporte > 0.005) || null };
+    });
+    return { res, pr, ini };
+  };
+
+  M.estado = g => {
+    const pr = Proyeccion.calcular({ horizonte: 92 });
+    const s = g.fechaLimite && g.fechaLimite >= hoy() ? M.sugeridos().res[g.id] : null;
+    return { pr, s, ritmo: M.ritmo(g, pr), falta: M.falta(g), aportado: M.aportado(g), vencida: !!g.fechaLimite && g.fechaLimite <= hoy() && M.falta(g) > 0.005 };
+  };
+
+  M.apartados = (excluirPlaneado = null) => {
+    const fuera = [].concat(excluirPlaneado || []);
+    let lista = [];
+    try { lista = Almacen.leerPlaneados(); } catch (e) { return []; }
+    return lista.filter(g => M.esMeta(g) && !fuera.includes(g.id) && !Planeados.comprado(g))
+      .map(g => ({ id: g.id, nombre: g.nombre, monto: M.aportado(g) })).filter(a => a.monto > 0.005);
+  };
+
+  M.crear = ({ nombre, monto, fecha, categoria = "Otros", tipo = "necesito", nota = "" }) =>
+    Almacen.guardarPlaneado({ nombre, monto, fechaLimite: fecha || null, categoria, tipo, nota, enPartes: false, partes: 1, meta: { hechos: {} } }).id;
+
+  // ---------- Aportar: se anota HOY (dos aportes el mismo día se suman) ----------
+  M.aportar = async function (monto, esSalto = false) {
+    if (typeof Sync !== "undefined" && Sync.soloVer && Sync.soloVer()) return Pantalla.aviso("En Solo ver no se guardan cambios");
+    const g = M.leer(M.actual);
+    if (!g) return;
+    const meta = { hechos: { ...((g.meta || {}).hechos || {}) }, saltos: [...((g.meta || {}).saltos || [])] };
+    if (esSalto) {
+      const ini = M.inicioPeriodo(Proyeccion.calcular({ horizonte: 92 }));
+      if (!meta.saltos.includes(ini)) meta.saltos.push(ini);
+      Almacen.guardarPlaneado({ id: g.id, meta: { ...g.meta, ...meta } });
+      M._largo = null;
+      Planeados.alCambiar("Listo: lo que falta se reparte en los otros cobros");
+      return M.mostrar();
+    }
+    if (!(monto > 0)) { M.error = "Escribe cuánto aportaste."; return M.mostrar(); }
+    let v = r2(monto), aviso = `Aporte de ${dinero(v)} anotado`;
+    const falta = M.falta(g);
+    if (v > falta + 0.005) { v = falta; aviso = `Solo faltaban ${dinero(falta)}: anoté ${dinero(falta)}`; }
+    // ¿Te deja corto para un pago? Se pregunta antes de anotarlo
+    const libre = Plan.semanaReal().libre;
+    if (v > libre + 0.005) {
+      const pr = Proyeccion.calcular({ horizonte: 92, extras: [{ fecha: hoy(), monto: -v, nombre: "aporte" }] });
+      const peor = Object.keys(pr.porDia).sort().reduce((p, f) => !p || pr.porDia[f].saldoFin < pr.porDia[p].saldoFin ? f : p, null);
+      const corto = r2(-pr.porDia[peor].saldoFin);
+      if (corto > 0.005 && !(await preguntar(`Hoy tienes ${dinero(libre)} libres. Con ${dinero(v)} te quedarías corto ${dinero(corto)} para tus pagos el ${Jornadas.textoDia(peor).toLowerCase()}.\n¿Lo anoto igual?`, "Sí, anotarlo", "No"))) return;
+    }
+    meta.hechos[hoy()] = r2((Number(meta.hechos[hoy()]) || 0) + v);
+    Almacen.guardarPlaneado({ id: g.id, meta: { ...g.meta, ...meta } });
+    M.error = null; M._largo = null;
+    Planeados.alCambiar(aviso);
+    M.mostrar();
+  };
+
+  M.moverFecha = function (fecha) {
+    const g = M.leer(M.actual);
+    if (!g) return;
+    if (fecha && fecha <= hoy()) { M.error = "Elige un día que viene."; return M.mostrar(); }
+    Almacen.guardarPlaneado({ id: g.id, fechaLimite: fecha || null });
+    M.error = null; M.moviendo = false;
+    Planeados.alCambiar(fecha ? `Nueva fecha: ${dc(fecha)}` : "Ahora no tiene fecha");
+    M.mostrar();
+  };
+
+  // ---------- Textos ----------
+  M.lineaRitmo = (g, e) => {
+    if (e.falta < 0.005) return `Ya lo juntaste completo.`;
+    if (!e.ritmo) return g.fechaLimite ? "" : "Anota tu primer aporte y te digo cuándo lo logras.";
+    const t = e.ritmo.logra ? `lo logras el ${dc(e.ritmo.logra)}` : "lo logras en más de 2 años";
+    let tiempo = "";
+    if (g.fechaLimite && e.ritmo.logra && g.fechaLimite >= hoy()) {
+      const d = Jornadas.diasEntre(g.fechaLimite, e.ritmo.logra);
+      tiempo = d <= 0 ? ", a tiempo" : d < 63 ? `, ${d} ${d === 1 ? "día" : "días"} después de tu fecha` : `, ${Math.floor(d / 7)} semanas después de tu fecha`;
+    }
+    return `A tu ritmo (${dineroCorto(e.ritmo.porCobro)} por cobro) ${t}${tiempo}.`;
+  };
+
+  // ---------- Pantalla de la meta ----------
+  M.mostrar = function () {
     const caja = $("pantalla-meta");
     if (!caja || caja.hidden) return;
-    const g = this.leer(this.actual);
-    if (!g) return this.cerrar();
-    const p = this.calcular(g), dc = f => Futuro.diaCorto(f), may = s => s.replace(/^./, x => x.toUpperCase());
-    const hechoTotal = this.aportado(g);
+    const g = M.leer(M.actual);
+    if (!g) return M.cerrar();
+    const e = M.estado(g), s = e.s;
     const pct = n => Math.min(100, 100 * n / g.monto).toFixed(1);
-    const sig = p.siguiente;
-    const estado = p.falta > 0.005
-      ? `<p class="mt-estado rojo">Para el ${dc(g.fechaLimite)} te faltarían ${dinero(p.falta)}.${p.logra ? ` Lo completarías el ${dc(p.logra)}.` : ""}</p>`
-      : `<p class="mt-estado">Lo juntas completo el ${dc(p.logra)}, sin tocar tus pagos.</p>`;
-    const filas = p.pasos.map(x => `<li class="mt-paso${x.hecho ? " hecho" : ""}${sig && x.fecha === sig.fecha ? " sig" : ""}">
-          <span class="mt-p-dia">${x.hoy ? "Hoy" : may(dc(x.fecha))}${x.hoy ? "" : ' <span class="ysg-cobro">cobro</span>'}</span>
-          <span class="mt-p-aporte">${x.hecho ? (x.aporte > 0.005 ? "✓ " + dineroCorto(x.aporte) : "Esta vez no") : x.aporte > 0.005 ? dineroCorto(x.aporte) : "$0"}</span>
-          <span class="mt-p-nota">${x.aporte < 0.005 && !x.hecho ? "Ese cobro no da: va a tus pagos" : x.hecho ? "Aportado" : `Te quedarían libres ${dinero(x.libreDespues)}`}</span>
-        </li>`).join("");
+    const sig = s && s.siguiente;
+    const llega = s ? r2(g.monto - s.falta) : e.aportado;
+    const err = M.error ? `<p class="mt-error" role="alert">${escapar(M.error)}</p>` : "";
+    M.error = null;
+    const libre = Plan.semanaReal().libre;
+
+    let decision = "";
+    if (e.vencida) {
+      decision = `<section class="tarjeta mt-decidir">
+          <p class="ysg-v-dia">${g.fechaLimite === hoy() ? "Hoy es el día" : `Llegó el ${dc(g.fechaLimite)}`}</p>
+          <p class="mt-a-titulo">Llevas ${dineroCorto(e.aportado)} de ${dineroCorto(g.monto)}</p>
+          <p class="ysg-nota">Te faltan ${dinero(e.falta)}. ¿Qué hacemos?</p>
+          ${M.moviendo ? `<div class="mt-mover"><label class="ysg-otra">Nueva fecha <input id="mt-nueva-fecha" type="date" min="${Jornadas.sumarDias(hoy(), 1)}"></label>
+              <button class="boton-mediano" data-mt-guardar-fecha>Guardar fecha</button>
+              <button class="enlace" data-mt-sin-fecha>Dejarlo sin fecha</button></div>`
+            : `<div class="mt-a-botones">
+              <button class="boton-grande deuda" data-mt-mover>Mover la fecha</button>
+              <button class="boton-mediano" data-meta-comprar="${g.id}">Comprarlo con lo que llevo</button>
+            </div>`}
+          ${err}
+        </section>`;
+    }
+
+    const aportar = e.falta > 0.005 && !e.vencida ? `<section class="tarjeta mt-aportar" id="mt-aportar">
+          ${sig ? `<p class="ysg-v-dia">${sig.hoy ? "Hoy" : may(dc(sig.fecha)) + " · día de cobro"}</p>
+          <p class="mt-a-titulo">Te toca ${dineroCorto(sig.aporte)}</p>
+          <p class="ysg-nota">Para llegar al ${dc(g.fechaLimite)}${sig.recortado ? `. Ese cobro no da para todas tus metas: se repartió parejo` : ""}.</p>`
+          : `<p class="mt-a-titulo">¿Cuánto aportas?</p>
+          <p class="ysg-nota">Hoy tienes ${dinero(libre)} libres.</p>`}
+          <div class="mt-a-botones">
+            ${sig && sig.hoy ? `<button class="boton-grande deuda" data-mt-aporte="${sig.aporte}">Aporté ${dineroCorto(sig.aporte)}</button>` : ""}
+            <div class="mt-a-otra"><label class="ysg-monto chico"><span>$</span><input id="mt-otra" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${sig && sig.hoy ? "Otra cantidad" : "Cantidad"}"></label>
+              <button class="boton-mediano" data-mt-otra>Aporté esto</button></div>
+            ${sig && sig.hoy ? `<button class="enlace" data-mt-saltar>Esta vez no puedo</button>` : ""}
+          </div>
+          ${err}
+        </section>` : "";
+
+    const hechos = Object.entries((g.meta || {}).hechos || {}).filter(([, v]) => Number(v) > 0.005).sort((a, b) => b[0].localeCompare(a[0]));
+    const listaHechos = hechos.length ? `<ul class="mt-pasos">${hechos.map(([f, v]) => `<li class="mt-paso hecho"><span class="mt-p-dia">${f === hoy() ? "Hoy" : may(dc(f))}</span><span class="mt-p-aporte">✓ ${dineroCorto(Number(v))}</span><span class="mt-p-nota">Aportado</span></li>`).join("")}</ul>` : `<p class="ysg-nota">Todavía no has aportado.</p>`;
+    const vienen = s ? s.pasos.filter(p => p.aporte > 0.005) : [];
+    const listaVienen = vienen.length ? `<h2 class="mt-h2b">Lo que te toca</h2><ul class="mt-pasos">${vienen.map(p => `<li class="mt-paso${sig && p.fecha === sig.fecha ? " sig" : ""}"><span class="mt-p-dia">${p.hoy ? "Hoy" : may(dc(p.fecha))}${p.hoy ? "" : ' <span class="ysg-cobro">cobro</span>'}</span><span class="mt-p-aporte">${dineroCorto(p.aporte)}</span><span class="mt-p-nota">${p.recortado ? "No da para todas: parejo" : "Sugerido"}</span></li>`).join("")}</ul>` : "";
+
+    const estadoFecha = !g.fechaLimite ? "" : e.vencida ? "" : s && s.falta > 0.005
+      ? `<p class="mt-estado rojo">Con lo que te toca, para el ${dc(g.fechaLimite)} te faltarían ${dinero(s.falta)}.${s.logra ? ` Lo completarías el ${dc(s.logra)}.` : ""}</p>`
+      : e.falta > 0.005 ? `<p class="mt-estado">Si aportas lo que te toca, lo juntas para el ${dc(g.fechaLimite)}.</p>` : "";
+    const ritmo = M.lineaRitmo(g, e);
     caja.innerHTML = `
         <button id="mt-volver" class="volver">← Volver</button>
-        <p class="ceja">Meta · para el ${dc(g.fechaLimite)}</p>
+        <p class="ceja">Meta · ${g.fechaLimite ? `para el ${dc(g.fechaLimite)}` : "sin fecha"}</p>
         <h1>${escapar(g.nombre)}</h1>
         <section class="tarjeta mt-progreso">
-          <p class="mt-lleva"><b>${dineroCorto(hechoTotal)}</b> de ${dineroCorto(g.monto)}</p>
-          <div class="ysg-j-barra"><div class="ysg-j-llega ${p.falta > 0.005 ? "corto" : ""}" style="width:${pct(p.llevas)}%"></div><div class="ysg-j-ya" style="width:${pct(hechoTotal)}%"></div></div>
-          ${estado}
+          <p class="mt-lleva"><b>${dineroCorto(e.aportado)}</b> de ${dineroCorto(g.monto)}</p>
+          <div class="ysg-j-barra"><div class="ysg-j-llega ${s && s.falta > 0.005 ? "corto" : ""}" style="width:${pct(llega)}%"></div><div class="ysg-j-ya" style="width:${pct(e.aportado)}%"></div></div>
+          ${estadoFecha}
+          ${ritmo ? `<p class="mt-estado">${ritmo}</p>` : ""}
+          ${M.deMas(g) > 0.005 ? `<p class="ysg-nota">Aportaste ${dinero(M.deMas(g))} más de lo que cuesta: eso vuelve a tu Libre.</p>` : ""}
+          ${e.falta < 0.005 ? `<div class="mt-a-botones"><button class="boton-grande deuda" data-meta-comprar="${g.id}">Ya lo compré</button></div>` : ""}
         </section>
-        ${sig ? `<section class="tarjeta mt-aportar" id="mt-aportar">
-          <p class="ysg-v-dia">${sig.hoy ? "Hoy" : may(dc(sig.fecha)) + " · día de cobro"}</p>
-          <p class="mt-a-titulo">Aporta ${dineroCorto(sig.aporte)}</p>
-          <p class="ysg-nota">Tus pagos ya están cubiertos. Si lo aportas, te quedan ${dinero(sig.libreDespues)} libres esa semana.</p>
-          <div class="mt-a-botones">
-            <button class="boton-grande deuda" data-mt-aporte="${sig.aporte}">Aporté ${dineroCorto(sig.aporte)}</button>
-            <div class="mt-a-otra"><label class="ysg-monto chico"><span>$</span><input id="mt-otra" type="number" inputmode="decimal" min="0" step="1" placeholder="Otra cantidad"></label>
-              <button class="boton-mediano" data-mt-otra>Aporté esto</button></div>
-            <button class="enlace" data-mt-aporte="0">Esta vez no puedo</button>
-          </div>
-        </section>` : ""}
+        ${decision}${aportar}
         <section class="tarjeta">
           <h2>Tus aportes</h2>
-          <ul class="mt-pasos">${filas}</ul>
-          <p class="ysg-nota">Lo sugerido nunca toca tus pagos. Tu Libre solo baja cuando anotas un aporte.</p>
+          ${listaHechos}
+          ${listaVienen}
+          <p class="ysg-nota">Tu Libre solo baja cuando anotas un aporte.</p>
         </section>`;
-  },
+  };
 
-  aportar(monto) {
-    if (typeof Sync !== "undefined" && Sync.soloVer && Sync.soloVer()) return Pantalla.aviso("En Solo ver no se guardan cambios");
-    const g = this.leer(this.actual), p = this.calcular(g);
-    if (!p.siguiente) return;
-    const hechos = { ...(g.meta.hechos || {}), [p.siguiente.fecha]: redondear(Math.max(0, monto)) };
-    Almacen.guardarPlaneado({ id: g.id, meta: { ...g.meta, hechos } });
-    Planeados.alCambiar(monto > 0.005 ? `Aporte de ${dinero(monto)} anotado` : "Listo: lo que falta se repartió en los otros cobros");
-    this.mostrar();
-  },
-
-  // ---------- "¿Y si gasto…?" → "Planearlo para el …": el formulario crea la meta ----------
-  pendiente: null, // { fecha, monto } cuando el formulario se abrió desde "¿Y si gasto…?"
-  guardarDesdeFormulario(mostrarError) {
-    const plan = this.pendiente;
-    this.pendiente = null;
-    const nombre = $("f-nombre").value.trim(), monto = redondear(Number($("f-monto").value)), fecha = $("f-fecha").value || plan.fecha;
-    if (!nombre) { this.pendiente = plan; return mostrarError("Escribe el nombre."); }
-    if (!(monto > 0)) { this.pendiente = plan; return mostrarError("El monto debe ser mayor que 0."); }
-    if (fecha < hoy()) { this.pendiente = plan; return mostrarError("Esa fecha ya pasó. Elige hoy o un día que viene."); }
-    const id = this.crear({ nombre, monto, fecha });
-    cerrarFormulario();
-    this.abrir(id, "pantalla-planeados");
-    Planeados.alCambiar("Meta creada: tus aportes ya salen en Lo que viene");
-  },
-
-  // ---------- Lo que viene (Inicio): el aporte que toca y, el día de la meta, lo juntado ----------
-  enLoQueViene(venc) {
+  // ---------- Lo que viene (Inicio) ----------
+  M.enLoQueViene = function (venc) {
     const lista = $("proximos-pagos");
     if (!lista) return;
-    // Al abrir la app, "Lo que viene" se dibuja antes de que cargue futuro.js (la cuenta de la meta lo necesita): se vuelve a dibujar al terminar
     if (typeof Futuro === "undefined") { if (!this._esperando) { this._esperando = true; window.addEventListener("load", () => venc.mostrar(), { once: true }); } return; }
     const hasta = Jornadas.sumarDias(hoy(), venc.DIAS_ADELANTE);
     const filas = [];
-    Almacen.leerPlaneados().filter(g => this.esMeta(g) && !Planeados.comprado(g)).forEach(g => {
-      const p = this.calcular(g), s = p.siguiente;
+    const vivas = M.vivas();
+    const sug = vivas.some(g => g.fechaLimite && g.fechaLimite >= hoy()) ? M.sugeridos().res : {};
+    const fila = (fecha, tipo, detalle, monto, boton) => {
+      const dias = venc.diasHasta(fecha);
+      return { fecha, html: `<li class="pago-fila mt-fila ${dias <= 3 ? "amarillo" : ""}">
+            <div class="mov-info"><div class="mov-tipo">${tipo} <span class="marca-meta">meta</span></div><div class="mov-detalle">${detalle}</div></div>
+            <div class="pago-lado"><span class="mov-monto">${monto}</span>
+              <svg class="pago-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>${boton}</div>
+          </li>` };
+    };
+    vivas.forEach(g => {
+      const falta = M.falta(g), ap = M.aportado(g);
+      if (falta < 0.005) { filas.push(fila(hoy(), `${escapar(g.nombre)}: ya lo juntaste`, `${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(ap), `<button class="boton-chico lleno" data-meta-comprar="${g.id}">Ya lo compré</button>`)); return; }
+      if (g.fechaLimite && g.fechaLimite <= hoy()) { filas.push(fila(hoy(), `${escapar(g.nombre)}: ${g.fechaLimite === hoy() ? "hoy es el día" : "llegó la fecha"}`, `Llevas ${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(ap), `<button class="boton-chico lleno" data-meta-abrir="${g.id}">Decidir</button>`)); return; }
+      const s = sug[g.id] && sug[g.id].siguiente;
       if (s && s.fecha <= hasta) {
-        const con = p.pasos.filter(x => x.aporte > 0.005), dias = venc.diasHasta(s.fecha);
-        filas.push({ fecha: s.fecha, html: `<li class="pago-fila mt-fila ${dias <= 3 ? "amarillo" : ""}">
-            <div class="mov-info">
-              <div class="mov-tipo">Aporte para ${escapar(g.nombre)} <span class="marca-meta">meta</span></div>
-              <div class="mov-detalle">${venc.cuandoCorto(s.fecha, dias).replace("Vence", "Toca")} · ${con.indexOf(s) + 1} de ${con.length}</div>
-            </div>
-            <div class="pago-lado"><span class="mov-monto">${dineroCorto(s.aporte)}</span>
-              <svg class="pago-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-              <button class="boton-chico lleno" data-meta-abrir="${g.id}">Aportar</button></div>
-          </li>` });
-      }
-      const juntado = this.aportado(g);
-      if (juntado > 0.005 && g.fechaLimite <= hasta) {
-        const dias = venc.diasHasta(g.fechaLimite);
-        filas.push({ fecha: g.fechaLimite, html: `<li class="pago-fila mt-fila ${dias <= 3 ? "amarillo" : ""}">
-            <div class="mov-info">
-              <div class="mov-tipo">${escapar(g.nombre)}: lo juntado <span class="marca-meta">meta</span></div>
-              <div class="mov-detalle">${venc.cuandoCorto(g.fechaLimite, dias).replace("Vence", "Toca")} · ${dineroCorto(juntado)} de ${dineroCorto(g.monto)}</div>
-            </div>
-            <div class="pago-lado"><span class="mov-monto">${dineroCorto(juntado)}</span>
-              <svg class="pago-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-              <button class="boton-chico lleno" data-meta-comprar="${g.id}">Ya lo compré</button></div>
-          </li>` });
+        const dias = venc.diasHasta(s.fecha);
+        filas.push(fila(s.fecha, `Aporte para ${escapar(g.nombre)}`, `${venc.cuandoCorto(s.fecha, dias).replace("Vence", "Toca")} · llevas ${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(s.aporte), `<button class="boton-chico lleno" data-meta-abrir="${g.id}">Aportar</button>`));
       }
     });
     if (!filas.length) return;
@@ -208,58 +356,8 @@ const Metas = {
       const t = document.createElement("template"); t.innerHTML = f.html.trim();
       antes ? lista.insertBefore(t.content.firstChild, antes) : lista.appendChild(t.content.firstChild);
     });
-  },
+  };
 
-  // ---------- Gastos planeados: la meta con su progreso; y "Llevas $X de $Y" en los gastos con una fecha ----------
-  enLista() {
-    if ($("pantalla-planeados").hidden) return;
-    const pct = (n, de) => Math.min(100, 100 * n / de).toFixed(1);
-    document.querySelectorAll("#pl-lista .pl-item").forEach(li => {
-      const b = li.querySelector("[data-pl-cuando], [data-pl-editar]");
-      const g = b && this.leer(b.dataset.plCuando || b.dataset.plEditar);
-      if (!g || Planeados.repetido(g) || Planeados.comprado(g)) return;
-      const estado = li.querySelector(".pl-estado");
-      if (this.esMeta(g)) {
-        const p = this.calcular(g), hecho = this.aportado(g);
-        estado.innerHTML = `<span class="marca-meta">meta</span> ${p.siguiente ? `Próximo aporte: ${dinero(p.siguiente.aporte)} ${p.siguiente.hoy ? "hoy" : "el " + Futuro.diaCorto(p.siguiente.fecha)}` : "Sin aportes pendientes"}`;
-        const caja = document.createElement("div");
-        caja.className = "pl-juntar";
-        caja.innerHTML = `<div class="ysg-j-barra chica"><div class="ysg-j-llega ${p.falta > 0.005 ? "corto" : ""}" style="width:${pct(p.llevas, g.monto)}%"></div><div class="ysg-j-ya" style="width:${pct(hecho, g.monto)}%"></div></div>
-        <p>Llevas <b>${dinero(hecho)}</b> de ${dinero(g.monto)}${p.falta > 0.005 ? ` · <span class="rojo">te faltarían ${dinero(p.falta)}</span>` : ""}</p>`;
-        estado.after(caja);
-        const bt = li.querySelector(".pl-botones");
-        bt.innerHTML = `<button class="boton-chico lleno" data-meta-abrir="${g.id}">Ver mis aportes</button>` +
-          (hecho > 0.005 ? `<button class="boton-chico" data-pl-compre="${g.id}">Ya lo compré</button>` : "") +
-          [...bt.querySelectorAll("[data-pl-editar], [data-pl-borrar]")].map(x => x.outerHTML).join("");
-        return;
-      }
-      // Un gasto con una sola fecha elegida: cuánto ya hay para él hoy y si llega a su día
-      if (!(g.elegido && g.elegido.length === 1) || g.elegido[0].fecha < hoy()) return;
-      const pt = g.elegido[0], monto = Planeados.pendiente(g);
-      if (!(monto > 0)) return;
-      const j = YSG.juntar(Planeados.motor(g).pr, pt.fecha, monto);
-      const caja = document.createElement("div");
-      caja.className = "pl-juntar";
-      caja.innerHTML = `<div class="ysg-j-barra chica"><div class="ysg-j-llega ${j.falta > 0.005 ? "corto" : ""}" style="width:${pct(j.total, monto)}%"></div><div class="ysg-j-ya" style="width:${pct(j.hoy, monto)}%"></div></div>
-        <p>Llevas <b>${dinero(j.hoy)}</b> de ${dinero(monto)}${j.falta > 0.005 ? ` · <span class="rojo">para el ${Futuro.diaCorto(pt.fecha)} te faltarían ${dinero(j.falta)}</span>` : ` · para el ${Futuro.diaCorto(pt.fecha)} lo tienes completo`}</p>`;
-      estado.after(caja);
-    });
-  },
-
-  iniciar() {
-    const main = document.createElement("main");
-    main.id = "pantalla-meta"; main.className = "contenedor ysg mt"; main.hidden = true;
-    document.body.insertBefore(main, $("pantalla-cuando"));
-    main.addEventListener("click", e => {
-      if (e.target.closest("#mt-volver")) return this.cerrar();
-      const a = e.target.closest("[data-mt-aporte]"); if (a) return this.aportar(Number(a.dataset.mtAporte));
-      if (e.target.closest("[data-mt-otra]")) { const v = Number($("mt-otra").value); if (v >= 0) this.aportar(v); }
-    });
-    document.addEventListener("click", e => {
-      const b = e.target.closest("[data-meta-abrir]"); if (b) return this.abrir(b.dataset.metaAbrir, Nav.visible());
-      const c = e.target.closest("[data-meta-comprar]"); if (c) Planeados.comprar(c.dataset.metaComprar);
-    });
-    window.addEventListener("movimientos-cambiaron", () => this.mostrar());
-  }
-};
+  M.guardarDesdeFormulario = mostrarError => Formularios.planeado.guardar(mostrarError);
+}
 if (Datos.actual) Metas.iniciar();

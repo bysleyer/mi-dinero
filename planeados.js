@@ -441,36 +441,50 @@ const Planeados = {
     this.mostrarLista();
   },
 
+  // v130: todos los gastos que no se repiten son metas: las de fecha por fecha y las sin fecha al final; los que se repiten, como antes
   mostrarLista() {
     if ($("pantalla-planeados").hidden) return;
-    const lista = Almacen.leerPlaneados().slice().sort((a, b) => a.fechaLimite.localeCompare(b.fechaLimite));
-    const sem = lista.length ? this.cabeEstaSemana() : null;
+    const lista = Almacen.leerPlaneados().slice().sort((a, b) => (a.fechaLimite || "9999-12-31").localeCompare(b.fechaLimite || "9999-12-31") || (a.creado || "").localeCompare(b.creado || ""));
+    // "Esta semana no te alcanza…" solo para lo que sí cuenta como pago: los que se repiten y un gasto de una vez con su fecha (no las metas)
+    const sem = lista.some(g => this.repetido(g) || (!Metas.esMeta(g) && g.elegido && g.elegido.length)) ? this.cabeEstaSemana() : null;
     this.mostrarSemana(sem);
     const noCabe = new Set(sem ? sem.noCaben.map(it => it.g.id) : []);
-    $("pl-lista").innerHTML = lista.length === 0
-      ? `<p class="vacio">No tienes gastos planeados.</p>`
-      : lista.map(g => {
-          const e = this.estado(g);
-          const fechas = g.elegido && g.elegido.length && !this.repetido(g)
-            ? g.elegido.map(p => `${dinero(p.monto)} el ${this.textoDia(p.fecha)}`).join(" y ") : "";
-          if (this.repetido(g) && e.clase !== "comprado") return this.filaRepite(g, noCabe.has(g.id));
-          return `
-            <li class="pl-item ${e.clase}${noCabe.has(g.id) ? " nocabe" : ""}" tabindex="0" role="button" aria-expanded="false">
-              <div class="deuda-cabeza">
-                <span class="deuda-nombre">${escapar(g.nombre)}</span>
-                <span class="deuda-nombre pl-monto">${dineroCorto(g.monto)}</span>
-              </div>
-              <p class="deuda-sub">Necesito tenerlo para el ${this.textoDiaAño(g.fechaLimite)} · ${g.tipo === "espera" ? "Puede esperar" : "Lo necesito"}</p>
-              <p class="pl-estado ${e.clase}">${this.vencido(g) ? `<span class="pl-vencido">Vencido</span> · ` : ""}${e.texto}${fechas && e.clase === "elegido" ? `: ${fechas}` : ""}${noCabe.has(g.id) ? ` · <span class="pl-nocabe">no cabe esta semana</span>` : ""}</p>
-              <div class="pl-botones">
-                ${e.clase !== "comprado" ? `<button class="boton-chico lleno" data-pl-cuando="${g.id}">¿Cuándo lo compro?</button>
-                  <button class="boton-chico" data-pl-compre="${g.id}">Ya lo compré</button>` : ""}
-                <button class="boton-chico" data-pl-editar="${g.id}">Editar</button>
-                <button class="borrar" data-pl-borrar="${g.id}" aria-label="Borrar">✕</button>
-              </div>
-            </li>`;
-        }).join("");
-    if (typeof Metas !== "undefined") Metas.enLista(); // v128: metas con aportes y "Llevas $X de $Y"
+    const sug = lista.some(g => Metas.esMeta(g) && g.fechaLimite && g.fechaLimite >= hoy()) ? Metas.sugeridos().res : {};
+    const pr = Proyeccion.calcular({ horizonte: 92 });
+    $("pl-lista").innerHTML = lista.length === 0 ? `<p class="vacio">No tienes gastos planeados.</p>` : lista.map(g => {
+      const e = this.estado(g);
+      if (this.repetido(g) && e.clase !== "comprado") return this.filaRepite(g, noCabe.has(g.id));
+      if (!Metas.esMeta(g) || e.clase === "comprado") {
+        // Comprado, o un gasto de una vez con su fecha (la última vez de uno que dejó de repetirse): se ve como antes
+        const fechas = g.elegido && g.elegido.length ? g.elegido.map(p => `${dinero(p.monto)} el ${this.textoDia(p.fecha)}`).join(" y ") : "";
+        return `
+        <li class="pl-item ${e.clase}${noCabe.has(g.id) ? " nocabe" : ""}"><div class="deuda-cabeza"><span class="deuda-nombre">${escapar(g.nombre)}</span><span class="deuda-nombre pl-monto">${dineroCorto(g.monto)}</span></div>
+          <p class="pl-estado ${e.clase}">${this.vencido(g) ? `<span class="pl-vencido">Vencido</span> · ` : ""}${e.texto}${fechas && e.clase === "elegido" ? `: ${fechas}` : ""}${noCabe.has(g.id) ? ` · <span class="pl-nocabe">no cabe esta semana</span>` : ""}</p>
+          <div class="pl-botones">${e.clase !== "comprado" ? `<button class="boton-chico lleno" data-pl-compre="${g.id}">Ya lo compré</button>
+            <button class="boton-chico" data-pl-editar="${g.id}">Editar</button>` : ""}<button class="borrar" data-pl-borrar="${g.id}" aria-label="Borrar">✕</button></div></li>`;
+      }
+      const ap = Metas.aportado(g), falta = Metas.falta(g), s = sug[g.id], sig = s && s.siguiente;
+      const vencida = g.fechaLimite && g.fechaLimite <= hoy() && falta > 0.005;
+      const pct = n => Math.min(100, 100 * n / g.monto).toFixed(1);
+      const ritmo = Metas.lineaRitmo(g, { falta, ritmo: Metas.ritmo(g, pr) });
+      const linea = falta < 0.005 ? `<span class="verde">Ya lo juntaste</span>`
+        : vencida ? `<span class="rojo">${g.fechaLimite === hoy() ? "Hoy es el día" : "Llegó la fecha"} y te faltan ${dinero(falta)}</span>`
+        : sig ? `Te toca ${dinero(sig.aporte)} ${sig.hoy ? "hoy" : "el " + Futuro.diaCorto(sig.fecha)}` : "";
+      return `
+        <li class="pl-item meta" tabindex="0" role="button" aria-expanded="false">
+          <div class="deuda-cabeza"><span class="deuda-nombre">${escapar(g.nombre)}</span><span class="deuda-nombre pl-monto">${dineroCorto(g.monto)}</span></div>
+          <p class="deuda-sub">${g.fechaLimite ? `Para el ${this.textoDiaAño(g.fechaLimite)}` : "Sin fecha"}</p>
+          <p class="pl-estado"><span class="marca-meta">meta</span> ${linea}</p>
+          <div class="pl-juntar"><div class="ysg-j-barra chica"><div class="ysg-j-ya" style="width:${pct(ap)}%"></div></div>
+            <p>Llevas <b>${dinero(ap)}</b> de ${dinero(g.monto)}</p>${ritmo && !vencida && falta > 0.005 ? `<p class="pl-ritmo">${ritmo}</p>` : ""}</div>
+          <div class="pl-botones">
+            <button class="boton-chico lleno" data-meta-abrir="${g.id}">${vencida ? "Decidir" : falta < 0.005 ? "Ver" : "Aportar"}</button>
+            ${ap > 0.005 ? `<button class="boton-chico" data-pl-compre="${g.id}">Ya lo compré</button>` : ""}
+            <button class="boton-chico" data-pl-editar="${g.id}">Editar</button>
+            <button class="borrar" data-pl-borrar="${g.id}" aria-label="Borrar">✕</button>
+          </div>
+        </li>`;
+    }).join("");
   },
 
   // La fila de un gasto que se repite (2.4)
@@ -511,6 +525,8 @@ const Planeados = {
       if (this.repetido(g)) { $("f-fecha").value = g.repite.desde; $("f-hasta").value = g.repite.hasta || ""; }
     }
     this.elegirRepite(g && this.repetido(g) ? g.repite.cada : "no");
+
+    if (!g || !g.fechaLimite) $("f-fecha").value = ""; // v130: sin fecha (es opcional)
   },
 
   // Chips "¿Se repite?": No / Cada semana / Cada mes. Si se repite, cambian las preguntas del formulario.
@@ -524,6 +540,13 @@ const Planeados = {
     $("campo-partes-check").hidden = rep;
     if (rep) $("campo-partes").hidden = true; else $("campo-partes").hidden = !$("f-en-partes").checked;
     $("ayuda-repite").hidden = !rep;
+    // v130: un gasto de una vez es una meta: la fecha es opcional y ya no se compra "en partes"
+    $("lbl-fecha").innerHTML = rep ? "Primera vez" : `¿Para qué fecha? <span class="opcional">(opcional)</span>`;
+    $("campo-partes-check").hidden = true; $("campo-partes").hidden = true;
+    let a = $("ayuda-sin-fecha");
+    if (!a) { a = document.createElement("p"); a.id = "ayuda-sin-fecha"; a.className = "ayuda"; $("f-fecha").closest(".campo").after(a); }
+    a.textContent = "Sin fecha, te digo cuándo lo logras según lo que vayas aportando.";
+    a.hidden = rep;
   },
 
   async borrar(id) {
@@ -537,6 +560,15 @@ const Planeados = {
   comprar(id) {
     const g = Almacen.leerPlaneados().find(x => x.id === id);
     if (!g) return;
+    // v130 · Una meta: el gasto con su precio; lo apartado se usa y lo que falte sale de Libre
+    if (Metas.esMeta(g)) {
+      abrirFormulario("gasto", { categoria: g.categoria, monto: g.monto, nota: g.nombre, extra: { planeadoId: g.id, planeadoParte: "todo" } });
+      const ap = Metas.aportado(g), falta = redondear(g.monto - ap);
+      const p = document.createElement("p"); p.className = "ayuda fuera-del-form mt-compra";
+      p.textContent = falta > 0.005 ? `Usas los ${dinero(ap)} que juntaste; los otros ${dinero(falta)} salen de tu Libre. Si costó otra cantidad, cámbiala.` : `Usas los ${dinero(ap)} que juntaste. Si costó otra cantidad, cámbiala.`;
+      $("form-campos").prepend(p);
+      return;
+    }
     const px = this.proxima(g);
     if (this.repetido(g)) { // una sola vez: la vez que toca (planeadoParte = su número)
       if (!px) return;
@@ -1091,16 +1123,33 @@ Formularios.planeado = {
       <input id="f-nota" type="text" maxlength="120">
     </div>`,
   guardar(mostrarError) {
-    if (typeof Metas !== "undefined" && Metas.pendiente && !Planeados.editando) return Metas.guardarDesdeFormulario(mostrarError); // desde "¿Y si gasto…?"
+    // v130 · Un gasto de una vez es una meta (fecha opcional); también el que viene de "¿Y si gasto…?"
+    const plan = Metas.pendiente; Metas.pendiente = null;
+    const rep = $("f-repite").value;
+    const anterior = Planeados.editando ? Almacen.leerPlaneados().find(x => x.id === Planeados.editando) : null;
+    if (rep === "no" && !(anterior && Planeados.repetido(anterior))) {
+      const nombre = $("f-nombre").value.trim(), montoTxt = $("f-monto").value.trim(), monto = redondear(Number(montoTxt));
+      const fecha = $("f-fecha").value || null;
+      if (!nombre) { Metas.pendiente = plan; return mostrarError("Escribe el nombre."); }
+      if (montoTxt === "" || !(monto > 0)) { Metas.pendiente = plan; return mostrarError("El monto debe ser mayor que 0."); }
+      if (fecha && fecha < hoy() && !(anterior && anterior.fechaLimite === fecha)) { Metas.pendiente = plan; return mostrarError("Esa fecha ya pasó. Elige hoy, un día que viene, o déjalo sin fecha."); }
+      const comunes = { nombre, monto, fechaLimite: fecha, categoria: $("f-categoria").value, nota: $("f-nota").value.trim(), tipo: $("f-tipo").value, enPartes: false, partes: 1 };
+      let id;
+      if (anterior) { Almacen.guardarPlaneado({ id: anterior.id, ...comunes, meta: anterior.meta || { hechos: {} }, elegido: null }); id = anterior.id; }
+      else id = Almacen.guardarPlaneado({ ...comunes, meta: { hechos: {} } }).id;
+      Planeados.editando = null; Metas._largo = null;
+      cerrarFormulario();
+      if (anterior) return Planeados.alCambiar("Guardado");
+      Metas.abrir(id, "pantalla-planeados");
+      return Planeados.alCambiar("Meta creada");
+    }
     const nombre = $("f-nombre").value.trim();
     const montoTxt = $("f-monto").value.trim();
     const monto = redondear(Number(montoTxt));
     const fechaLimite = $("f-fecha").value;
-    const rep = $("f-repite").value;
     if (!nombre) return mostrarError("Escribe el nombre.");
     if (montoTxt === "" || !(monto > 0)) return mostrarError("El monto debe ser mayor que 0.");
     if (!fechaLimite) return mostrarError(rep === "no" ? "Elige para qué fecha lo necesitas." : "Elige la primera vez.");
-    const anterior = Planeados.editando ? Almacen.leerPlaneados().find(x => x.id === Planeados.editando) : null;
     // Una fecha que ya pasó no sirve para planear (salvo que sea la que ya tenía al editar otra cosa)
     if (rep === "no" && fechaLimite < hoy() && !(anterior && anterior.fechaLimite === fechaLimite)) return mostrarError("Esa fecha ya pasó. Elige hoy o un día que viene.");
     const comunes = { nombre, monto, categoria: $("f-categoria").value, nota: $("f-nota").value.trim() };

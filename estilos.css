@@ -2496,3 +2496,13 @@ html.bloqueado body > *:not(.candado) { visibility: hidden; }
 .mt-paso.sig { background: var(--panel2, #1c262d); border-radius: 12px; margin: 4px -10px; padding: 10px; border-top-color: transparent; box-shadow: inset 0 0 0 1px #2c5a4f; }
 .mt-paso.sig + .mt-paso { border-top-color: transparent; }
 .mt-fila .mov-tipo { font-weight: 700; }
+
+/* v130 · Todos los gastos planeados son metas (maqueta 4) */
+.mt .mt-error { color: var(--error); font-weight: 600; margin-top: .5rem; }
+.pl-juntar .pl-ritmo { color: var(--suave); font-size: .9rem; margin-top: .15rem; }
+.pl-estado .verde { color: var(--ok); }
+.pl-estado .rojo { color: var(--error); }
+.mt .mt-h2b { margin-top: 1rem; }
+.mt .mt-mover { display: grid; gap: .6rem; margin-top: .6rem; }
+.mt .mt-mover input[type=date] { width: 100%; }
+.mt-compra { margin-bottom: .6rem; }
