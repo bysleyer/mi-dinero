@@ -73,7 +73,7 @@ const Cubrir = {
     });
     // 3) Comida en modo extremo
     const min = Proyeccion.comidaMinima(), comida = Vencimientos.gasto("comida");
-    if (min != null && comida && !Proyeccion.comidaExtrema()) ops.push({ id: "comida", costo: 1, titulo: "Comida en modo extremo",
+    if (min != null && comida && !Proyeccion.comidaExtrema()) ops.push({ id: "comida", costo: 1, titulo: "Súper en modo extremo",
       detalle: `${dinero(min)} en vez de ${dinero(comida.monto)} por semana, mientras haga falta.`, costoTxt: "Comer más ajustado (solo en caso extremo)",
       mod: { comidaExtrema: true }, accion: "comida" });
     // 4) Mover o dividir el teléfono (solo lo que permite moverse)
@@ -209,7 +209,7 @@ const Cubrir = {
     if (o.accion === "colchon") { ColchonUI.cambiar(false); this.mostrar(); }
     if (o.accion === "comida") {
       Almacen.guardarFuturo({ comidaExtrema: true });
-      Pantalla.aviso("Comida en modo extremo (solo en caso extremo)");
+      Pantalla.aviso("Súper en modo extremo (solo en caso extremo)");
       window.dispatchEvent(new Event("movimientos-cambiaron"));
       this.mostrar();
     }

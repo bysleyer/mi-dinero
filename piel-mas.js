@@ -137,8 +137,8 @@ const MasPiel = {
   datos() {
     if ($("pantalla-datosfijos").hidden) return;
     const v = id => { const c = DatosFijos.campo(id); return DatosFijos.texto(c, DatosFijos.valorHoy(c)); };
-    const dato = { ingresos: () => `${v("pagoPorHora")} la hora`, prestamos: () => `Amigo: ${v("amigoSaldo")}`, colchon: () => `Meta: ${v("colchonMeta")}`, comida: () => `Comida: ${v("comidaNormal")}` };
-    const D = { ingresos: ["entra", '<path d="M17 7 7 17M15 17H7V9"/>'], prestamos: ["otro", Debo.PERSONA], colchon: ["otro", this.ESCUDO], comida: ["comida", Nav.ICONOS_CAT.Comida] };
+    const dato = { ingresos: () => `${v("pagoPorHora")} la hora`, prestamos: () => `Amigo: ${v("amigoSaldo")}`, colchon: () => `Meta: ${v("colchonMeta")}`, comida: () => `Súper: ${v("comidaNormal")}` };
+    const D = { ingresos: ["entra", '<path d="M17 7 7 17M15 17H7V9"/>'], prestamos: ["otro", Debo.PERSONA], colchon: ["otro", this.ESCUDO], comida: ["comida", Nav.ICONOS_CAT["Súper"]] };
     document.querySelectorAll("#df-secciones > details").forEach(d => {
       const k = d.dataset.dfSeccion, s = d.querySelector("summary"); d.classList.remove("tarjeta");
       s.innerHTML = `<span class="px-ico i-${D[k][0]}">${Piel.ic(D[k][1])}</span><h2>${s.textContent.trim()}</h2><b>${escapar(dato[k]())}</b>`;

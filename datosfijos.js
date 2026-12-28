@@ -9,7 +9,7 @@ const DatosFijos = {
     { id: "ingresos", titulo: "Ingresos" },
     { id: "prestamos", titulo: "Préstamos" },
     { id: "colchon", titulo: "Colchón" },
-    { id: "comida", titulo: "Comida y transporte" }
+    { id: "comida", titulo: "Súper y transporte" }
   ],
 
   // Renta, luz, internet y teléfono se cambian en Más → Pagos fijos (con las mismas cifras de aquí)

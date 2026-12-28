@@ -83,7 +83,7 @@ const Proyeccion = {
     return r;
   },
 
-  // Gastos de Comida (y Súper) ya registrados que cuentan en "Dinero que tengo hoy" (los mismos que usa Dinero.actual)
+  // Gastos de Súper (v134) ya registrados que cuentan en "Dinero que tengo hoy" (los mismos que usa Dinero.actual)
   gastosDeComida() {
     const di = Almacen.leerDineroInicial();
     const desde = di ? di.momento : "";
@@ -136,7 +136,7 @@ const Proyeccion = {
              total: redondear(restoHoy + diasFuturos * t.porDia) };
   },
 
-  // Lo que ya gastaste en Comida del día de cobro al domingo siguiente (viernes a domingo): esa compra es la comida de la semana que sigue
+  // Lo que ya gastaste en Súper del día de cobro al domingo siguiente (viernes a domingo): esa compra es la comida de la semana que sigue
   comidaYaGastada(gastos, cobro) {
     const hasta = Jornadas.sumarDias(cobro, 2);
     return redondear(gastos.filter(m => m.fecha >= cobro && m.fecha <= hasta).reduce((s, m) => s + m.monto, 0));
@@ -212,7 +212,7 @@ const Proyeccion = {
           const ya = this.comidaYaGastada(gastosComida, dispPrev);
           const falta = redondear(Math.max(0, base - ya));
           if (falta > 0.005) lineas.push({ fecha: hoyClave, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
-            nombre: (extrema && minima != null ? "Comida (modo extremo" : "Comida (semana que sigue") + (ya > 0.005 ? `, ya gastaste ${dinero(ya)})` : ")"),
+            nombre: (extrema && minima != null ? "Súper (modo extremo" : "Súper (semana que sigue") + (ya > 0.005 ? `, ya gastaste ${dinero(ya)})` : ")"),
             monto: -falta });
         }
       }
@@ -249,7 +249,7 @@ const Proyeccion = {
         const ya = this.comidaYaGastada(gastosComida, disponible);
         const falta = redondear(Math.max(0, base - ya));
         if (falta > 0.005) lineas.push({ fecha: disponible, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
-          nombre: (extrema && minima != null ? "Comida (modo extremo" : "Comida (semana que sigue") + (ya > 0.005 ? `, ya gastaste ${dinero(ya)})` : ")"),
+          nombre: (extrema && minima != null ? "Súper (modo extremo" : "Súper (semana que sigue") + (ya > 0.005 ? `, ya gastaste ${dinero(ya)})` : ")"),
           monto: -falta });
       }
     }
@@ -592,7 +592,7 @@ const Proyeccion = {
     return `Cuenta hecha con: dinero hoy ${tengo}, cheques ${cheques.length ? cheques.join(", ") : "ninguno"}, ` +
       `días libres: ${this.diasLibresEntre(pr.desde, hasta)}` +
       (pr.protegido && pr.colchon > 0 ? `, colchón protegido ${dinero(pr.colchon)} (no se cuenta)` : "") +
-      (pr.comidaExtrema ? ", comida en modo extremo" : "") + ".";
+      (pr.comidaExtrema ? ", súper en modo extremo" : "") + ".";
   },
 
   // ---------- Bloque 16: arrastre ----------

@@ -47,7 +47,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 133, fecha: "28 dic 2026" };
+const VERSION_APP = { numero: 134, fecha: "28 dic 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -258,8 +258,8 @@ const Datos = {
 // Orden = orden de los cuadritos de la hoja del + (4 por fila; "Otros" al final, a lo ancho)
 const CATEGORIAS = ["Comida", "Súper", "Comida a domicilio", "Bebidas", "Snacks y bebidas", "Transporte", "Hijos", "Casa", "Salud",
                     "Ropa", "Teléfono", "Luz", "Internet", "Comisiones", "Otros"];
-// Las que salen de lo apartado para comida cada semana (el súper es comida). "Comida a domicilio" NO: cuenta contra tu Libre.
-const CATEGORIAS_COMIDA = ["Comida", "Súper"];
+// v134: solo Súper (las compras de la semana) sale de lo apartado cada semana. Comida (comer fuera) y "Comida a domicilio" cuentan contra tu Libre.
+const CATEGORIAS_COMIDA = ["Súper"];
 const esComida = categoria => CATEGORIAS_COMIDA.includes(categoria);
 
 // v113 · Lo que de verdad se guarda: el monto menos lo que te dieron en efectivo (solo en "Gasté")
@@ -376,7 +376,7 @@ const Formularios = {
         caja.innerHTML = (vig ? vig + "<br>" : "") + (e.agrega > 0
           ? `Con este gasto, el ${Futuro.dia(e.diaAgrega)} te faltan <strong>${dinero(e.agrega)}</strong> más para tus pagos.
              <button type="button" class="enlace f-efecto-boton" data-ver-gasto>Ver qué hacer</button>`
-          : previsto > 0.005 && extraReal <= 0.005 ? `Este gasto ya estaba apartado en tu cuenta (${esComida(cat) ? "comida" : "transporte"}: ${dinero(previsto)}).
+          : previsto > 0.005 && extraReal <= 0.005 ? `Este gasto ya estaba apartado en tu cuenta (${esComida(cat) ? "súper" : "transporte"}: ${dinero(previsto)}).
              <button type="button" class="enlace f-efecto-boton" data-ver-gasto>Ver detalle</button>`
           : `Con lo que ya tienes previsto, este gasto no deja ningún día sin dinero.
              <button type="button" class="enlace f-efecto-boton" data-ver-gasto>Ver detalle</button>`);

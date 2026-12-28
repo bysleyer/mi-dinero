@@ -888,10 +888,10 @@ const Planeados = {
     if (min != null && comida) {
       if (!m.pr.comidaExtrema) {
         const m2 = this.motor(g, { comidaExtrema: true });
-        ops.push({ titulo: "Comida en modo extremo", detalle: `${dinero(min)} en vez de ${dinero(comida.monto)}: libera ${dinero(comida.monto - min)} por semana. Solo en caso extremo.`,
+        ops.push({ titulo: "Súper en modo extremo", detalle: `${dinero(min)} en vez de ${dinero(comida.monto)}: libera ${dinero(comida.monto - min)} por semana. Solo en caso extremo.`,
                    color: this.evaluar(m2, dia, monto).color, cabe: this.caben(m2, dia), boton: `data-comida-extrema="1"` });
       } else {
-        ops.push({ titulo: "Comida en modo extremo (aplicada)", detalle: "Solo en caso extremo.", color: e.color, boton: `data-comida-extrema="0"`, textoBoton: "Quitar" });
+        ops.push({ titulo: "Súper en modo extremo (aplicada)", detalle: "Solo en caso extremo.", color: e.color, boton: `data-comida-extrema="0"`, textoBoton: "Quitar" });
       }
     }
 

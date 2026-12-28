@@ -82,10 +82,10 @@ const ArrastreUI = {
     const min = Proyeccion.comidaMinima();
     const comida = Vencimientos.gasto("comida");
     if (min != null && comida && !pr.comidaExtrema) opciones.push(
-      `<li><span>Comida en modo extremo (${dinero(min)} en vez de ${dinero(comida.monto)}): libera ${dinero(comida.monto - min)} por semana. <em>Solo en caso extremo.</em></span>
+      `<li><span>Súper en modo extremo (${dinero(min)} en vez de ${dinero(comida.monto)}): libera ${dinero(comida.monto - min)} por semana. <em>Solo en caso extremo.</em></span>
         <button class="boton-chico" data-comida-extrema="1">Aplicar</button></li>`);
     if (pr.comidaExtrema) opciones.push(
-      `<li><span>La comida está en modo extremo.</span><button class="boton-chico" data-comida-extrema="0">Quitar</button></li>`);
+      `<li><span>El súper está en modo extremo.</span><button class="boton-chico" data-comida-extrema="0">Quitar</button></li>`);
     return `
       <section class="tarjeta arrastre">
         <h2>Antes del ${Futuro.dia(a.fecha)}</h2>
@@ -133,7 +133,7 @@ document.addEventListener("click", e => {
   if (com) {
     const on = com.dataset.comidaExtrema === "1";
     Almacen.guardarFuturo({ comidaExtrema: on });
-    Pantalla.aviso(on ? "Comida en modo extremo (solo en caso extremo)" : "Comida normal otra vez");
+    Pantalla.aviso(on ? "Súper en modo extremo (solo en caso extremo)" : "Súper normal otra vez");
     window.dispatchEvent(new Event("movimientos-cambiaron"));
   }
 });
