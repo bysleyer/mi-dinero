@@ -169,7 +169,7 @@ const Avisos = {
     Datos.deudas().filter(x => x.venceInmediato && Datos.saldoDeuda(x.id) > 0.005 && !Almacen.leerPagosMovidos()[`${x.id}@inmediato`]).forEach(x =>
       campana.push({ id: `inm-${x.id}`, firma: String(Datos.saldoDeuda(x.id)),
         texto: `${x.nombre}: ${dinero(Datos.saldoDeuda(x.id))} pendientes. ${x.id === "deudaInternet" ? "Ya hubo suspensión; " : ""}págalo cuando puedas.`, acciones: [["Ver próximos pagos", "pagos"]] }));
-    Object.entries(Almacen.leerPagosMovidos()).filter(([, m]) => !m.acordado && (m.partes || []).some(p => p.fecha >= hoyClave)).forEach(([clave, m]) =>
+    Object.entries(Almacen.leerPagosMovidos()).filter(([, m]) => !m.acordado && !Vencimientos.mismaFecha(m) && (m.partes || []).some(p => p.fecha >= hoyClave)).forEach(([clave, m]) =>
       campana.push({ id: `acordar-${clave}`, firma: JSON.stringify(m.partes), texto: `Falta acordar con la empresa: ${m.nombre || clave.split("@")[0]} (movido al ${m.partes.map(p => Futuro.diaCorto(p.fecha)).join(" y ")}).`,
         acciones: [["Abrir", "mover"]], clave }));
     const t = Transporte.resumen();
@@ -178,11 +178,45 @@ const Avisos = {
       const b = $(id);
       if (b && !b.hidden) campana.push({ id, firma: b.textContent, texto: b.textContent, acciones: [["Ir a Respaldo", "respaldo"]] });
     });
+    // v131 · Metas: llegó la fecha y no está completa
+    try {
+      Metas.vivas().filter(g => g.fechaLimite && g.fechaLimite <= hoyClave && Metas.falta(g) > 0.005).forEach(g =>
+        campana.unshift({ id: `meta-${g.id}`, clave: g.id, firma: `${g.fechaLimite}|${Metas.falta(g)}`, acciones: [["Decidir", "meta"]],
+          texto: `${g.nombre}: ${g.fechaLimite === hoyClave ? "hoy es el día" : "ya llegó la fecha"} y te faltan ${dinero(Metas.falta(g))} de ${dinero(g.monto)}.` }));
+    } catch (e) { /* un aviso nunca debe romper los demás */ }
+    this.juntarRenta(afuera, campana, f, r, atr);
     // Lo más grave primero: el día 15 (acción legal), la renta que no se cubre, el faltante, lo que vence hoy o mañana…
-    const peso = a => a.gravedad ?? { renta: 1, faltante: 2, vencen: 3, sync: 6 }[a.id] ?? (a.id.startsWith("pf-falta") ? 4 : 5);
+    const peso = a => a.gravedad ?? { renta: 1, "renta-junto": 1, faltante: 2, vencen: 3, sync: 6 }[a.id] ?? (a.id.startsWith("pf-falta") ? 4 : 5);
     afuera.sort((x, y) => peso(x) - peso(y));
     afuera.forEach(a => this.partir(a));
     return { afuera, campana };
+  },
+
+  // v131 · Todo lo de la renta en un solo aviso: la del mes, lo atrasado, lo que falta, la factura y el acuerdo.
+  // Quedan aparte el del día 15 (acción legal) y el faltante cuando también es por otros pagos o por lo que vence hoy o mañana.
+  juntarRenta(afuera, campana, f, r, atr) {
+    const soloRenta = !!f && f.cortos.some(c => /^renta/i.test(c)) && f.cortos.every(c => /^(renta|transporte)/i.test(c));
+    const es = a => ["renta", "renta-ok", "renta-atrasada"].includes(a.id) || /^(factura-renta-|acordar-renta@|acordar-deudaRenta@)/.test(a.id) ||
+      (a.id === "faltante" && soloRenta && a.acciones.length === 1);
+    const juntos = [...afuera, ...campana].filter(es);
+    if (juntos.length < 2) return;
+    const urgente = afuera.some(es), conFaltante = juntos.some(a => a.id === "faltante");
+    const minuscula = t => t.charAt(0).toLowerCase() + t.slice(1);
+    const deben = [];
+    if (r) deben.push(`${r.nombre}: ${dinero(r.monto)} para el ${Futuro.diaCorto(r.fecha)}`);
+    if (atr > 0.005) deben.push(r ? `${dinero(atr)} atrasados` : `Renta atrasada: ${dinero(atr)}`);
+    const falta = conFaltante ? ` Te faltan ${dinero(f.falta)} el ${Futuro.diaCorto(f.fecha)} para ${Proyeccion.lista(f.cortos.map(minuscula))}.`
+      : r && r.falta > 0.005 ? ` Te faltan ${dinero(r.falta)} para la del mes.` : r ? " La del mes queda cubierta." : "";
+    const detalle = [];
+    if (conFaltante && r && !(r.falta > 0.005) && f.rentaCubierta) detalle.push(`La ${minuscula(r.nombre)} sí se cubre; lo que falta es para ${Proyeccion.lista(f.cortos.map(minuscula))}.`);
+    juntos.filter(a => /^(factura|acordar)-/.test(a.id)).forEach(a => detalle.push(a.texto));
+    // Cada botón lleva la clave de su propio pago
+    const acciones = [];
+    juntos.forEach(a => (a.acciones || []).forEach(([t, acc]) => { if (!acciones.some(x => x[1] === acc)) acciones.push([t, acc, a.clave]); }));
+    const uno = { id: "renta-junto", clase: urgente ? "rojo" : "", firma: juntos.map(a => `${a.id}:${a.firma || a.texto}`).join("|"),
+      texto: `${deben.join(" y ")}.${falta}`, detalle: detalle.join(" "), porque: (juntos.find(a => a.porque) || {}).porque, acciones };
+    [afuera, campana].forEach(l => { for (let i = l.length - 1; i >= 0; i--) if (es(l[i])) l.splice(i, 1); });
+    (urgente ? afuera : campana).unshift(uno);
   },
 
   // B7 · Un aviso urgente cabe en 3 líneas: la frase principal se ve; el resto va plegado en "Ver más".
@@ -190,6 +224,7 @@ const Avisos = {
   MAX_PRINCIPAL: 95,
   partir(a) {
     const t = a.texto || "";
+    if (a.detalle) return a; // ya viene partido (el de la renta)
     if (t.length <= this.MAX_PRINCIPAL) return a;
     // Fin de frase = signo + espacio (así "$1,655.09" no se corta)
     const trozos = t.split(/([.!?])\s+/), frases = [];
@@ -211,8 +246,8 @@ const Avisos = {
   CORTO: { cubrir: "Cubrir", deudas: "Deudas", pagos: "Ver", futuro: "Ver", mover: "Mover", renta: "Mover", respaldo: "Respaldo", pausar: "Pausar", planeados: "Ver", registrar: "Registrar" },
 
   html(a, enCampana, corto = false) {
-    const botones = (a.acciones || []).slice(0, corto ? 1 : 9).map(([txt, acc]) =>
-      `<button class="boton-chico ${acc === "cubrir" ? "lleno" : ""}" data-av-accion="${acc}" ${a.clave ? `data-av-clave="${escapar(a.clave)}"` : ""} ${corto ? `aria-label="${escapar(txt)}"` : ""}>${corto ? (this.CORTO[acc] || "Ver") : txt}</button>`).join("");
+    const botones = (a.acciones || []).slice(0, corto ? 1 : 9).map(([txt, acc, clave = a.clave]) =>
+      `<button class="boton-chico ${acc === "cubrir" ? "lleno" : ""}" data-av-accion="${acc}" ${clave ? `data-av-clave="${escapar(clave)}"` : ""} ${corto ? `aria-label="${escapar(txt)}"` : ""}>${corto ? (this.CORTO[acc] || "Ver") : txt}</button>`).join("");
     const porque = a.porque ? `<button type="button" class="enlace aviso-porque" data-av-accion="porque-${a.porque}">¿Por qué?</button>` : "";
     const detalle = a.detalle ? `<details class="aviso-detalle"><summary>Ver más</summary><span class="aviso-detalle-texto">${escapar(a.detalle)}</span></details>` : "";
     return `<div class="aviso-item ${a.clase || ""}">
@@ -223,6 +258,7 @@ const Avisos = {
 
   // Fila compacta para la campana: el texto, su acción principal y un botón de visto bueno ("Entendido")
   fila(a, conEntendido = true) {
+    if (a.id === "renta-junto") return this.html(a, conEntendido); // trae varias acciones y su "Ver más"
     const [txt, acc] = (a.acciones || [])[0] || [];
     const ok = `<button class="aviso-ok" data-av-entendido="${escapar(a.id)}" data-av-firma="${escapar(a.firma || "")}" aria-label="Entendido" title="Entendido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
     return `<div class="aviso-fila ${a.clase || ""}"><p>${escapar(a.texto)}</p><div class="aviso-fila-botones">` +
@@ -289,6 +325,7 @@ const Avisos = {
     if (acc === "cubrir") return Cubrir.abrir();
     if (acc === "futuro") return Nav.ir("futuro");
     if (acc === "deudas") return Nav.ir("deudas");
+    if (acc === "meta") return Metas.abrir(clave, Nav.visible());
     if (acc === "planeados") return Nav.ir("planeados");
     if (acc === "pausar" && clave) { Nav.ir("pagosfijos"); return PagosFijos.abrirEditor(clave.split("@")[0]); }
     if (acc === "respaldo") return Nav.ir("respaldo");

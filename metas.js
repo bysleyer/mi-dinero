@@ -46,6 +46,10 @@ const Metas = {
     main.addEventListener("click", e => {
       if (e.target.closest("#mt-volver")) return this.cerrar();
       const a = e.target.closest("[data-mt-aporte]"); if (a) return this.aportar(Number(a.dataset.mtAporte));
+      const cb = e.target.closest("[data-mt-cambiar]"); if (cb) { this.editando = `${this.actual}@${cb.dataset.mtCambiar}`; return this.mostrar(); }
+      if (e.target.closest("[data-mt-aporte-dejar]")) { this.editando = null; return this.mostrar(); }
+      const ga = e.target.closest("[data-mt-aporte-guardar]"); if (ga) return this.cambiarAporte(ga.dataset.mtAporteGuardar, $("mt-aporte-nuevo").value);
+      const ba = e.target.closest("[data-mt-aporte-borrar]"); if (ba) return this.cambiarAporte(ba.dataset.mtAporteBorrar, null);
       if (e.target.closest("[data-mt-saltar]")) return this.aportar(0, true);
       if (e.target.closest("[data-mt-otra]")) { const t = $("mt-otra").value.trim(); return this.aportar(t === "" ? 0 : Number(t)); }
       if (e.target.closest("[data-mt-mover]")) { this.moviendo = true; return this.mostrar(); }
@@ -188,6 +192,44 @@ const Metas = {
   M.crear = ({ nombre, monto, fecha, categoria = "Otros", tipo = "necesito", nota = "" }) =>
     Almacen.guardarPlaneado({ nombre, monto, fechaLimite: fecha || null, categoria, tipo, nota, enPartes: false, partes: 1, meta: { hechos: {} } }).id;
 
+  // Cambia los aportes y deja "Deshacer" (v131)
+  M.ponerAportes = function (id, meta, aviso, deshacer = true) {
+    const g = M.leer(id);
+    if (!g) return;
+    const antes = JSON.parse(JSON.stringify(g.meta || { hechos: {} }));
+    Almacen.guardarPlaneado({ id, meta });
+    M.error = null; M.editando = null; M._largo = null;
+    Planeados.alCambiar();
+    M.mostrar();
+    Pantalla.aviso(aviso, 5000, deshacer ? { texto: "Deshacer", fn: () => M.ponerAportes(id, antes, "Listo: quedó como antes", false) } : null);
+  };
+
+  // ¿Sacar esta cantidad de lo libre deja corto un pago? Entonces pregunta. Devuelve false si dijiste que no.
+  M.puedeSacar = async function (monto, pregunta, si) {
+    const libre = Plan.semanaReal().libre;
+    if (monto <= libre + 0.005) return true;
+    const pr = Proyeccion.calcular({ horizonte: 92, extras: [{ fecha: hoy(), monto: -monto, nombre: "aporte" }] });
+    const peor = Object.keys(pr.porDia).sort().reduce((p, f) => !p || pr.porDia[f].saldoFin < pr.porDia[p].saldoFin ? f : p, null);
+    const corto = r2(-pr.porDia[peor].saldoFin);
+    return corto <= 0.005 || preguntar(`Hoy tienes ${dinero(libre)} libres. Con ${dinero(monto)}${pregunta === "¿Lo cambio igual?" ? " más" : ""} te quedarías corto ${dinero(corto)} para tus pagos el ${Jornadas.textoDia(peor).toLowerCase()}.\n${pregunta}`, si, "No");
+  };
+
+  // v131 · Corregir un aporte ya anotado (su fecha no cambia) o borrarlo
+  M.cambiarAporte = async function (fecha, valor) {
+    if (typeof Sync !== "undefined" && Sync.soloVer && Sync.soloVer()) return Pantalla.aviso("En Solo ver no se guardan cambios");
+    const g = M.leer(M.actual), viejo = Number(((g && g.meta || {}).hechos || {})[fecha]);
+    if (!(viejo > 0)) return;
+    const hechos = { ...g.meta.hechos };
+    if (valor === null) { delete hechos[fecha]; return M.ponerAportes(g.id, { ...g.meta, hechos }, `Aporte de ${dinero(viejo)} borrado`); }
+    const v = r2(Number(valor)), tope = r2(g.monto - M.sumaHechos(g) + viejo);
+    if (!(v > 0)) { M.errorAporte = "Escribe cuánto fue. Si no aportaste, toca Borrar aporte."; return M.mostrar(); }
+    if (v === r2(viejo)) { M.editando = null; return M.mostrar(); }
+    if (v > viejo && v > tope + 0.005) { M.errorAporte = `Con eso pasarías el precio. Lo más que cabe es ${dinero(Math.max(0, tope))}.`; return M.mostrar(); }
+    if (v > viejo && !(await M.puedeSacar(r2(v - viejo), "¿Lo cambio igual?", "Sí, cambiarlo"))) return;
+    hechos[fecha] = v;
+    M.ponerAportes(g.id, { ...g.meta, hechos }, `Aporte cambiado a ${dinero(v)}`);
+  };
+
   // ---------- Aportar: se anota HOY (dos aportes el mismo día se suman) ----------
   M.aportar = async function (monto, esSalto = false) {
     if (typeof Sync !== "undefined" && Sync.soloVer && Sync.soloVer()) return Pantalla.aviso("En Solo ver no se guardan cambios");
@@ -197,28 +239,16 @@ const Metas = {
     if (esSalto) {
       const ini = M.inicioPeriodo(Proyeccion.calcular({ horizonte: 92 }));
       if (!meta.saltos.includes(ini)) meta.saltos.push(ini);
-      Almacen.guardarPlaneado({ id: g.id, meta: { ...g.meta, ...meta } });
-      M._largo = null;
-      Planeados.alCambiar("Listo: lo que falta se reparte en los otros cobros");
-      return M.mostrar();
+      return M.ponerAportes(g.id, { ...g.meta, ...meta }, "Listo: lo que falta se reparte en los otros cobros");
     }
     if (!(monto > 0)) { M.error = "Escribe cuánto aportaste."; return M.mostrar(); }
     let v = r2(monto), aviso = `Aporte de ${dinero(v)} anotado`;
     const falta = M.falta(g);
     if (v > falta + 0.005) { v = falta; aviso = `Solo faltaban ${dinero(falta)}: anoté ${dinero(falta)}`; }
     // ¿Te deja corto para un pago? Se pregunta antes de anotarlo
-    const libre = Plan.semanaReal().libre;
-    if (v > libre + 0.005) {
-      const pr = Proyeccion.calcular({ horizonte: 92, extras: [{ fecha: hoy(), monto: -v, nombre: "aporte" }] });
-      const peor = Object.keys(pr.porDia).sort().reduce((p, f) => !p || pr.porDia[f].saldoFin < pr.porDia[p].saldoFin ? f : p, null);
-      const corto = r2(-pr.porDia[peor].saldoFin);
-      if (corto > 0.005 && !(await preguntar(`Hoy tienes ${dinero(libre)} libres. Con ${dinero(v)} te quedarías corto ${dinero(corto)} para tus pagos el ${Jornadas.textoDia(peor).toLowerCase()}.\n¿Lo anoto igual?`, "Sí, anotarlo", "No"))) return;
-    }
+    if (!(await M.puedeSacar(v, "¿Lo anoto igual?", "Sí, anotarlo"))) return;
     meta.hechos[hoy()] = r2((Number(meta.hechos[hoy()]) || 0) + v);
-    Almacen.guardarPlaneado({ id: g.id, meta: { ...g.meta, ...meta } });
-    M.error = null; M._largo = null;
-    Planeados.alCambiar(aviso);
-    M.mostrar();
+    M.ponerAportes(g.id, { ...g.meta, ...meta }, aviso);
   };
 
   M.moverFecha = function (fecha) {
@@ -291,7 +321,13 @@ const Metas = {
         </section>` : "";
 
     const hechos = Object.entries((g.meta || {}).hechos || {}).filter(([, v]) => Number(v) > 0.005).sort((a, b) => b[0].localeCompare(a[0]));
-    const listaHechos = hechos.length ? `<ul class="mt-pasos">${hechos.map(([f, v]) => `<li class="mt-paso hecho"><span class="mt-p-dia">${f === hoy() ? "Hoy" : may(dc(f))}</span><span class="mt-p-aporte">✓ ${dineroCorto(Number(v))}</span><span class="mt-p-nota">Aportado</span></li>`).join("")}</ul>` : `<p class="ysg-nota">Todavía no has aportado.</p>`;
+    const errAporte = M.errorAporte ? `<p class="mt-error" role="alert">${escapar(M.errorAporte)}</p>` : "";
+    M.errorAporte = null;
+    const editor = (f, v) => `<div class="mt-editar"><label class="ysg-monto chico"><span>$</span><input id="mt-aporte-nuevo" type="number" inputmode="decimal" min="0" step="0.01" value="${Number(v).toFixed(2)}" aria-label="Aporte correcto"></label>
+        ${errAporte}<button type="button" class="boton-chico lleno" data-mt-aporte-guardar="${f}">Guardar</button>
+        <button type="button" class="boton-chico" data-mt-aporte-borrar="${f}">Borrar aporte</button>
+        <button type="button" class="enlace" data-mt-aporte-dejar>Cancelar</button></div>`;
+    const listaHechos = hechos.length ? `<ul class="mt-pasos">${hechos.map(([f, v]) => `<li class="mt-paso hecho"><span class="mt-p-dia">${f === hoy() ? "Hoy" : may(dc(f))}</span><span class="mt-p-aporte">✓ ${dineroCorto(Number(v))}</span><span class="mt-p-nota">Aportado</span>${M.editando === `${g.id}@${f}` ? editor(f, v) : `<button type="button" class="enlace mt-cambiar" data-mt-cambiar="${f}">Cambiar</button>`}</li>`).join("")}</ul>` : `<p class="ysg-nota">Todavía no has aportado.</p>`;
     const vienen = s ? s.pasos.filter(p => p.aporte > 0.005) : [];
     const listaVienen = vienen.length ? `<h2 class="mt-h2b">Lo que te toca</h2><ul class="mt-pasos">${vienen.map(p => `<li class="mt-paso${sig && p.fecha === sig.fecha ? " sig" : ""}"><span class="mt-p-dia">${p.hoy ? "Hoy" : may(dc(p.fecha))}${p.hoy ? "" : ' <span class="ysg-cobro">cobro</span>'}</span><span class="mt-p-aporte">${dineroCorto(p.aporte)}</span><span class="mt-p-nota">${p.recortado ? "No da para todas: parejo" : "Sugerido"}</span></li>`).join("")}</ul>` : "";
 

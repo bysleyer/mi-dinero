@@ -21,7 +21,9 @@ const Nav = {
     "pantalla-calendario": "calendario", "pantalla-resumen": "resumen", "pantalla-mes": "resumen", "pantalla-movimientos": "movimientos", "pantalla-datosfijos": "datosfijos", "pantalla-pagosfijos": "pagosfijos", "pantalla-respaldo": "respaldo",
     "pantalla-cubrir": "inicio", "pantalla-consejero": "consejero", "pantalla-progreso": "progreso", "pantalla-logros": "logros", "pantalla-roberto": "roberto"
   },
-  EN_MAS: ["consejero", "roberto", "deudas", "pagosfijos", "planeados", "calendario", "resumen", "movimientos", "datosfijos", "respaldo", "progreso", "logros"],
+  // En el teléfono la barra es Hoy · Futuro · + · Debo · Más: estas pantallas son partes de Futuro o de Debo
+  PARTE_DE: { planeados: "futuro", calendario: "futuro", pagosfijos: "deudas" },
+  EN_MAS: ["plan", "consejero", "roberto", "resumen", "movimientos", "datosfijos", "respaldo", "progreso", "logros"],
 
   visible() {
     const m = [...document.querySelectorAll("main.contenedor")].find(x => !x.hidden);
@@ -30,6 +32,7 @@ const Nav = {
 
   ir(seccion) {
     this.cerrarHoja();
+    if (typeof OrdenHoy !== "undefined") OrdenHoy.cerrar();
     if ($("fu-dia")) $("fu-dia").hidden = true;
     document.querySelectorAll("main.contenedor").forEach(x => { x.hidden = true; });
     $("pantalla-inicio").hidden = false;
@@ -50,8 +53,8 @@ const Nav = {
     if ($("ceja-resumen")) $("ceja-resumen").textContent = `Del ${lunes.getDate()} al ${dm(domingo)}`;
     if ($("ceja-calendario")) $("ceja-calendario").textContent = ($("cal-titulo") && $("cal-titulo").textContent) || d.toLocaleDateString("es", { month: "long", year: "numeric" });
     if ($("ceja-planeados") && typeof Almacen !== "undefined" && Almacen.leerPlaneados) {
-      const n = Almacen.leerPlaneados().filter(g => !g.borrado && !(typeof Planeados !== "undefined" && Planeados.comprado(g))).length;
-      $("ceja-planeados").textContent = n ? `${n} ${n === 1 ? "pendiente" : "pendientes"}` : "Nada pendiente";
+      const n = typeof Metas !== "undefined" ? Metas.vivas().length : 0;
+      $("ceja-planeados").textContent = n ? `${n} ${n === 1 ? "meta" : "metas"}` : "Sin metas todavía";
     }
   },
 
@@ -60,7 +63,7 @@ const Nav = {
     let s = this.MARCA[this.visible()] || "inicio";
     // "¿Cómo lo cubro?" se queda en la sección de donde vino (ej.: Mi futuro)
     if (this.visible() === "pantalla-cubrir" && typeof Cubrir !== "undefined" && Cubrir.origen && Cubrir.origen !== "pantalla-cubrir") s = this.MARCA[Cubrir.origen] || "inicio";
-    document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("activo", b.dataset.nav === s));
+    document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("activo", b.dataset.nav === s || (b.closest("#nav") && window.innerWidth < 900 && b.dataset.nav === this.PARTE_DE[s])));
     $("nav-mas").classList.toggle("activo", this.EN_MAS.includes(s));
   },
 
@@ -106,6 +109,7 @@ const Nav = {
     $("aviso").hidden = true;
     $("hoja-registrar").hidden = cual !== "registrar";
     $("hoja-mas").hidden = cual !== "mas";
+    $("hoja-ysi").hidden = cual !== "ysi";
     $("hoja-avisos").hidden = cual !== "avisos";
     $("hoja-acuerdos").hidden = cual !== "acuerdos";
     $("hoja-liberado").hidden = cual !== "liberado";
@@ -113,7 +117,7 @@ const Nav = {
     $("hoja").classList.toggle("con-dia", cual === "dia"); // la hoja del día deja libre arriba la cuadrícula del calendario
     $("hoja-explica").hidden = cual !== "explica";
     if (cual === "avisos") { try { if (typeof Xp !== "undefined") Xp.revisoAvisos(); } catch (e) { /* el XP nunca debe romper los avisos */ } }
-    $("hoja-titulo-barra").textContent = cual === "registrar" ? this.tituloHoja() : cual === "explica" ? tipo : { mas: "Más", avisos: "Avisos", acuerdos: "Acuerdos", liberado: "Dinero que se libera", dia: "Detalle del día" }[cual] || "";
+    $("hoja-titulo-barra").textContent = cual === "registrar" ? this.tituloHoja() : cual === "explica" ? tipo : { mas: "Más", ysi: "¿Y si…?", avisos: "Avisos", acuerdos: "Acuerdos", liberado: "Dinero que se libera", dia: "Detalle del día" }[cual] || "";
     // No se enfoca el monto solo: el teclado se abre cuando tocas el campo
   },
 
@@ -502,6 +506,9 @@ const Nav = {
       if (b) this.ir(b.dataset.nav);
       if (e.target.closest("#nav-mas")) this.abrirHoja("mas");
     });
+    // Partes de Futuro y de Debo; y la hoja "¿Y si…?" se cierra antes de abrir el simulador que tocaste
+    document.addEventListener("click", e => { const b = e.target.closest("[data-parte]"); if (b) this.ir(b.dataset.parte); });
+    $("hoja-ysi").addEventListener("click", e => { if (e.target.closest("button")) this.cerrarHoja(); }, true);
     $("menu-reg").addEventListener("click", e => {
       const op = e.target.closest("[data-reg-tipo]");
       if (op) return this.abrirHoja("registrar", op.dataset.regTipo);

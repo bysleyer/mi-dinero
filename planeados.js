@@ -444,16 +444,17 @@ const Planeados = {
   // v130: todos los gastos que no se repiten son metas: las de fecha por fecha y las sin fecha al final; los que se repiten, como antes
   mostrarLista() {
     if ($("pantalla-planeados").hidden) return;
-    const lista = Almacen.leerPlaneados().slice().sort((a, b) => (a.fechaLimite || "9999-12-31").localeCompare(b.fechaLimite || "9999-12-31") || (a.creado || "").localeCompare(b.creado || ""));
+    // v131: los que se repiten se ven en Debo → Pagos fijos → Se repiten
+    const todos = Almacen.leerPlaneados();
+    const lista = todos.filter(g => !this.seRepite(g)).sort((a, b) => (a.fechaLimite || "9999-12-31").localeCompare(b.fechaLimite || "9999-12-31") || (a.creado || "").localeCompare(b.creado || ""));
     // "Esta semana no te alcanza…" solo para lo que sí cuenta como pago: los que se repiten y un gasto de una vez con su fecha (no las metas)
-    const sem = lista.some(g => this.repetido(g) || (!Metas.esMeta(g) && g.elegido && g.elegido.length)) ? this.cabeEstaSemana() : null;
+    const sem = todos.some(g => this.repetido(g) || (!Metas.esMeta(g) && g.elegido && g.elegido.length)) ? this.cabeEstaSemana() : null;
     this.mostrarSemana(sem);
     const noCabe = new Set(sem ? sem.noCaben.map(it => it.g.id) : []);
     const sug = lista.some(g => Metas.esMeta(g) && g.fechaLimite && g.fechaLimite >= hoy()) ? Metas.sugeridos().res : {};
     const pr = Proyeccion.calcular({ horizonte: 92 });
-    $("pl-lista").innerHTML = lista.length === 0 ? `<p class="vacio">No tienes gastos planeados.</p>` : lista.map(g => {
+    $("pl-lista").innerHTML = lista.length === 0 ? `<p class="vacio">No tienes metas.</p>` : lista.map(g => {
       const e = this.estado(g);
-      if (this.repetido(g) && e.clase !== "comprado") return this.filaRepite(g, noCabe.has(g.id));
       if (!Metas.esMeta(g) || e.clase === "comprado") {
         // Comprado, o un gasto de una vez con su fecha (la última vez de uno que dejó de repetirse): se ve como antes
         const fechas = g.elegido && g.elegido.length ? g.elegido.map(p => `${dinero(p.monto)} el ${this.textoDia(p.fecha)}`).join(" y ") : "";
@@ -487,12 +488,23 @@ const Planeados = {
     }).join("");
   },
 
+  seRepite(g) { return this.repetido(g) && this.estado(g).clase !== "comprado"; },
+
+  // v131 · Lista de los que se repiten (Pagos fijos la muestra en su pestaña)
+  listaRepiten() {
+    const lista = Almacen.leerPlaneados().filter(g => this.seRepite(g));
+    if (!lista.length) return `<li class="vacio">No tienes gastos que se repiten.</li>`;
+    const sem = this.cabeEstaSemana();
+    const noCabe = new Set(sem ? sem.noCaben.map(it => it.g.id) : []);
+    return lista.map(g => this.filaRepite(g, noCabe.has(g.id))).join("");
+  },
+
   // La fila de un gasto que se repite (2.4)
   filaRepite(g, noCabe) {
     const px = this.proxima(g), sig = this.siguientes(g, 2);
     const hasta = g.repite.hasta ? ` · hasta el ${Futuro.diaCorto(g.repite.hasta)}` : "";
     return `
-            <li class="pl-item repite${noCabe ? " nocabe" : ""}" tabindex="0" role="button" aria-expanded="false">
+            <li class="pl-item repite${noCabe ? " nocabe" : ""}">
               <div class="deuda-cabeza">
                 <span class="deuda-nombre">${escapar(g.nombre)}</span>
                 <span class="deuda-nombre pl-monto">${dineroCorto(g.monto)}</span>
@@ -620,17 +632,15 @@ const Planeados = {
     return this.actual === "temporal" ? this.temporal : Almacen.leerPlaneados().find(x => x.id === this.actual);
   },
 
-  // Con el gasto de prueba se guarda como gasto planeado de verdad (con esa fecha o en partes)
+  // v131 · Con el gasto de prueba: se guarda como meta para ese día (la última fecha, si eran varias partes)
   guardarTemporal(partes) {
-    const t = this.temporal;
-    const g = Almacen.guardarPlaneado({ nombre: ($("pc-t-nombre").value || "").trim() || "Gasto", monto: t.monto,
-      fechaLimite: t.fechaLimite, categoria: "Otros", tipo: "espera", enPartes: partes.length > 1, partes: partes.length > 1 ? partes.length : 2,
-      elegido: partes.map(p => ({ fecha: p.fecha, monto: redondear(p.monto) })) });
-    this.temporal = null;
-    this.actual = g.id;
-    this.partes = null;
-    this.alCambiar("Guardado como gasto planeado");
-    this.mostrarCuando();
+    const t = this.temporal, fecha = partes.map(p => p.fecha).sort().pop();
+    const id = Metas.crear({ nombre: ($("pc-t-nombre") && $("pc-t-nombre").value || "").trim() || "Gasto", monto: t.monto,
+      fecha: fecha > hoy() ? fecha : null, tipo: "espera" });
+    this.temporal = null; this.actual = null; this.partes = null;
+    $("pantalla-cuando").hidden = true;
+    this.alCambiar("Guardado como meta");
+    Metas.abrir(id, "pantalla-planeados");
   },
 
   cabezaTemporal(g, m = null) {
@@ -994,13 +1004,16 @@ const Planeados = {
       const mv = e.target.closest("[data-pl-mover]"); if (mv) return this.moverParte(mv.dataset.plMover, Number(mv.dataset.plParte), mv.dataset.plFecha);
       if (e.target.closest("[data-pl-cubrir]")) Cubrir.abrir();
     });
-    $("pl-lista").addEventListener("click", e => {
+    // Los mismos botones sirven en Metas y en Pagos fijos → Se repiten
+    const tocar = e => {
       const c = e.target.closest("[data-pl-cuando]"); if (c) this.abrirCuando(c.dataset.plCuando);
       const k = e.target.closest("[data-pl-compre]"); if (k) this.comprar(k.dataset.plCompre);
       const sk = e.target.closest("[data-pl-saltar]"); if (sk) this.saltar(sk.dataset.plSaltar);
       const ed = e.target.closest("[data-pl-editar]"); if (ed) this.abrirFormulario(Almacen.leerPlaneados().find(x => x.id === ed.dataset.plEditar));
       const b = e.target.closest("[data-pl-borrar]"); if (b) this.borrar(b.dataset.plBorrar);
-    });
+    };
+    $("pl-lista").addEventListener("click", tocar);
+    $("pf-repiten").addEventListener("click", tocar);
     $("volver-cuando").addEventListener("click", () => this.cerrarCuando());
     $("pantalla-cuando").addEventListener("click", e => {
       const vis = e.target.closest("[data-pc-vista]");

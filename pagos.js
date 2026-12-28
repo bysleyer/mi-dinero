@@ -196,6 +196,12 @@ const Vencimientos = {
 
   // Todos los vencimientos entre dos fechas, con los pagos movidos (Bloque 12) ya en su fecha nueva.
   // Cada uno trae "claveMov" (id@fecha original) y, si se movió, "movido".
+  // v131 · Guardado en su misma fecha (sin dividir ni recargo): cuenta igual, pero no se dice "movido" ni que falta acordarlo.
+  // El registro se respeta: en la renta hace que la cuenta la ponga el día 1 y no el viernes anterior.
+  mismaFecha(m) {
+    return !!m && (m.partes || []).length === 1 && m.partes[0].fecha === m.fechaOriginal && !(m.recargo > 0);
+  },
+
   entre(desde, hasta) {
     const movidos = this.movidos();
     const originales = Object.values(movidos).map(m => m.fechaOriginal);
@@ -209,7 +215,7 @@ const Vencimientos = {
       let m = this.MOVIBLES.includes(item.id) && movidos[item.claveMov];
       if (!m) { items.push(item); return; }
       if (item.inmediato) m = this.repartirInmediato(item, m);
-      const info = { fechaOriginal: m.fechaOriginal, acordado: !!m.acordado, nota: m.nota || "", dividido: m.partes.length > 1 };
+      const info = { fechaOriginal: m.fechaOriginal, acordado: !!m.acordado, nota: m.nota || "", dividido: m.partes.length > 1, igual: this.mismaFecha(m) };
       if (m.partes.length === 1) {
         items.push({ ...item, fecha: m.partes[0].fecha, movido: info });
       } else {
@@ -450,7 +456,7 @@ const Vencimientos = {
     $("proximos-pagos").innerHTML = filas.length === 0
       ? `<p class="vacio">No hay pagos en los próximos ${this.DIAS_ADELANTE} días.</p>`
       : filas.map(({ item, p, dias }) => {
-          const sinAcuerdo = item.movido && !item.movido.acordado && !p.pagado;
+          const sinAcuerdo = item.movido && !item.movido.igual && !item.movido.acordado && !p.pagado;
           // Deuda atrasada sin fecha (internet atrasado): se ve, pero no se exige hoy
           const sinFecha = item.inmediato && !item.movido;
           const color = p.pagado ? "pagado" : sinFecha ? "" : dias <= 3 ? "rojo" : dias <= 7 || sinAcuerdo ? "amarillo" : "";
@@ -477,7 +483,7 @@ const Vencimientos = {
             ? `<span class="pago-hecho">✓ Pagado</span>`
             : `<button class="boton-chico lleno" data-pagar-venc="${escapar(p.clave)}">Ya lo pagué</button>` + recibo +
               (puedeMover ? `<button class="boton-chico" data-mover="${escapar(this.claveMover(item))}">Mover</button>` : "");
-          const movido = item.movido
+          const movido = item.movido && !item.movido.igual
             ? `<div class="mov-detalle"><span class="marca-movido">movido</span> del ${Jornadas.textoDia(item.movido.fechaOriginal).toLowerCase()}</div>` +
               (sinAcuerdo ? `<div class="aviso-movido">⚠ Falta acordarlo con la empresa</div>` : "")
             : "";

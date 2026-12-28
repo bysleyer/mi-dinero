@@ -58,7 +58,6 @@ const Futuro = {
     this.mesVista = 0;
     $("pantalla-inicio").hidden = true;
     $("pantalla-futuro").hidden = false;
-    $("fu-detalle").open = false;
     window.scrollTo(0, 0);
     // Primero se ve la pantalla y un instante después se hacen las cuentas (así responde al toque enseguida)
     requestAnimationFrame(() => setTimeout(() => this.mostrar(), 0));
@@ -358,6 +357,7 @@ const Futuro = {
     $("fu-libre").addEventListener("click", () => Calendario.abrirLibre());
     $("fu-sin-fecha").addEventListener("click", () => Planeados.abrirLista());
     $("fu-abrir-escenarios").addEventListener("click", () => Escenarios.abrir("pantalla-futuro"));
+    $("fu-ysi").addEventListener("click", () => Nav.abrirHoja("ysi"));
     $("fu-gasto").addEventListener("click", () => Planeados.abrirTemporal(null, hoy(), "pantalla-futuro"));
     $("fu-dia-cerrar").addEventListener("click", () => { $("fu-dia").hidden = true; });
     $("fu-dia").addEventListener("click", e => {

@@ -193,6 +193,11 @@ const PagosFijos = {
         : `<p class="vacio pf-vacio">Todavía no tienes suscripciones. Agrega Netflix, Spotify o lo que pagues cada mes para que cuente en tus números.</p>`}
       ${ahorro > 0 ? `<p class="pf-ahorro">Pausadas o canceladas: <strong>ahorras ${dineroCorto(ahorro)} al mes</strong>.</p>` : ""}
       <button class="boton-chico pf-agregar" data-pf-agregar="suscripcion">+ Agregar suscripción</button>`;
+    $("pf-repiten").innerHTML = `
+      <div class="pf-cabeza"><h2>Gastos que se repiten</h2></div>
+      <p class="pf-ayuda">Lo que compras cada semana o cada mes. Cuenta como pago, no como meta.</p>
+      <ul class="pf-repiten-lista">${Planeados.listaRepiten()}</ul>
+      <button class="boton-chico pf-agregar" data-pf-agregar-repite>+ Agregar gasto que se repite</button>`;
     this.mostrarOrden();
   },
 
@@ -604,6 +609,7 @@ const PagosFijos = {
       const ra = e.target.closest("[data-rc-abrir]"); if (ra) return this.abrirRecibo(ra.dataset.rcAbrir);
       const rf = e.target.closest("[data-pf-reanudar-fila]"); if (rf) return this.reanudar(rf.dataset.pfReanudarFila, rf.dataset.desde || hoy());
       const a = e.target.closest("[data-pf-abrir]"); if (a) return this.abrirEditor(a.dataset.pfAbrir);
+      if (e.target.closest("[data-pf-agregar-repite]")) { Planeados.abrirFormulario(); return Planeados.elegirRepite("semana"); }
       const n = e.target.closest("[data-pf-agregar]"); if (n) return this.abrirEditor(null, n.dataset.pfAgregar);
       const s = e.target.closest("[data-pf-subir]"); if (s) return this.moverOrden(s.dataset.pfSubir, -1);
       const bj = e.target.closest("[data-pf-bajar]"); if (bj) return this.moverOrden(bj.dataset.pfBajar, 1);

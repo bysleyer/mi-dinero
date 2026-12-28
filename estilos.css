@@ -496,8 +496,6 @@ h2 { font-size: 1.1rem; margin: 0 0 8px; color: var(--suave); }
 .fu-grande.negativo { color: var(--error); }
 .fu-grande.positivo { color: var(--ok); }
 #fu-libre { width: 100%; margin-top: 16px; }
-.fu-detalle summary { font-weight: 700; color: var(--menta, #4fd1b5); cursor: pointer; min-height: 32px; }
-.fu-detalle .boton-mediano { width: 100%; margin-top: 10px; }
 .fu-dia-lista li { gap: 10px; }
 
 /* ---------- Bloque 15: Gastos planeados ---------- */
@@ -616,7 +614,7 @@ main.contenedor > .volver {
   position: sticky; top: 8px; z-index: 8;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
 }
-.fu-gasto { width: 100%; margin: 8px 0; }
+.fu-ysi { width: 100%; margin: 0 0 12px; }
 .f-efecto { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; font-size: .92rem; }
 .f-efecto.negativo { background: #2e1f1c; color: #ff8a7d; }
 .f-efecto.positivo { background: #11302a; color: #8fe3d0; }
@@ -709,6 +707,7 @@ body.con-nav .botones-final { display: none; }
   main[data-tab="notas"] [data-sec]:not([data-sec="notas"]),
   main[data-tab="esenciales"] [data-sec]:not([data-sec="esenciales"]),
   main[data-tab="suscripciones"] [data-sec]:not([data-sec="suscripciones"]),
+  main[data-tab="repiten"] [data-sec]:not([data-sec="repiten"]),
   main[data-tab="orden"] [data-sec]:not([data-sec="orden"]),
   main[data-tab="preguntas"] [data-sec]:not([data-sec="preguntas"]) { display: none !important; }
 }
@@ -979,7 +978,7 @@ html.cargando body { visibility: hidden; }
    TABLERO — Etapa 1: toques de 44 px, texto legible, foco visible
    ========================================================= */
 .pago-lado .boton-chico, .esc-lado .boton-chico, .pago-lado .boton-chico + .boton-chico { min-height: 44px; }
-.jornadas summary, .pegar summary, .fu-detalle summary, .colchon-interruptor { min-height: 44px; display: flex; align-items: center; }
+.jornadas summary, .pegar summary, .colchon-interruptor { min-height: 44px; display: flex; align-items: center; }
 .colchon-interruptor { display: inline-flex; }
 .pestanas button { min-height: 44px; }
 .alerta a, .contacto a { display: inline-block; padding: 12px 0; }
@@ -1090,7 +1089,8 @@ button.enlace { min-height: 44px; }
   #pantalla-futuro > .pestanas { order: 7; }
   #pantalla-futuro > [data-sec] { order: 8; }
   #pantalla-futuro > #fu-colchon { order: 9; }
-  #pantalla-futuro > #fu-gasto { order: 10; }
+  #pantalla-futuro > .partes { order: 1; }
+  #pantalla-futuro > #fu-ysi { order: 2; }
 }
 
 /* TABLERO — Datos fijos: cada cifra como una fila (nombre a la izquierda, valor a la derecha) */
@@ -1613,7 +1613,7 @@ details.mas-detalles > summary .opcional { display: none; }
   margin: -20px -16px 8px; padding: 14px 16px 10px; background: var(--tarjeta); border-radius: 20px 20px 0 0; }
 .hoja-caja .hoja-barra h2 { margin: 0; font-size: 1.3rem; color: var(--texto); text-transform: none; letter-spacing: 0; }
 .hoja-barra #hoja-cerrar { margin: 0; min-height: 44px; width: auto; padding: 0 16px; border: 1px solid #2c5a4f; border-radius: 12px; color: var(--menta); font-weight: 700; }
-#hoja-registrar > h2, #hoja-mas > h2, #hoja-avisos > h2 { display: none; }
+#hoja-registrar > h2, #hoja-mas > h2, #hoja-ysi > h2, #hoja-avisos > h2 { display: none; }
 /* Hoja del +: categorías en la misma hoja; errores junto al campo */
 .hoja-cats { margin: 10px 0 0; }
 .hoja-cats[hidden] { display: none; }
@@ -1718,12 +1718,6 @@ details.mas-detalles > summary .opcional { display: none; }
 .cj-lineas .cj-dia { color: var(--aviso); }
 /* "← Volver" (v48): ya no se queda fijo encima del texto; vive en la fila del título y se va con el scroll */
 main.contenedor > .volver { position: static; box-shadow: none; }
-/* "Ver detalle" de Mi futuro: se ve que se toca y se abre */
-#fu-detalle > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 0;
-  font-size: 1rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--menta); cursor: pointer; list-style: none; }
-#fu-detalle > summary::-webkit-details-marker { display: none; }
-#fu-detalle > summary::after { content: "▸"; color: var(--menta); }
-#fu-detalle[open] > summary::after { content: "▾"; }
 /* Computador: la insignia de Inicio va a la derecha del texto, como la de Avisos */
 @media (min-width: 900px) {
   body.con-nav .nav-item[data-nav="inicio"] { position: relative; }
@@ -2506,3 +2500,42 @@ html.bloqueado body > *:not(.candado) { visibility: hidden; }
 .mt .mt-mover { display: grid; gap: .6rem; margin-top: .6rem; }
 .mt .mt-mover input[type=date] { width: 100%; }
 .mt-compra { margin-bottom: .6rem; }
+
+/* v131 · Futuro y Debo juntan sus pantallas (teléfono); en computador siguen en el menú de la izquierda */
+.partes { display: flex; gap: 6px; margin: 10px 0 14px; }
+.partes button { flex: 1; min-height: 44px; padding: 0 4px; border: 1px solid var(--borde); border-radius: 12px; background: transparent; color: var(--texto); font: inherit; font-size: .84rem; white-space: nowrap; cursor: pointer; }
+.partes button[aria-current] { background: #26313a; font-weight: 700; }
+.t-pc { display: none; }
+@media (min-width: 900px) { .partes, .t-tel { display: none; } .t-pc { display: inline; } }
+@media (max-width: 340px) { .partes { gap: 4px; } .partes button { font-size: .76rem; padding: 0 1px; } }
+#pantalla-pagosfijos .pestanas button { font-size: .8rem; padding: 10px 2px; }
+.mas-grupo { margin: 14px 0 6px; font-size: .85rem; color: var(--suave); }
+.ysi-lista { display: grid; gap: 8px; margin: 12px 0; }
+.ysi-lista button { text-align: left; min-height: 56px; padding: 10px 14px; border: 1px solid var(--borde); border-radius: 14px; background: transparent; color: var(--texto); font: inherit; cursor: pointer; }
+.ysi-lista small { display: block; color: var(--suave); }
+/* Ordenar las tarjetas de Hoy */
+.ordenar-hoy { display: block; margin: 4px auto 12px; }
+.orden-hoy ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.orden-hoy li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--borde); }
+.orden-hoy li:first-child { border-top: 0; }
+.orden-hoy li span { flex: 1; font-weight: 700; }
+.orden-hoy li small { display: block; font-weight: 400; color: var(--suave); }
+.orden-hoy li button { width: 48px; height: 48px; border: 1px solid var(--borde); border-radius: 12px; background: #26313a; color: var(--texto); font-size: 1.2rem; cursor: pointer; }
+.orden-hoy li button:disabled { opacity: .3; }
+.orden-hoy .boton-grande { width: 100%; }
+.orden-hoy .enlace { display: block; min-height: 44px; margin: 8px auto 0; }
+body.ordenando-hoy #inicio-pagos, body.ordenando-hoy #inicio-movimientos, body.ordenando-hoy #inicio-cierre, body.ordenando-hoy #ordenar-hoy { display: none !important; }
+/* Corregir un aporte */
+.mt-paso.hecho .mt-p-nota { grid-column: 1; }
+.mt-paso .mt-cambiar { grid-column: 2; justify-self: end; min-height: 44px; padding: 0 0 0 16px; }
+.mt-editar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.mt-editar .ysg-monto, .mt-editar .mt-error { flex: 1 1 100%; margin: 0; }
+.mt-editar .enlace { min-height: 44px; padding: 0 8px; }
+/* Gastos que se repiten (Pagos fijos) */
+.pf-repiten-lista { list-style: none; margin: 0; padding: 0; }
+.pf-repiten-lista > li { padding: 12px 0; border-top: 1px solid var(--borde); }
+.pf-repiten-lista > li:first-child { border-top: 0; }
+.pf-repiten-lista > li.nocabe { padding-left: 12px; }
+.pf-repiten-lista .deuda-nombre { font-size: 1rem; text-transform: none; letter-spacing: 0; color: var(--texto); }
+.pf-repiten-lista .pl-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+@media (min-width: 900px) { #inicio-semana { margin-bottom: 12px; } #inicio-pagos, #inicio-movimientos, #inicio-cierre { margin-top: 0; } }
