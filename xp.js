@@ -39,8 +39,8 @@ const Xp = {
       svg: '<path d="M7.5 5h9l3 4.5L12 20 4.5 9.5z"/><path d="M4.5 9.5h15M10 5l2 4.5L14 5M10 9.5 12 20l2-10.5"/>' }
   ],
   TEMAS: [
-    { id: "menta", nombre: "Menta", color: "#4fd1b5", desde: 1 },
-    { id: "ambar", nombre: "Ámbar", color: "#f5b84b", desde: 3 },
+    { id: "menta", nombre: "Menta", color: "#5aa2ff", desde: 1 },
+    { id: "ambar", nombre: "Ámbar", color: "#ffb84d", desde: 3 },
     { id: "hielo", nombre: "Azul hielo", color: "#7fb8e6", desde: 5 },
     { id: "lavanda", nombre: "Lavanda", color: "#b9a4f0", desde: 8 }
   ],
