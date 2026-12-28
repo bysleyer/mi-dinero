@@ -1,5 +1,5 @@
 /*
- * ¿DE DÓNDE SALE? Al tocar Tengo, Libre esta semana o Para después se abre una hoja con la cuenta completa,
+ * ¿DE DÓNDE SALE? Al tocar Tengo, Puedes gastar o Para después se abre una hoja con la cuenta completa,
  * hecha con tus movimientos y la misma proyección que usa la app (nada se calcula aparte).
  */
 const Explica = {
@@ -109,19 +109,19 @@ const Explica = {
     };
   },
 
-  // ---------- Libre esta semana ----------
+  // ---------- Puedes gastar ----------
   libre() {
     const sem = Plan.semanaReal(), pr = sem.pr, ap = sem.apretado;
     const pagosDelDia = ap ? pr.porDia[ap.fecha].lineas.filter(l => l.monto < 0) : [];
     return {
-      titulo: "¿De dónde sale Libre?",
-      html: `<p class="ex-ayuda">Libre es lo que puedes gastar <b>sin quedarte corto ningún día</b> de los próximos 3 meses, contando tus pagos y los cheques que esperas.</p>
+      titulo: "¿De dónde sale Puedes gastar?",
+      html: `<p class="ex-ayuda">Es lo que puedes gastar hoy <b>sin quedarte corto ningún día</b> de los próximos 3 meses, contando tus pagos y los cheques que esperas.</p>
         <div class="ex-formula">
           ${pr.protegido && pr.colchon > 0.005 ? `<div><span>Tienes hoy</span><b>${this.signo(redondear(sem.inicial + pr.colchon))}</b></div>
           <div><span>Menos tu colchón (está protegido: no se usa en la cuenta)</span><b class="ex-sale">−${dinero(pr.colchon)}</b></div>
           <div><span>Para la cuenta</span><b>${this.signo(sem.inicial)}</b></div>` : `<div><span>Tienes hoy</span><b>${this.signo(sem.inicial)}</b></div>`}
           ${ap ? `<div><span>Tu día más apretado: ${escapar(this.dia(ap.fecha).toLowerCase())}${pagosDelDia.length ? ` (${escapar(pagosDelDia.map(l => l.nombre).join(", "))})` : ""}</span><b>te quedan ${this.signo(redondear(ap.saldo))}</b></div>` : ""}
-          <div class="ex-total"><span>Libre esta semana</span><b>${dinero(sem.libre)}</b></div>
+          <div class="ex-total"><span>Puedes gastar</span><b>${dinero(sem.libre)}</b></div>
           ${sem.llegaLibre > 0.005 ? `<div><span>Y cuando cobres el ${escapar(this.dia(sem.desde).toLowerCase())}</span><b class="ex-entra">+${dinero(sem.llegaLibre)}</b></div>` : ""}
         </div>
         <p class="ex-ayuda">${sem.libre > 0.005 ? `Si gastas más de ${dinero(sem.libre)}, ese día más apretado te quedarías corto.` : `Hoy no hay dinero libre: todo lo que tienes ya está comprometido para llegar a ese día.`} Los cheques que todavía no llegan son estimados.</p>
@@ -138,7 +138,7 @@ const Explica = {
       titulo: "¿De dónde sale Para después?",
       html: `<div class="ex-formula">
           <div><span>Te queda al terminar el domingo</span><b>${this.signo(redondear(sem.finSemana))}</b></div>
-          <div><span>Menos lo libre</span><b class="ex-sale">−${dinero(sem.libreCheque)}</b></div>
+          <div><span>Menos lo que puedes gastar</span><b class="ex-sale">−${dinero(sem.libreCheque)}</b></div>
           <div class="ex-total"><span>Para después</span><b>${dinero(sem.guardar)}</b></div>
         </div>
         <p class="ex-ayuda">Es dinero que ya tienes o que llega esta semana, pero que vas a necesitar para pagos que tus próximos cheques no alcanzan a cubrir solos.</p>

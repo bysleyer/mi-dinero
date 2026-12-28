@@ -344,7 +344,7 @@ const Metas = {
           <div class="ysg-j-barra"><div class="ysg-j-llega ${s && s.falta > 0.005 ? "corto" : ""}" style="width:${pct(llega)}%"></div><div class="ysg-j-ya" style="width:${pct(e.aportado)}%"></div></div>
           ${estadoFecha}
           ${ritmo ? `<p class="mt-estado">${ritmo}</p>` : ""}
-          ${M.deMas(g) > 0.005 ? `<p class="ysg-nota">Aportaste ${dinero(M.deMas(g))} más de lo que cuesta: eso vuelve a tu Libre.</p>` : ""}
+          ${M.deMas(g) > 0.005 ? `<p class="ysg-nota">Aportaste ${dinero(M.deMas(g))} más de lo que cuesta: eso vuelve a lo que puedes gastar.</p>` : ""}
           ${e.falta < 0.005 ? `<div class="mt-a-botones"><button class="boton-grande deuda" data-meta-comprar="${g.id}">Ya lo compré</button></div>` : ""}
         </section>
         ${decision}${aportar}
@@ -352,7 +352,7 @@ const Metas = {
           <h2>Tus aportes</h2>
           ${listaHechos}
           ${listaVienen}
-          <p class="ysg-nota">Tu Libre solo baja cuando anotas un aporte.</p>
+          <p class="ysg-nota">Lo que puedes gastar solo baja cuando anotas un aporte.</p>
         </section>`;
   };
 

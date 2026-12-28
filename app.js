@@ -47,7 +47,7 @@ const $ = id => document.getElementById(id);
 
 // Versión de la app: se muestra al final de la pantalla principal para saber si ya se actualizó.
 // Súbela en cada cambio, junto con CACHE en sw.js (mismo número).
-const VERSION_APP = { numero: 131, fecha: "28 dic 2026" };
+const VERSION_APP = { numero: 132, fecha: "28 dic 2026" };
 
 // Ingreso de tipo "cheque" (el pago del trabajo). Los "Otro ingreso" no cuentan como cheque.
 // Los ingresos viejos sin tipo se toman como cheque.
@@ -820,7 +820,7 @@ function textoGuardado(mov) {
 function consecuenciaGasto(mov) {
   if (mov.categoria === "Transporte") return "";
   try {
-    const partes = [`Libre ${dinero(Plan.semanaReal().libre)}`];
+    const partes = [`Puedes gastar ${dinero(Plan.semanaReal().libre)}`];
     if (typeof Vigilante !== "undefined") {
       Vigilante.reglas().filter(r => Vigilante.entra(r, mov)).slice(0, 2).forEach(r => {
         const e = Vigilante.estado(r, mov.fecha);
@@ -849,7 +849,7 @@ function textoComparacion(mov) {
   const dif = redondear(mov.monto - mov.estimado);
   const signo = dif > 0 ? "+" : dif < 0 ? "−" : "";
   let libre = "";
-  try { libre = `. Libre ${dinero(Plan.semanaReal().libre)}`; } catch (e) { /* sin esa cifra */ }
+  try { libre = `. Puedes gastar ${dinero(Plan.semanaReal().libre)}`; } catch (e) { /* sin esa cifra */ }
   return `Estimé ${dinero(mov.estimado)}, te llegaron ${dinero(mov.monto)}, diferencia ${signo}${dinero(Math.abs(dif))}${libre}`;
 }
 

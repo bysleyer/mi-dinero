@@ -350,6 +350,23 @@ const Plan = {
              huecoAntes: antes && antes.saldo < -0.005 ? { fecha: antes.fecha, falta: redondear(-antes.saldo) } : null };
   },
 
+  // v132 · Una línea bajo "Puedes gastar" que dice por qué es ese número. Siempre una sola; no cambia la cuenta.
+  motivoLibre(sem = this.semanaReal()) {
+    const ap = sem.apretado;
+    if (!(sem.libre > 0.005)) {
+      const f = Proyeccion.faltante(sem.pr); // el más cercano
+      if (f) {
+        const cuando = f.fecha === hoy() ? "Hoy" : f.fecha === Jornadas.sumarDias(hoy(), 1) ? "Mañana" : `El ${Futuro.diaCorto(f.fecha)}`;
+        return `${cuando} te faltan ${dinero(f.falta)} para ${/^renta/i.test(f.cortos[0] || "") ? "la " : ""}${Proyeccion.lista(f.cortos)}`;
+      }
+      if (sem.llegaLibre > 0.005) return `+${dinero(sem.llegaLibre)} el ${Futuro.dia(sem.desde).split(" ")[0]}, cuando cobres`;
+      return "Todo lo que tienes ya va para tus pagos";
+    }
+    if (sem.llegaLibre > 0.005) return `+${dinero(sem.llegaLibre)} el ${Futuro.dia(sem.desde).split(" ")[0]}, cuando cobres`;
+    if (!ap) return "";
+    return ap.fecha === hoy() ? "Más que eso y te falta hoy" : `Más que eso y te falta el ${Futuro.diaCorto(ap.fecha)}`;
+  },
+
   // Sugerencia (no se asume) de a dónde podría ir lo libre: renta atrasada → internet → colchón → amigo → luz
   sugerenciaLibre(libre) {
     if (!(libre > 0.005)) return [];
@@ -520,7 +537,7 @@ const Plan = {
           <p class="estado">Lo demás de esos días (facturas, comida, transporte) ya lo pagan tus cheques.</p>` : ""}
         </div>
         <div class="p-libre ${sem.libre > 0.005 ? "" : "cero"}">
-          <span>Libre para lo que quieras</span><strong>${dinero(sem.libre)}</strong>
+          <span>Puedes gastar</span><strong>${dinero(sem.libre)}</strong>
           <p class="estado">Lo puedes gastar hoy sin que ningún día de los próximos 3 meses quede bajo cero.</p>
           ${sem.llegaLibre > 0.005 ? `<p class="estado">Cuando cobres el ${Futuro.dia(sem.desde)} se suman <b>${dinero(sem.llegaLibre)}</b> libres más.</p>` : ""}
         </div>

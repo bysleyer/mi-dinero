@@ -577,7 +577,7 @@ const Planeados = {
       abrirFormulario("gasto", { categoria: g.categoria, monto: g.monto, nota: g.nombre, extra: { planeadoId: g.id, planeadoParte: "todo" } });
       const ap = Metas.aportado(g), falta = redondear(g.monto - ap);
       const p = document.createElement("p"); p.className = "ayuda fuera-del-form mt-compra";
-      p.textContent = falta > 0.005 ? `Usas los ${dinero(ap)} que juntaste; los otros ${dinero(falta)} salen de tu Libre. Si costó otra cantidad, cámbiala.` : `Usas los ${dinero(ap)} que juntaste. Si costó otra cantidad, cámbiala.`;
+      p.textContent = falta > 0.005 ? `Usas los ${dinero(ap)} que juntaste; los otros ${dinero(falta)} salen de lo que puedes gastar. Si costó otra cantidad, cámbiala.` : `Usas los ${dinero(ap)} que juntaste. Si costó otra cantidad, cámbiala.`;
       $("form-campos").prepend(p);
       return;
     }

@@ -108,7 +108,7 @@ const Mensajes = {
     const porDia = Math.floor(libre / dias * 100) / 100;
     return dias === 1
       ? `Te quedan ${dinero(libre)} libres para hoy, el último día de la semana.`
-      : `Libre esta semana: ${dinero(libre)}. Son unos ${dinero(porDia)} por día hasta el domingo.`;
+      : `Puedes gastar ${dinero(libre)}. Son unos ${dinero(porDia)} por día hasta el domingo.`;
   },
 
   _bueno(ahora) {

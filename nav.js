@@ -614,10 +614,10 @@ const Inicio = {
     // "Tengo" es el primero de los tres cuadros (es el mismo botón de siempre: se mueve aquí, conserva su id y su toque)
     const kpis = caja.querySelector(".kpis"), tengo = $("dinero-tengo");
     if (tengo && tengo.parentElement !== kpis) kpis.prepend(tengo);
+    const motivo = Plan.motivoLibre(sem);
     $("kpi-semana").innerHTML = `
-      <button class="kpi kpi-libre" data-explica="libre" aria-label="Libre para lo que quieras: ${dinero(sem.libre)}${sem.llegaLibre > 0.005 ? `, y ${dinero(sem.llegaLibre)} más cuando cobres el ${Futuro.dia(sem.desde)}` : ""}. Ver de dónde sale">
-        <span class="kpi-etq">Libre esta semana</span><strong>${dinero(sem.libre)}</strong>${sem.llegaLibre > 0.005
-          ? `<span class="kpi-nota">+${dineroCorto(sem.llegaLibre)} el ${Futuro.diaCorto(sem.desde).split(" ")[0]}</span>` : ""}</button>
+      <button class="kpi kpi-libre" data-explica="libre" aria-label="Puedes gastar ${dinero(sem.libre)}. ${escapar(motivo)}. Ver de dónde sale">
+        <span class="kpi-etq">Puedes gastar</span><strong>${dinero(sem.libre)}</strong>${motivo ? `<span class="kpi-nota">${escapar(motivo)}</span>` : ""}</button>
       <button class="kpi kpi-guardar" data-explica="despues" aria-label="Para después: ${dinero(sem.guardar)}. Ver de dónde sale">
         <span class="kpi-etq">Para después</span><strong>${dinero(sem.guardar)}</strong></button>`;
     this.ajustarCifras();

@@ -288,7 +288,7 @@ const YSG = {
     return `<section class="tarjeta ysg-juntar">
         <h2>Si lo planeas como meta</h2>
         <p class="ysg-j-hoy">Te tocarían hasta <b>${dineroCorto(tipico)}</b> por cobro, en ${con.length} ${con.length === 1 ? "aporte" : "aportes"}.</p>
-        <p class="ysg-nota">Tu Libre solo baja con lo que tú aportes.${otras ? ` Ya cuenta lo que te toca para tus otras metas.` : ""}</p>
+        <p class="ysg-nota">Lo que puedes gastar solo baja con lo que tú aportes.${otras ? ` Ya cuenta lo que te toca para tus otras metas.` : ""}</p>
         <p class="ysg-j-pie">${r.falta > 0.005 ? `<span class="rojo">Para el ${this.dc(this.dia)} te faltarían ${dinero(r.falta)}.</span>${r.logra ? ` Lo completarías el ${this.dc(r.logra)}.` : ""}` : `Lo juntas completo el ${this.dc(r.logra)}.`}</p>
       </section>`;
   },
