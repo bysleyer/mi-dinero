@@ -13,7 +13,7 @@
 const Sync = {
   ARCHIVO: "datos.json",
   LISTAS: ["movimientos", "jornadas", "planeados", "diasLibres", "cambiosDatos", "planesDeuda", "deudasPropias", "pagosPropios", "recibos", "simulaciones", "notasConsejero", "acuerdos", "mensajesRoberto"],
-  VALORES: ["datos", "plan", "revision", "lineaTiempo", "escenarios", "dineroInicial", "futuro", "rentaCargosDesde", "acuerdoSimulado", "prioridad"],
+  VALORES: ["datos", "plan", "revision", "lineaTiempo", "escenarios", "dineroInicial", "futuro", "rentaCargosDesde", "acuerdoSimulado", "prioridad", "estratega"],
   MAPAS: ["pagosMovidos"], // { clave: { ..., modificado, borrado? } }
   // Valores que son una "foto" completa (no se mezclan campo por campo): gana el más reciente
   ATOMICOS: ["revision", "lineaTiempo", "dineroInicial", "rentaCargosDesde"],
@@ -249,7 +249,6 @@ const Sync = {
         Almacen.guardarSync({ resumen: { bajo: delOtro, subio: !iguales, de: (remoto && remoto.aparato) || "" } });
         this._reintentos = 0;
         if (typeof Consejero !== "undefined") Consejero.bajar();
-        if (typeof Roberto !== "undefined") Roberto.bajar();
         if (typeof Poses !== "undefined") Poses.bajar();
         this.despues(delOtro, aviso);
         return { delOtro };

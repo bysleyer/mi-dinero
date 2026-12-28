@@ -8,8 +8,7 @@ const Nav = {
   SECCIONES: {
     futuro: () => Futuro.abrir(), plan: () => Plan.abrir(), deudas: () => Deudas.abrir(), planeados: () => Planeados.abrirLista(),
     calendario: () => Calendario.abrir(), resumen: () => Resumen.abrir(), cierre: () => Cierre.abrir(), movimientos: () => Movimientos.abrir(), datosfijos: () => DatosFijos.abrir(), pagosfijos: () => PagosFijos.abrir(),
-    respaldo: () => Respaldo.abrir(), consejero: () => Consejero.abrir(), progreso: () => Xp.abrir(), logros: () => Logros.abrir(),
-    roberto: () => Roberto.abrir()
+    respaldo: () => Respaldo.abrir(), consejero: () => Consejero.abrir(), progreso: () => Xp.abrir(), logros: () => Logros.abrir()
   },
   // Si los datos no cargaron (error), estas no abren nada; Datos fijos, Respaldo, Progreso y Logros sí (Respaldo permite recuperarse)
   NECESITAN_DATOS: ["futuro", "plan", "deudas", "planeados", "calendario", "resumen", "cierre", "movimientos", "pagosfijos", "consejero"],
@@ -19,11 +18,11 @@ const Nav = {
     "pantalla-prestamo": "futuro", "pantalla-acuerdo": "futuro", "pantalla-mover": "futuro", "pantalla-plan": "plan",
     "pantalla-deudas": "deudas", "pantalla-planeados": "planeados", "pantalla-cuando": "planeados", "pantalla-ysg": "futuro", "pantalla-meta": "planeados",
     "pantalla-calendario": "calendario", "pantalla-resumen": "resumen", "pantalla-mes": "resumen", "pantalla-movimientos": "movimientos", "pantalla-datosfijos": "datosfijos", "pantalla-pagosfijos": "pagosfijos", "pantalla-respaldo": "respaldo",
-    "pantalla-cubrir": "inicio", "pantalla-consejero": "consejero", "pantalla-progreso": "progreso", "pantalla-logros": "logros", "pantalla-roberto": "roberto"
+    "pantalla-cubrir": "inicio", "pantalla-consejero": "consejero", "pantalla-progreso": "progreso", "pantalla-logros": "logros"
   },
   // En el teléfono la barra es Hoy · Futuro · + · Debo · Más: estas pantallas son partes de Futuro o de Debo
   PARTE_DE: { planeados: "futuro", calendario: "futuro", pagosfijos: "deudas" },
-  EN_MAS: ["plan", "consejero", "roberto", "resumen", "movimientos", "datosfijos", "respaldo", "progreso", "logros"],
+  EN_MAS: ["plan", "consejero", "resumen", "movimientos", "datosfijos", "respaldo", "progreso", "logros"],
 
   visible() {
     const m = [...document.querySelectorAll("main.contenedor")].find(x => !x.hidden);

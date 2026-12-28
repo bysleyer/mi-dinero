@@ -77,7 +77,7 @@ const Respaldo = {
       if (r[k].some(x => !esObj(x))) return `La clave "${k}" del respaldo tiene elementos dañados (cada uno debe ser un registro).`;
     }
     const objetos = ["plan", "config", "futuro", "lineaTiempo", "escenarios", "dineroInicial", "revision",
-      "acuerdoSimulado", "prioridad", "progreso", "pagosMovidos", "liberado", "cierres", "avisosVistos", "dañados"];
+      "acuerdoSimulado", "prioridad", "estratega", "progreso", "pagosMovidos", "liberado", "cierres", "avisosVistos", "dañados"];
     for (const k of objetos) {
       if (hay(k) && !esObj(r[k])) return `La clave "${k}" del respaldo debe ser un registro, no ${Array.isArray(r[k]) ? "una lista" : "un valor suelto"}.`;
     }
