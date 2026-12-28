@@ -747,7 +747,7 @@ const Almacen = {
 // Solo toca lo que nadie ha tocado desde el corte y deja la categoría de antes en "categoriaAntes": así nunca se cambia dos veces,
 // aunque llegue ya cambiado de otro aparato, y lo que corrijas a mano después se respeta. En "Solo ver" no escribe nada.
 Almacen.SIGUE_EN_COMIDA = ["mxn52huec6wav6"]; // este sí fue comer fuera (lo dijo el dueño): no se cambia
-Almacen.CORTE_SUPER = "2026-12-28T23:10:00.000Z";
+Almacen.CORTE_SUPER = "2026-12-28T23:17:00.000Z";
 Almacen.pasarASuper = function () {
   if ((this.leerSync() || {}).modo === "ver") return 0;
   const A = { Comida: "Súper", "Súper": "Otros" }, lista = this.leerTodosLosMovimientos(), momento = this.ahora(); let n = 0;
