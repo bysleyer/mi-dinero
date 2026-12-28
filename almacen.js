@@ -743,4 +743,21 @@ const Almacen = {
   }
 };
 
+// v134 · Lo pidió el dueño el 28 dic 2026: lo anotado como Comida pasa a Súper (sus compras de la semana) y lo que estaba en Súper pasa a Otros.
+// Solo toca lo que nadie ha tocado desde el corte y deja la categoría de antes en "categoriaAntes": así nunca se cambia dos veces,
+// aunque llegue ya cambiado de otro aparato, y lo que corrijas a mano después se respeta. En "Solo ver" no escribe nada.
+Almacen.CORTE_SUPER = "2026-12-28T23:10:00.000Z";
+Almacen.pasarASuper = function () {
+  if ((this.leerSync() || {}).modo === "ver") return 0;
+  const A = { Comida: "Súper", "Súper": "Otros" }, lista = this.leerTodosLosMovimientos(), momento = this.ahora(); let n = 0;
+  const nueva = lista.map(m => {
+    if (m.tipo !== "gasto" || !A[m.categoria] || m.categoriaAntes || !m.creado || m.creado >= this.CORTE_SUPER || (m.modificado || "") >= this.CORTE_SUPER) return m;
+    n++;
+    return { ...m, categoria: A[m.categoria], categoriaAntes: m.categoria, modificado: momento };
+  });
+  if (n) this.guardar("movimientos", nueva);
+  return n;
+};
+
 Almacen.migrar();
+Almacen.pasarASuper();

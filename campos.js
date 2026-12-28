@@ -119,9 +119,9 @@ const CAMPOS_DATOS = (() => {
       escribir: v => { Almacen.guardarFuturo({ protegerColchon: v }); } },
 
     // ----- Comida y transporte -----
-    { id: "comidaNormal", seccion: "comida", etiqueta: "Comida normal (por semana)", tipo: "dinero",
+    { id: "comidaNormal", seccion: "comida", etiqueta: "Súper (por semana)", tipo: "dinero",
       leer: d => gasto(d, "comida").monto, escribir: (d, v) => { gasto(d, "comida").monto = v; } },
-    { id: "comidaExtrema", seccion: "comida", etiqueta: "Comida extrema (por semana)", tipo: "dinero",
+    { id: "comidaExtrema", seccion: "comida", etiqueta: "Súper en modo extremo (por semana)", tipo: "dinero",
       leer: d => (reglas(d).nivel1 || {}).comidaMinima ?? null,
       escribir: (d, v) => { reglas(d).nivel1 = { ...(reglas(d).nivel1 || {}), comidaMinima: v }; } },
     { id: "tren", seccion: "comida", etiqueta: "Tren (cada viaje)", tipo: "dinero",
@@ -214,12 +214,12 @@ const Prioridad = {
   get DEFECTO_N2() {
     return typeof Vencimientos !== "undefined" && Datos.actual ? Vencimientos.facturasDeDatos().map(g => g.id) : ["luz", "internet", "telefono"];
   },
-  NOMBRES: { renta: "Renta", prestamo: "Préstamo semanal", transporte: "Transporte", comida: "Comida",
+  NOMBRES: { renta: "Renta", prestamo: "Préstamo semanal", transporte: "Transporte", comida: "Súper",
              luz: "Luz", internet: "Internet", telefono: "Teléfono" },
   // Lo que pasa si bajas algo importante al nivel 2 (se muestra como aviso, no se prohíbe)
   AVISOS: {
     transporte: "El transporte te lleva al trabajo: si no lo pagas, no cobras.",
-    comida: "La comida de la semana no debería quedar sin cubrir.",
+    comida: "El súper de la semana no debería quedar sin cubrir.",
     prestamo: "Si lo vas a mover, avísale antes a quien te prestó."
   },
 

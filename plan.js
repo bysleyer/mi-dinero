@@ -35,7 +35,7 @@ const Plan = {
         const n = Math.ceil(Math.max(0, Datos.saldoDeuda(this.ID_DEUDA_PRESTAMO)) / g.monto - 0.001);
         detalle = `quedan ${n} ${n === 1 ? "pago" : "pagos"}`;
       }
-      return { id: g.id, nombre: g.nombre, monto, detalle };
+      return { id: g.id, nombre: g.id === "comida" ? "Súper" : g.nombre, monto, detalle }; // v134: el presupuesto de la semana es el súper
     }).filter(l =>
       // El préstamo desaparece cuando su saldo llega a 0
       l.id !== this.ID_GASTO_PRESTAMO || Datos.saldoDeuda(this.ID_DEUDA_PRESTAMO) > 0
@@ -534,7 +534,7 @@ const Plan = {
               ? `<span class="detalle">${x.antesDelCheque ? "vence antes de tu próximo cheque: sale todo de lo que guardas" : "sale todo de lo que guardas"}</span>`
               : `<span class="detalle">de ${dinero(x.monto)}: el resto lo pagan ${chq || "tus cheques"}</span>`;
             return `<li><span>${escapar(x.nombre)}<span class="detalle">${Futuro.diaCorto(x.fecha)}</span>${nota}</span><span>${dinero(x.deGuardado)}</span></li>`; }).join("")}</ul>
-          <p class="estado">Lo demás de esos días (facturas, comida, transporte) ya lo pagan tus cheques.</p>` : ""}
+          <p class="estado">Lo demás de esos días (facturas, súper, transporte) ya lo pagan tus cheques.</p>` : ""}
         </div>
         <div class="p-libre ${sem.libre > 0.005 ? "" : "cero"}">
           <span>Puedes gastar</span><strong>${dinero(sem.libre)}</strong>
