@@ -21,8 +21,8 @@
  *   futuro         "Mi futuro": escenario y vista elegidos { escenario, vista }
  *   consejero      lo último que dejó tu consejero (consejero.json del repositorio de datos; no se sincroniza de vuelta)
  *   notasConsejero tus notas para el consejero: { id, texto, creado, modificado }
- *   mensajesRoberto lo que le escribes a Roberto (roberto.js): { id, texto, creado, modificado, opcion?, ref? } (se sincroniza)
- *   roberto      lo último que bajó de roberto/estado.json y roberto/conversacion.json (no se sincroniza: se baja de GitHub)
+ *   mensajesRoberto lo que le escribiste a Roberto (retirado en la v135; se conserva): { id, texto, creado, modificado, opcion?, ref? } (se sincroniza)
+ *   estratega    tu consejero (estratega.js): { actual, estrategia, decisiones, exp } (se sincroniza)
  *   liberado       respuestas de "se acaba el préstamo semanal" (liberado.js): { "fecha|cuota": "asi" | "pct25"... }. Solo en este aparato
  *   cierres        meses cuyo cierre ya viste (resumen.js, Cierre): { "2026-10": 1 }. Solo en este aparato
  *   acuerdos       bitácora de acuerdos y conversaciones por deuda (acuerdos.js): { id, deudaId, con, fecha, dijo, detalle,
@@ -593,6 +593,7 @@ const Almacen = {
       acuerdos: this.leerTodosLosAcuerdos(),
       rentaCargosDesde: this.leer("rentaCargosDesde"),
       prioridad: this.leer("prioridad"),
+      estratega: this.leer("estratega"),
       acuerdoRenta: this.leerLista("acuerdoRenta"),
       progreso: this.leer("progreso"),
       // Lo que solo vive en este aparato pero no debe perderse al restaurar
@@ -664,6 +665,7 @@ const Almacen = {
     else this.borrar("acuerdoSimulado");
     if (respaldo.prioridad) guardar("prioridad", respaldo.prioridad);
     else this.borrar("prioridad");
+    if (respaldo.estratega) guardar("estratega", respaldo.estratega); // un respaldo viejo no lo trae: se queda lo que hay
     if (respaldo.rentaCargosDesde) guardar("rentaCargosDesde", respaldo.rentaCargosDesde);
     else this.borrar("rentaCargosDesde");
     guardar("acuerdoRenta", respaldo.acuerdoRenta || []);
