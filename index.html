@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Mi dinero</title>
-  <meta name="theme-color" content="#0e1316">
+  <meta name="theme-color" content="#070708">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,6 +16,7 @@
   <link rel="apple-touch-icon" href="iconos/icono-180.png">
   <!-- manifest.json se agrega desde app.js solo cuando la app se abre desde una dirección web -->
   <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="piel.css">
   <script src="arranque.js"></script>
 </head>
 <body>
@@ -184,7 +185,7 @@
     <div class="xp-hoja" tabindex="-1" id="xp-hoja">
       <div class="xp-agarre" aria-hidden="true"></div>
       <div class="xp-centro">
-        <div class="xp-anillo"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--tarjeta)" stroke-width="9"/><circle cx="56" cy="56" r="48" fill="none" stroke="var(--menta, #4fd1b5)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="0"/></svg><b id="xp-su-nivel">2</b></div>
+        <div class="xp-anillo"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--tarjeta)" stroke-width="9"/><circle cx="56" cy="56" r="48" fill="none" stroke="var(--menta, #5aa2ff)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="0"/></svg><b id="xp-su-nivel">2</b></div>
         <h2 id="xp-su-h">Subiste de nivel</h2>
         <p id="xp-su-p"></p>
       </div>
@@ -751,7 +752,7 @@
 
     <section class="tarjeta">
       <div class="xp-pg-cabeza">
-        <div class="xp-anillo xp-anillo-chico"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--panel2)" stroke-width="9"/><circle id="xp-pg-anillo" cx="56" cy="56" r="48" fill="none" stroke="var(--menta, #4fd1b5)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><b id="xp-pg-nivel">1</b></div>
+        <div class="xp-anillo xp-anillo-chico"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--panel2)" stroke-width="9"/><circle id="xp-pg-anillo" cx="56" cy="56" r="48" fill="none" stroke="var(--menta, #5aa2ff)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><b id="xp-pg-nivel">1</b></div>
         <div><p class="xp-pg-titulo" id="xp-pg-titulo">Principiante</p><p class="xp-pg-cifra" id="xp-pg-cifra"></p></div>
       </div>
       <p class="nota-sobre" id="xp-pg-faltan"></p>
@@ -1178,7 +1179,7 @@
   </div>
 
   <!-- Orden (el de arriba, comparten nombres globales: no lo cambies). Debe coincidir con ARCHIVOS de sw.js:
-       arranque, datos-ejemplo, almacen, campos, app, plan, proyeccion, jornadas, patrones, deudas, liberado, acuerdos, movimientos, resumen, calendario, planeados, ysigasto, metas, pagos, alcanza, escenarios, mover, futuro, colchon, datosfijos, pagosfijos, prestamo, acuerdo, papelera, respaldo, candado, sincronizar, nav, ordenhoy, explica, cubrir, avisos, consejero, mensajes, logros, xp, roberto, roberto3d -->
+       arranque, datos-ejemplo, almacen, campos, app, plan, proyeccion, jornadas, patrones, deudas, liberado, acuerdos, movimientos, resumen, calendario, planeados, ysigasto, metas, pagos, alcanza, escenarios, mover, futuro, colchon, datosfijos, pagosfijos, prestamo, acuerdo, papelera, respaldo, candado, sincronizar, nav, ordenhoy, explica, cubrir, avisos, consejero, mensajes, logros, xp, roberto, roberto3d, poses, piel, piel-debo, piel-futuro, piel-mas -->
 
   <script src="datos-ejemplo.js"></script>
   <script src="almacen.js"></script>
@@ -1222,5 +1223,10 @@
   <script src="xp.js"></script>
   <script src="roberto.js"></script>
   <script src="roberto3d.js"></script>
+  <script src="poses.js"></script>
+  <script src="piel.js"></script>
+  <script src="piel-debo.js"></script>
+  <script src="piel-futuro.js"></script>
+  <script src="piel-mas.js"></script>
 </body>
 </html>

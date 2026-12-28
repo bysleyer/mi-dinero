@@ -250,6 +250,7 @@ const Sync = {
         this._reintentos = 0;
         if (typeof Consejero !== "undefined") Consejero.bajar();
         if (typeof Roberto !== "undefined") Roberto.bajar();
+        if (typeof Poses !== "undefined") Poses.bajar();
         this.despues(delOtro, aviso);
         return { delOtro };
       }
@@ -369,6 +370,7 @@ const Sync = {
   async desconectar() {
     if (!(await preguntar("¿Desconectar este aparato?\nTus datos se quedan aquí; solo se borra la llave de este aparato.", "Sí, desconectar"))) return;
     Almacen.borrarSync();
+    if (typeof Poses !== "undefined") Poses.borrar(); // tu personaje es privado: sin conexión no se queda aquí
     this.mostrarEstado();
     Pantalla.aviso("Desconectado");
     if (document.body.classList.contains("modo-ver")) location.reload();
