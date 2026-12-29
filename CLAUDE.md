@@ -52,6 +52,8 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 4. Muestra una pantalla a la vez. Su visto bueno es corto: "me gusta, sigue X". Si no llega, no avances.
 5. Deja un punto de retorno antes de publicar.
 6. Si dice "no hagas maqueta, hazlo y súbelo", vale para ese pedido: hazlo completo, pruébalo y publícalo.
+7. **Si duda entre dos opciones, pon las dos en la misma maqueta,** con un botón para cambiar de una a otra, y di cuál prefieres y por qué. Quita ese botón cuando elija.
+8. **El movimiento también es diseño.** Al cambiar algo de sitio o de estado, que se deslice en vez de apagarse y encenderse: rápido (cerca de medio segundo o menos), con poco rebote y sin que se encimen los textos. Con "Reducir movimiento" activado, sin animación. Revísalo cuadro por cuadro; lo suave lo confirma él en su iPhone.
 
 **Qué le gusta en una pantalla**
 - Que se entienda sin saber de finanzas, como si fuera la primera vez que la abre.
@@ -65,10 +67,24 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 - Nombres que se entienden mal, vistas confusas y botones difíciles de encontrar.
 - Que "simplificar" quite funciones, o que una pregunta termine en un cambio.
 
-**En iPhone (en Chrome no se ve; revísalo siempre)**
-- `input type="date"` se sale de su campo y mueve toda la pantalla. Ponle una caja propia que lo recorte.
-- iOS 26, en la app instalada: `100dvh` y `bottom: 0` se quedan cortos y dejan una franja negra abajo. Usa `100lvh`.
-- Los avisos solo funcionan desde el ícono de inicio, y borrar ese ícono borra los datos de ese aparato.
+### Errores de diseño que ya pasaron: que no se repitan
+Él los encontró en su iPhone y pidió que no vuelvan a pasar. Se vieron en Rinde, que comparte este diseño, y se corrigieron allá en su v3. Aquí no se han tocado: él pidió no arreglar nada en esta app sin estar seguro de que el error está. "Cerrar" sí sigue con otra forma. Lo nuevo que hagas aquí no debe traerlos.
+
+| Qué se vio | Por qué pasó | Cómo se evita |
+|---|---|---|
+| El campo de la fecha se salía por la derecha | El iPhone le pone su propio ancho a `input type="date"` y no respeta el margen | Una caja propia dibuja el borde y recorta lo que sobre; el campo va adentro, sin borde ni relleno que lo ensanche |
+| Toda la pantalla se corría de lado | Algo se salía del ancho, en ese caso la fecha | Nada pasa del ancho de la pantalla. Arregla lo que se sale; no lo escondas solamente |
+| Franja negra debajo de las ventanas que suben | En iOS 26, con la app instalada, `100dvh` y `bottom: 0` se quedan cortos | Las ventanas miden `100lvh`. No muevas el menú de abajo por esto sin ver una captura suya |
+| La fecha vacía parecía una barra sin uso | El iPhone no muestra nada si no hay fecha | Un texto que diga qué hacer: "Elige el día" |
+| "Cerrar" era casi un rectángulo | Tenía un radio distinto a los demás | Todos los botones son píldoras y los campos de una pantalla tienen la misma altura |
+| El tutorial solo explicaba lo básico de Hoy | Se dio por hecho que lo demás se entendía | Se explica cada parte de cada pantalla, para alguien que nunca ha usado la app. Si cambias una parte, cambia su explicación |
+
+**Antes de enseñar o publicar una pantalla:**
+1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
+2. Comprueba que nada se sale, se corta ni se tapa, también con textos y montos largos, ventanas abiertas y campos vacíos.
+3. Compara botones, campos y espacios con los de las otras pantallas: mismo tipo, misma forma.
+4. **Chrome no muestra las fallas del iPhone.** Si hay fechas, ventanas que suben o algo pegado abajo, dile qué revisar en su teléfono y no lo des por bueno hasta que lo confirme.
+5. Los avisos solo funcionan desde el ícono de inicio, y borrar ese ícono borra los datos de ese aparato: nunca le pidas borrarlo.
 
 ## Cada sesión continúa este archivo
 Lo pidió el dueño: **toda sesión que cambie la app deja aquí su resumen**, para que la siguiente sepa cómo seguir. Hazlo en el mismo trabajo, antes de darlo por terminado:
