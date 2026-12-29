@@ -165,8 +165,8 @@ const AvisosFono = {
   // ---------- Simulación del iPhone ----------
   // ---------- De verdad: permiso, horas y servidor ----------
   async pide(ruta, metodo = "GET", datos, seguir) {
-    const r = await fetch(this.SERVIDOR + ruta, { method: metodo, cache: "no-store", referrerPolicy: "no-referrer", credentials: "omit", keepalive: !!seguir, signal: AbortSignal.timeout(15000), headers: { Authorization: "Bearer " + this.aqui().id }, ...(datos ? { body: JSON.stringify(datos) } : {}) });
-    if (!r.ok) throw Object.assign(new Error("servidor " + r.status), { estado: r.status }); return r.json();
+    this._paso = "servidor"; const r = await fetch(this.SERVIDOR + ruta, { method: metodo, cache: "no-store", credentials: "omit", keepalive: !!seguir, signal: AbortSignal.timeout(15000), headers: { Authorization: "Bearer " + this.aqui().id }, ...(datos ? { body: JSON.stringify(datos) } : {}) });
+    if (!r.ok) throw Object.assign(new Error("servidor " + r.status), { estado: r.status }); const j = await r.json(); this._paso = "telefono"; return j;
   },
   async suscribe() { // la dirección de avisos de este teléfono
     const reg = await navigator.serviceWorker.ready, ya = await reg.pushManager.getSubscription(), { llave } = await this.pide("/llave");
@@ -176,13 +176,14 @@ const AvisosFono = {
   },
   async activar() {
     if (this._pide) return; this._err = ""; let p; try { p = Notification.requestPermission(); } catch (e) { p = Promise.resolve("denied"); } // pegado al toque: así lo exige el iPhone
-    this._pide = true; this.pintar();
+    this._pide = true; this._paso = "telefono"; this.pintar();
     try {
       if ((await p) === "granted") {
         if (!this.aqui().id) this.ponAqui({ id: btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "") });
         await this.suscribe(); this.ponAqui({ on: true, enviado: "" }); await this.enviar();
       }
-    } catch (e) { console.error(e); this._err = navigator.onLine === false ? "Necesitas internet para activarlas." : "No se pudo activar. Prueba otra vez en un momento."; }
+    } catch (e) { console.error(e); this._err = navigator.onLine === false ? "Necesitas internet para activarlas."
+      : (this._paso === "servidor" ? "Tu teléfono no pudo hablar con el servidor de avisos. Prueba con otra red: apaga el wifi y toca otra vez." : "Tu teléfono no pudo activarlas. Cierra la app del todo, ábrela y toca otra vez.") + ` <small>Detalle: ${escapar(`${e.name}: ${e.message}`.slice(0, 140))}</small>`; }
     this._pide = false; this.pintar(); window.scrollTo(0, 0);
   },
   async apagar() {
