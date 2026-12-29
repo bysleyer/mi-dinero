@@ -68,7 +68,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 - Que "simplificar" quite funciones, o que una pregunta termine en un cambio.
 
 ### Errores de diseño que ya pasaron: que no se repitan
-Él los encontró en su iPhone y pidió que no vuelvan a pasar. Se vieron en Rinde, que comparte este diseño, y se corrigieron allá en su v3. Aquí no se han tocado: él pidió no arreglar nada en esta app sin estar seguro de que el error está. "Cerrar" sí sigue con otra forma. Lo nuevo que hagas aquí no debe traerlos.
+Él los encontró en su iPhone y pidió que no vuelvan a pasar. Se vieron en Rinde, que comparte este diseño, y se corrigieron allá en su v3 (la ventana que no se cerraba al guardar, en su v7). Aquí no se han tocado: él pidió no arreglar nada en esta app sin estar seguro de que el error está. "Cerrar" sí sigue con otra forma. Lo nuevo que hagas aquí no debe traerlos.
 
 | Qué se vio | Por qué pasó | Cómo se evita |
 |---|---|---|
@@ -78,6 +78,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | La fecha vacía parecía una barra sin uso | El iPhone no muestra nada si no hay fecha | Un texto que diga qué hacer: "Elige el día" |
 | "Cerrar" era casi un rectángulo | Tenía un radio distinto a los demás | Todos los botones son píldoras y los campos de una pantalla tienen la misma altura |
 | El tutorial solo explicaba lo básico de Hoy | Se dio por hecho que lo demás se entendía | Se explica cada parte de cada pantalla, para alguien que nunca ha usado la app. Si cambias una parte, cambia su explicación |
+| Al guardar una cuenta o tarjeta, la ventana se quedaba abierta con el formulario, aunque ya había guardado | Después de guardar se intentaba volver a la vista de antes. La causa exacta no se sabe: no se pudo repetir en computadora | Al guardar: primero se cierra la ventana, después se actualiza la pantalla y al final sale el aviso, igual que al anotar un gasto. En Rinde lo hace `Cuentas.listo()`; úsalo en toda ventana nueva que guarde |
 
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
@@ -85,6 +86,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 3. Compara botones, campos y espacios con los de las otras pantallas: mismo tipo, misma forma.
 4. **Chrome no muestra las fallas del iPhone.** Si hay fechas, ventanas que suben o algo pegado abajo, dile qué revisar en su teléfono y no lo des por bueno hasta que lo confirme.
 5. Los avisos solo funcionan desde el ícono de inicio, y borrar ese ícono borra los datos de ese aparato: nunca le pidas borrarlo.
+6. Guarda algo en cada ventana y comprueba tres cosas: que se cerró, que el dato quedó guardado una sola vez y que el número de atrás cambió. Pide que lo confirme en su iPhone.
 
 ## Cada sesión continúa este archivo
 Lo pidió el dueño: **toda sesión que cambie la app deja aquí su resumen**, para que la siguiente sepa cómo seguir. Hazlo en el mismo trabajo, antes de darlo por terminado:
