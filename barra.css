@@ -1,0 +1,31 @@
+/* Menú de abajo: solo la pantalla donde estás dice su nombre. barra.js mide y deja los anchos en --w, --barra, --i y --d. */
+@media (max-width: 899px) {
+  .nav { --resorte: cubic-bezier(.3, 1.28, .5, 1); --suave-m: cubic-bezier(.32, .72, 0, 1); }
+  @supports (transition-timing-function: linear(0, 1)) {
+    .nav { --resorte: linear(0, .028 3.2%, .108 6.8%, .5 17.6%, .741 25%, .915 32.6%, 1.013 40.2%, 1.042 46%, 1.044 51.6%, 1.012 68.4%, .998 82%, 1); }
+  }
+  body.con-nav .nav { gap: 0; height: 60px !important; }
+  body.con-nav .nav::before { inset: 0 auto 0 0; right: auto; width: var(--barra, 226px); border-radius: 30px; }
+  /* El fondo gris que se desliza. El borde que va delante llega antes que el de atrás: por eso se estira. */
+  .nav-gota { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: var(--i, 4px); right: var(--d, 60%); border-radius: 26px; background: linear-gradient(180deg, #4b4b54, #313138); pointer-events: none; }
+  body.con-nav .nav .nav-item:not(.nav-registrar) { position: relative; z-index: 1; flex: 0 0 auto; width: var(--w, 44px); flex-direction: row; justify-content: flex-start; gap: 0; min-width: 0; min-height: 52px; margin: 4px 0; padding: 0 0 0 11px; border-radius: 26px !important; font-size: .9375rem; font-weight: 600; background: none !important; overflow: visible; }
+  body.con-nav .nav .nav-item[data-nav="inicio"] { margin-left: 4px; }
+  body.con-nav .nav .nav-item.activo:not(.nav-registrar) { padding-left: 13px; }
+  body.con-nav .nav .nav-item:not(.nav-registrar) .nav-ico { flex: none; width: 22px; }
+  body.con-nav .nav .nav-item:not(.nav-registrar) .nav-txt { position: absolute; left: 41px; white-space: nowrap; opacity: 0; transform: translateX(-5px) scale(.94); transform-origin: 0 50%; pointer-events: none; }
+  body.con-nav .nav .nav-item.activo:not(.nav-registrar) .nav-txt { opacity: 1; transform: none; }
+  body.con-nav .nav .nav-item:not(.nav-registrar):active { transform: none; } .nav-item:not(.nav-registrar):active .nav-ico { transform: scale(.86); }
+  body.con-nav .nav .nav-ico .badge { top: -8px; right: -10px; min-width: 17px; height: 17px; padding: 0 4px; font-size: .6875rem; animation: nav-num .3s .16s var(--suave-m) backwards; }
+  body.con-nav .nav .nav-registrar { flex-basis: 110px; min-height: 60px; margin: 0 0 0 auto !important; }
+  .nav.lista::before { transition: width .5s var(--resorte); }
+  body.con-nav .nav.lista .nav-item:not(.nav-registrar) { transition: width .5s var(--resorte), padding-left .5s var(--resorte), color .2s; }
+  body.con-nav .nav.lista .nav-item:not(.nav-registrar) .nav-ico { transition: transform .35s var(--resorte); }
+  body.con-nav .nav.lista .nav-item:not(.nav-registrar) .nav-txt { transition: opacity .1s, transform .1s; }
+  body.con-nav .nav.lista .nav-item.activo:not(.nav-registrar) .nav-txt { transition: opacity .22s .12s, transform .42s .1s var(--resorte); }
+  .nav.lista .nav-gota { transition: left .56s var(--resorte), right .34s var(--suave-m); }
+  .nav.lista.atras .nav-gota { transition: left .34s var(--suave-m), right .56s var(--resorte); }
+}
+@keyframes nav-num { from { opacity: 0; transform: scale(.4); } }
+@media (min-width: 900px) { .nav-gota { display: none; } }
+@media (max-width: 350px) { body.con-nav .nav .nav-registrar { flex-basis: 60px; } body.con-nav .nav .nav-item:not(.nav-registrar) { padding-left: 10px; font-size: .875rem; } body.con-nav .nav .nav-item.activo:not(.nav-registrar) { padding-left: 11px; } body.con-nav .nav .nav-item:not(.nav-registrar) .nav-txt { left: 39px; } }
+@media (prefers-reduced-motion: reduce) { .nav-gota, .nav::before, body.con-nav .nav .nav-item, body.con-nav .nav .nav-item * { transition: none !important; animation: none !important; } }
