@@ -16,3 +16,88 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 - Respeta Safe Areas (notch/Dynamic Island y barra inferior), zonas de toque mínimas de 44x44pt y jerarquía nativa.
 - Prefiere navegación clara (Tab Bar inferior con 3-5 destinos, Navigation Stack, sheets modales) en lugar de menús de escritorio.
 - Usa tipografía estilo SF Pro / sistema, micro-transiciones fluidas y copy corto para pantallas pequeñas.
+
+---
+
+# Mi dinero: cómo continuar
+
+La app publicada es la **v135**. Esta parte explica qué se cambió de la v131 a la v135, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+
+Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
+
+## Reglas para trabajar con el dueño
+- Responde en español, claro, corto y con números. Poco texto en pantalla.
+- **Una pregunta no es un pedido.** Si dice "¿esto funciona como…?", contesta. No lo implementes hasta que lo pida (la v136 se deshizo por esto).
+- No agregues ni quites funciones sin que lo pida. **Simplificar es ordenar, no recortar.**
+- Lo visual va primero en una **maqueta que funcione**, con sus datos y en privado. Se avanza punto por punto y se espera su visto bueno en cada uno.
+- Pasar algo a `main` lo publica. Pide permiso para ese paso cada vez.
+- **Este repositorio es público.** Nunca pongas aquí cifras, nombres, capturas, datos ni imágenes del personaje. Eso va en el repositorio privado de datos.
+
+## Qué cambió y por qué
+
+| Versión | Qué se hizo | Por qué | Dónde está |
+|---|---|---|---|
+| **v131** | Barra Hoy · Futuro · Debo · Más. Tarjetas de Hoy que se ordenan. Un solo "¿Y si…?". "Se repiten" pasó a Pagos fijos. Los aportes a metas se corrigen o se borran | Lo parecido estaba repartido en varias pantallas y había funciones difíciles de encontrar | `nav.js`, `ordenhoy.js`, `planeados.js`, `pagosfijos.js`, `metas.js`, `avisos.js` |
+| **v132** | "Libre esta semana" pasó a "Puedes gastar", con un motivo debajo | El nombre viejo sonaba a dinero para esta semana, pero la cuenta cuida pagos de más adelante. Un $0 sin motivo confundía | `Plan.motivoLibre()` en `plan.js`, `explica.js` |
+| **v133** | Diseño nuevo negro y azul, con personaje | Estaba cansado de cómo se veía la app | `piel.css`, `piel.js`, `piel-futuro.js`, `piel-debo.js`, `piel-mas.js`, `poses.js` |
+| **v134** | Solo la categoría **Súper** usa el presupuesto semanal del súper | Una comida en la calle bajaba el dinero de las compras de la semana | `CATEGORIAS_COMIDA` en `app.js`, `proyeccion.js`, conversión de una sola vez en `almacen.js` |
+| **v135** | Consejero nuevo: Ahora · Estrategia · Oficina. Se retiró Roberto | Había dos asesores que podían dar cifras distintas, repetían lo mismo y no ayudaban a decidir. Quería un estratega de finanzas, como una persona contratada | `motor.js` (cuentas), `estratega.js` y `estratega.css` (pantalla) |
+
+### Cómo se hizo
+- **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
+- **Un número, una sola fuente y un solo nombre.** Lo que se ve en Hoy, Plan, Metas y el Consejero sale de la misma cuenta, en el momento de verlo.
+- **v132 no cambió la cuenta.** El motivo sale de uno en uno: falta para un pago; todo va para pagos; hasta dónde se puede gastar; cuánto se suma al cobrar.
+- **v134:** los movimientos viejos se convirtieron una sola vez y guardan su categoría anterior en `categoriaAntes`. "Comida" quedó para comer en la calle.
+- **v135:** el Consejero da caminos con la cuenta hecha y recomienda uno. No paga ni cambia nada solo. La Oficina guarda expediente, decisiones, topes, informe y notas. La clave `estratega` se sincroniza y va en el respaldo.
+
+## Referencias de diseño
+El dueño mandó cinco imágenes de apps de finanzas y pidió usarlas **solo como inspiración, sin copiarlas**. De los estilos que traían (negro con personaje, claro con verde, claro con morado y claro con amarillo) eligió **negro con personaje**. De ellas se tomó:
+- Un número grande que responde primero, un solo color fuerte y mucho aire.
+- Tarjetas con borde de vidrio, íconos redondos y cuatro botones rápidos.
+- Los siete días arriba, una barra que flota y un personaje que habla.
+
+El morado de la primera maqueta se cambió por **azul** porque él lo pidió. El personaje lo representa a él; no se copió el de la referencia.
+
+### Colores
+| Uso | Color |
+|---|---|
+| Fondo / tarjeta / campo | `#070708` / `#19191d` a `#0f0f11` / `#131316` |
+| Texto / texto secundario | `#f7f7f9` / `#a6a6b0` |
+| Bordes | `#2a2a30`, `#3c3c44` |
+| **Azul:** lo que se toca o está elegido | `#1668ff`; en texto y bordes, `#59a0ff` |
+| **Verde:** entra dinero o va bien | `#56e08d` |
+| **Amarillo:** pagos y pendientes | `#ffb84d` |
+| **Rojo:** falta dinero | `#ff6b6b` |
+
+Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de categoría tienen sus propios colores.
+
+### Formas y texto
+- Letra del sistema (SF Pro en iPhone), títulos en minúscula normal y `tabular-nums` en las cifras.
+- Tarjetas con borde de vidrio (`--vidrio`) y radio de 28 px; botones y pestañas en forma de píldora. Sin sombras pesadas ni rayas de adorno.
+- Zonas de toque de 44 px o más. Se revisa en 320, 390 y 1280 px.
+- Orden de cada pantalla: **respuesta, motivo, qué hacer y después el detalle**.
+- Las acciones secundarias (editar, borrar) salen al tocar la fila. Lo que casi no se usa va plegado.
+
+### Lo que ya decidió
+- **Hoy:** "Puedes gastar" va en el globo del personaje, con su motivo. "Para después" es un renglón aparte. Una tarjeta por movimiento. "Lo que viene" va encima de "Últimos movimientos" de entrada, y se puede mover.
+- **Futuro:** sin gráfica, porque no le aportaba nada. "Día por día" va justo debajo de la respuesta. El calendario sí le sirve.
+- **Movimientos:** agrupados por día, porque la lista es larga.
+- **Consejero:** una decisión a la vez. Sin oficina 3D ni muñecos que finjan trabajar.
+
+### Personaje
+- `poses.js` elige la pose: primero algo bueno que acaba de pasar, luego lo urgente, luego el día y al final cómo está el dinero.
+- Las imágenes bajan del repositorio privado al sincronizar y se quedan en el aparato. Sin conexión configurada, la app funciona igual, sin personaje.
+- Sin decidir: cuándo salen las poses "serio" y "trofeo", y si "bastante" empieza en $100.
+
+## Cómo sacar una versión
+1. Trabaja en tu rama y prueba con una copia de los datos, fuera de este repositorio.
+2. Sube el número en `VERSION_APP` (`app.js`) y en `CACHE` (`sw.js`): debe ser el mismo.
+3. Si agregas un archivo, ponlo en `index.html` y en `ARCHIVOS` de `sw.js`. Respeta el orden de los `<script>`, porque comparten nombres globales.
+4. Si agregas datos guardados, revisa `sincronizar.js`, `almacen.js` y `respaldo.js`.
+5. Compara las pruebas (carpeta `pruebas` del repositorio privado) con las de la versión anterior. Hay fallas viejas conocidas: importan las nuevas.
+6. Con su permiso: guarda el `main` anterior como `respaldo/vNNN`, pasa el cambio a `main` y comprueba que lo publicado es idéntico.
+
+## Hecho, pero no publicado
+La **v136** está en el historial (`01f469d`) y se deshizo antes de publicarse. Tenía dos partes:
+- **Sobres semanales en "Se repiten":** no los pidió. No los pongas.
+- **Promedio de gastos sin compras únicas:** espera su decisión.
