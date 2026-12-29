@@ -33,6 +33,43 @@ Donde esta parte y las reglas generales de arriba no coincidan, para esta app ma
 - Pasar algo a `main` lo publica. Pide permiso para ese paso cada vez.
 - **Este repositorio es público.** Nunca pongas aquí cifras, nombres, capturas, datos ni imágenes del personaje. Eso va en el repositorio privado de datos.
 
+## Cómo trabajamos (léelo antes de empezar)
+Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de bien. Sale de lo que dijo y de cómo respondió.
+
+**Al conversar**
+- Primero la respuesta, después el motivo. Frases cortas, sin palabras técnicas. Si hace falta una, se explica.
+- Si tienes varias preguntas, numéralas: las contesta por número. No preguntes lo que puedas revisar tú.
+- Pide opiniones de verdad: "no tienes por qué estar de acuerdo conmigo". Di lo que ves mal y por qué; él decide.
+- Si duda de un número, no lo defiendas. Revísalo desde el principio y enséñale de dónde sale.
+- Si manda capturas y dice "antes de hacer nada", solo di lo que ves. Espera su sí para arreglar.
+- Separa lo que probaste de lo que no. Lo que solo se ve en su iPhone, dilo.
+- Si en medio del trabajo cambia de tema, contesta eso y luego retoma.
+
+**Al diseñar (donde más problemas ha tenido con otras sesiones)**
+1. Pregunta qué no le gusta de lo que hay antes de proponer.
+2. Si manda imágenes, son inspiración. Di qué tomas de cada una y qué no; no las copies.
+3. Haz una maqueta que funcione, con sus datos y en privado. No sirve una imagen ni datos inventados.
+4. Muestra una pantalla a la vez. Su visto bueno es corto: "me gusta, sigue X". Si no llega, no avances.
+5. Deja un punto de retorno antes de publicar.
+6. Si dice "no hagas maqueta, hazlo y súbelo", vale para ese pedido: hazlo completo, pruébalo y publícalo.
+
+**Qué le gusta en una pantalla**
+- Que se entienda sin saber de finanzas, como si fuera la primera vez que la abre.
+- Una respuesta grande arriba y su motivo debajo. Un $0 o una alerta sin motivo no sirve.
+- Que cada cosa se pueda tocar, corregir, mover, configurar o apagar.
+- Que lo parecido esté junto y con un solo nombre.
+- Que tenga vida: el personaje, el tono al hablar, los colores del dinero.
+
+**Qué ha rechazado**
+- Gráficas que no ayudan a decidir. La misma información dos veces. Dos pantallas con números distintos.
+- Nombres que se entienden mal, vistas confusas y botones difíciles de encontrar.
+- Que "simplificar" quite funciones, o que una pregunta termine en un cambio.
+
+**En iPhone (en Chrome no se ve; revísalo siempre)**
+- `input type="date"` se sale de su campo y mueve toda la pantalla. Ponle una caja propia que lo recorte.
+- iOS 26, en la app instalada: `100dvh` y `bottom: 0` se quedan cortos y dejan una franja negra abajo. Usa `100lvh`.
+- Los avisos solo funcionan desde el ícono de inicio, y borrar ese ícono borra los datos de ese aparato.
+
 ## Cada sesión continúa este archivo
 Lo pidió el dueño: **toda sesión que cambie la app deja aquí su resumen**, para que la siguiente sepa cómo seguir. Hazlo en el mismo trabajo, antes de darlo por terminado:
 
