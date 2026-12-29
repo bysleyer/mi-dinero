@@ -145,7 +145,7 @@ const Calendario = {
     // Vencimientos del Bloque 9 para las fechas visibles
     const semanas = this.semanas();
     this._vencimientos = {};
-    Vencimientos.entre(semanas[0][0], semanas[semanas.length - 1][6]).forEach(v => {
+    Vencimientos.entre(semanas[0][0], semanas[semanas.length - 1][6]).filter(v => !v.sobre).forEach(v => {
       (this._vencimientos[v.fecha] = this._vencimientos[v.fecha] || []).push(v);
     });
     const mesTotales = { trabajados: 0, noTrabajados: 0, horas: 0, neto: 0 };

@@ -50,7 +50,7 @@ const Mensajes = {
       // 4) "¿qué vence?"
       if (/\bvence/.test(q) || /(que|cuales) (tengo que|debo) pagar/.test(q)) {
         const h = hoy(), fin = Jornadas.sumarDias(h, 7);
-        const l = Vencimientos.entre(h, fin).filter(i => !i.alerta && !i.inmediato)
+        const l = Vencimientos.entre(h, fin).filter(i => !i.alerta && !i.sobre && !i.inmediato)
           .map(i => ({ f: i.fecha, n: this._sinParentesis(i.nombre), m: redondear(i.partes.filter(p => !p.pagado).reduce((x, p) => x + p.monto, 0)) })).filter(v => v.m > 0.005);
         return { texto: l.length ? "En los próximos 7 días vence: " + l.map(v => `${v.n} ${dinero(v.m)} (${Futuro.diaCorto(v.f).toLowerCase()})`).join("; ") + "." : "No hay pagos pendientes que venzan en los próximos 7 días." };
       }
@@ -64,7 +64,7 @@ const Mensajes = {
 
   _vence() {
     const h = hoy();
-    const items = Vencimientos.entre(h, h).filter(i => !i.alerta && !(i.inmediato && !i.movido))
+    const items = Vencimientos.entre(h, h).filter(i => !i.alerta && !i.sobre && !(i.inmediato && !i.movido))
       .map(i => ({ nombre: this._sinParentesis(i.nombre), monto: redondear(i.partes.filter(p => !p.pagado).reduce((x, p) => x + p.monto, 0)) }))
       .filter(v => v.monto > 0.005);
     if (!items.length) return null;
