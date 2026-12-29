@@ -241,14 +241,6 @@ const Vencimientos = {
     Almacen.leerPlaneados().filter(g => g.elegido && g.elegido.length).forEach(g => {
       g.elegido.forEach((pt, i) => {
         if (!Planeados.activa(g, i)) return; // comprada, saltada o retirada
-        if (Planeados.esSobre(g)) { // v136: lo que queda del sobre, desde el lunes de su semana (la de ahora, desde hoy)
-          if (pt.fecha < hoy()) return;
-          const lunes = Jornadas.sumarDias(pt.fecha, -6), esta = lunes <= hoy(), queda = Planeados.quedaSobre(g, pt);
-          if (queda > 0.005) items.push({ id: "planeado", planeadoId: g.id, parte: i, planeado: true, sobre: true, letra: "P", orden: 15, fecha: esta ? hoy() : lunes,
-            nombre: `${g.nombre} (${esta ? "lo que queda esta semana" : "sobre de la semana"})`, claveMov: `planeado-${g.id}#${i}@${pt.fecha}`,
-            partes: [{ nombre: `${g.nombre} (sobre)`, monto: queda, clave: `planeado-${g.id}#${i}`, sinClave: true, accion: { tipo: "gasto", categoria: g.categoria } }] });
-          return;
-        }
         const varias = g.elegido.length > 1 && !Planeados.repetido(g);
         const nombre = `${g.nombre}${varias ? ` (parte ${i + 1} de ${g.elegido.length})` : ""}`;
         items.push({ id: "planeado", planeadoId: g.id, parte: i, planeado: true, letra: "P", orden: 15, fecha: pt.fecha, nombre,
@@ -455,7 +447,7 @@ const Vencimientos = {
     const desde = this.desdeVencidos(hoyClave);
     const hasta = Jornadas.sumarDias(hoyClave, this.DIAS_ADELANTE);
     const filas = [];
-    this.entre(desde, hasta).filter(i => !i.sobre).forEach(item => item.partes.forEach(p => { // un sobre no es un pago con fecha
+    this.entre(desde, hasta).forEach(item => item.partes.forEach(p => {
       const dias = this.diasHasta(item.fecha);
       if (dias < 0 && p.pagado) return; // lo pagado que ya pasó no hace falta verlo
       filas.push({ item, p, dias });

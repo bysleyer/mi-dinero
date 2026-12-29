@@ -40,7 +40,7 @@ const Poses = {
     const ya = this.momento(); if (ya) return ya;
     const h = hoy(), man = Jornadas.sumarDias(h, 1);
     const debe = i => redondear(i.partes.filter(p => !p.pagado).reduce((s, p) => s + p.monto, 0));
-    const vivos = (a, b) => Vencimientos.entre(a, b).filter(i => !i.alerta && !i.sobre && !i.inmediato && debe(i) > 0.005);
+    const vivos = (a, b) => Vencimientos.entre(a, b).filter(i => !i.alerta && !i.inmediato && debe(i) > 0.005);
     const venc = vivos(Vencimientos.desdeVencidos(h), Jornadas.sumarDias(h, -1)).filter(i => !i.planeado && !["renta", "recargo", "plandeuda"].includes(i.id))[0];
     if (venc) return ["vencido", `Venció ${this.limpio(venc.nombre)} y no está pagado: ${dinero(debe(venc))}`];
     const motivo = Plan.motivoLibre(sem);

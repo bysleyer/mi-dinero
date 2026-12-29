@@ -75,7 +75,7 @@ const Avisos = {
     } catch (e) { /* un aviso nunca debe romper los demás */ }
 
     // 3) Pagos que vencen hoy o mañana sin pagar
-    const vencen = Vencimientos.entre(hoyClave, manana).filter(i => !i.alerta && !i.sobre && !(i.inmediato && !i.movido))
+    const vencen = Vencimientos.entre(hoyClave, manana).filter(i => !i.alerta && !(i.inmediato && !i.movido))
       .map(i => ({ fecha: i.fecha, nombre: i.nombre, monto: redondear(i.partes.filter(p => !p.pagado).reduce((x, p) => x + p.monto, 0)) }))
       .filter(v => v.monto > 0.005);
     // Si el faltante es de hoy o mañana, lo que vence ese día va en el mismo aviso (no dos veces)
