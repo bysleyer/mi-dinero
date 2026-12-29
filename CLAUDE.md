@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v138**. Esta parte explica qué se cambió de la v131 a la v138, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v139**. Esta parte explica qué se cambió de la v131 a la v139, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -91,6 +91,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v135** | Consejero nuevo: Ahora · Estrategia · Oficina. Se retiró Roberto | Había dos asesores que podían dar cifras distintas, repetían lo mismo y no ayudaban a decidir. Quería un estratega de finanzas, como una persona contratada | `motor.js` (cuentas), `estratega.js` y `estratega.css` (pantalla) |
 | **v137** | Notificaciones en el teléfono, con la app cerrada. El consejero recuerda lo que te mandó | Quería avisos de su dinero, buenos días y buenas noches, y que el consejero le hable, todo con controles. (La v136 se deshizo; ese número no se usó) | `avisosfono.js`, `avisosfono.css`, `frases.js`, `sw.js`, `servidor/avisos.js` |
 | **v138** | Si no se pueden activar las notificaciones, la pantalla dice en qué paso falló y el detalle | En su iPhone no activaban y el mensaje no decía la causa | `avisosfono.js` |
+| **v139** | En el menú de abajo solo la pantalla abierta dice su nombre, al lado del ícono. Las demás quedan en ícono y más juntas. El fondo gris se desliza de una a otra | Pidió acercar los íconos y quitarles el nombre, y una animación mejor al cambiar | `barra.css`, `barra.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -104,6 +105,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - El iPhone exige mostrar un aviso por cada señal, así que lo de "solo si no anotaste" se recalcula cada vez que cambia algo o se abre la app.
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
+- **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
 
 ## Referencias de diseño
 El dueño mandó cinco imágenes de apps de finanzas y pidió usarlas **solo como inspiración, sin copiarlas**. De los estilos que traían (negro con personaje, claro con verde, claro con morado y claro con amarillo) eligió **negro con personaje**. De ellas se tomó:
@@ -137,6 +139,7 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 - **Hoy:** "Puedes gastar" va en el globo del personaje, con su motivo. "Para después" es un renglón aparte. Una tarjeta por movimiento. "Lo que viene" va encima de "Últimos movimientos" de entrada, y se puede mover.
 - **Futuro:** sin gráfica, porque no le aportaba nada. "Día por día" va justo debajo de la respuesta. El calendario sí le sirve.
 - **Movimientos:** agrupados por día, porque la lista es larga.
+- **Menú de abajo:** nombre al lado del ícono, solo en la pantalla abierta. Comparó con el nombre debajo del ícono y lo descartó.
 - **Consejero:** una decisión a la vez. Sin oficina 3D ni muñecos que finjan trabajar.
 - **Notificaciones:** nada fijo en el código; nombre, horas, tono, frecuencia y motivos se configuran. Las malas palabras tienen su propio control y empiezan apagadas. Se regaña lo que se hizo, nunca lo que no se controla. Máximo 3 al día (los pagos no cuentan) y el consejero calla por gastos pequeños.
 
