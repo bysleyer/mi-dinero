@@ -46,8 +46,10 @@ export class Telefono extends DurableObject {
       const k = await crypto.subtle.importKey("jwk", llave.privada, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
       const firma = b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, new TextEncoder().encode(base)));
       const r = await fetch(direccion, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10000), headers: { Authorization: "vapid t=" + base + "." + firma + ", k=" + llave.publica, TTL: "14400", Urgency: "high", "Content-Length": "0" } });
+      const motivo = r.ok ? "" : (await r.text()).slice(0, 120);
+      console.log(JSON.stringify({ aviso: r.status, servicio: new URL(direccion).hostname, motivo })); // solo la respuesta: ni dirección ni código
       return r.status;
-    } catch { return 0; }
+    } catch (e) { console.log(JSON.stringify({ aviso: 0, motivo: String(e && e.name) })); return 0; }
   }
 }
 
