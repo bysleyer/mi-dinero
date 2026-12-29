@@ -12,8 +12,8 @@
  */
 const Sync = {
   ARCHIVO: "datos.json",
-  LISTAS: ["movimientos", "jornadas", "planeados", "diasLibres", "cambiosDatos", "planesDeuda", "deudasPropias", "pagosPropios", "recibos", "simulaciones", "notasConsejero", "acuerdos", "mensajesRoberto"],
-  VALORES: ["datos", "plan", "revision", "lineaTiempo", "escenarios", "dineroInicial", "futuro", "rentaCargosDesde", "acuerdoSimulado", "prioridad", "estratega"],
+  LISTAS: ["movimientos", "jornadas", "planeados", "diasLibres", "cambiosDatos", "planesDeuda", "deudasPropias", "pagosPropios", "recibos", "simulaciones", "notasConsejero", "acuerdos", "mensajesRoberto", "consejeroDijo"],
+  VALORES: ["datos", "plan", "revision", "lineaTiempo", "escenarios", "dineroInicial", "futuro", "rentaCargosDesde", "acuerdoSimulado", "prioridad", "estratega", "avisosTel"],
   MAPAS: ["pagosMovidos"], // { clave: { ..., modificado, borrado? } }
   // Valores que son una "foto" completa (no se mezclan campo por campo): gana el más reciente
   ATOMICOS: ["revision", "lineaTiempo", "dineroInicial", "rentaCargosDesde"],

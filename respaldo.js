@@ -70,14 +70,14 @@ const Respaldo = {
     const esNum = v => typeof v === "number" && isFinite(v);
     const hay = k => r[k] !== undefined && r[k] !== null;
     const listas = ["jornadas", "planeados", "cambiosDatos", "simulaciones", "diasLibres", "deudasPropias",
-      "pagosPropios", "recibos", "notasConsejero", "mensajesRoberto", "acuerdos", "acuerdoRenta", "planesDeuda"];
+      "pagosPropios", "recibos", "notasConsejero", "mensajesRoberto", "acuerdos", "acuerdoRenta", "planesDeuda", "consejeroDijo"];
     for (const k of listas) {
       if (!hay(k)) continue;
       if (!Array.isArray(r[k])) return `La clave "${k}" del respaldo debe ser una lista.`;
       if (r[k].some(x => !esObj(x))) return `La clave "${k}" del respaldo tiene elementos dañados (cada uno debe ser un registro).`;
     }
     const objetos = ["plan", "config", "futuro", "lineaTiempo", "escenarios", "dineroInicial", "revision",
-      "acuerdoSimulado", "prioridad", "estratega", "progreso", "pagosMovidos", "liberado", "cierres", "avisosVistos", "dañados"];
+      "acuerdoSimulado", "prioridad", "estratega", "avisosTel", "progreso", "pagosMovidos", "liberado", "cierres", "avisosVistos", "dañados"];
     for (const k of objetos) {
       if (hay(k) && !esObj(r[k])) return `La clave "${k}" del respaldo debe ser un registro, no ${Array.isArray(r[k]) ? "una lista" : "un valor suelto"}.`;
     }
