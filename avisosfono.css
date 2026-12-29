@@ -27,3 +27,4 @@
 .af-tema h2 { margin-top: 2px !important; } #pantalla-consejero .af-tema p + p { margin-top: 8px; } #pantalla-consejero .af-dijo { font-size: 1.0625rem; line-height: 1.4; } #pantalla-consejero .af-yo { width: fit-content; max-width: 85%; margin: 14px 0 12px auto !important; padding: 10px 14px; border-radius: 20px; background: #1668ff; color: #fff; }
 .af-gastos { margin: 8px 0 0; padding: 0; list-style: none; } .af-gastos li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: .9375rem; color: #a6a6b0; } .af-gastos li + li { border-top: 1px solid #2a2a30; } .af-gastos b { color: #f7f7f9; font-weight: 600; } #es-dijo .es-bot { margin-top: 12px; }
 .af-apaga { width: 100%; margin-top: 16px; } #pantalla-avisosfono .af-mal { color: #ff6b6b; margin-top: 10px; }
+.af-mal small { display: block; margin-top: 6px; color: #a6a6b0; font-size: .8125rem; overflow-wrap: anywhere; }

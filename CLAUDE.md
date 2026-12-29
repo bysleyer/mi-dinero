@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v137**. Esta parte explica qué se cambió de la v131 a la v137, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v138**. Esta parte explica qué se cambió de la v131 a la v138, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -53,6 +53,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v134** | Solo la categoría **Súper** usa el presupuesto semanal del súper | Una comida en la calle bajaba el dinero de las compras de la semana | `CATEGORIAS_COMIDA` en `app.js`, `proyeccion.js`, conversión de una sola vez en `almacen.js` |
 | **v135** | Consejero nuevo: Ahora · Estrategia · Oficina. Se retiró Roberto | Había dos asesores que podían dar cifras distintas, repetían lo mismo y no ayudaban a decidir. Quería un estratega de finanzas, como una persona contratada | `motor.js` (cuentas), `estratega.js` y `estratega.css` (pantalla) |
 | **v137** | Notificaciones en el teléfono, con la app cerrada. El consejero recuerda lo que te mandó | Quería avisos de su dinero, buenos días y buenas noches, y que el consejero le hable, todo con controles. (La v136 se deshizo; ese número no se usó) | `avisosfono.js`, `avisosfono.css`, `frases.js`, `sw.js`, `servidor/avisos.js` |
+| **v138** | Si no se pueden activar las notificaciones, la pantalla dice en qué paso falló y el detalle | En su iPhone no activaban y el mensaje no decía la causa | `avisosfono.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
