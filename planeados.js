@@ -61,6 +61,7 @@ const Planeados = {
 
   estado(g) {
     if (this.comprado(g)) return { texto: g.repite ? "Terminó" : "Comprado", clase: "comprado" };
+    if (this.esSobre(g)) return { texto: "Lo vas gastando cada semana", clase: "repite" };
     if (this.repetido(g)) return { texto: `Se repite cada ${g.repite.cada}`, clase: "repite" };
     if (g.elegido && g.elegido.length) return { texto: "Con fecha elegida", clase: "elegido" };
     return { texto: "Falta elegir cuándo comprarlo", clase: "sin" };
@@ -75,6 +76,16 @@ const Planeados = {
   HORIZONTE_REPITE: 740,
 
   repetido(g) { return !!(g && g.repite && g.repite.cada); },
+
+  // v136 · "Lo voy gastando" (g.sobre): un gasto semanal que se saca de a poco, como un sobre. Cada parte lleva la fecha del DOMINGO de su semana.
+  // Lo que anotas de lunes a domingo con el nombre en la nota baja lo que queda; al terminar la semana lo que sobró se libera y empieza otra.
+  esSobre(g) { return this.repetido(g) && !!g.sobre; },
+  domingoDe(fecha) { return Jornadas.sumarDias(Plan.claveSemana(Jornadas.aFecha(fecha)), 6); },
+  gastadoSobre(g, domingo = this.domingoDe(hoy())) {
+    const lunes = Jornadas.sumarDias(domingo, -6), regla = { palabras: [g.nombre] };
+    return redondear(Almacen.leerMovimientos().filter(m => m.fecha >= lunes && m.fecha <= domingo && Vigilante.entra(regla, m)).reduce((s, m) => s + m.monto, 0));
+  },
+  quedaSobre(g, p) { return p.fecha === this.domingoDe(hoy()) ? Math.max(0, redondear(p.monto - this.gastadoSobre(g, p.fecha))) : p.monto; },
 
   // Fechas de la repetición de hoy en adelante (hasta 740 días o la fecha final). Cada mes: el mismo día; si el mes es más corto, su último día.
   fechasRepite(r) {
@@ -124,7 +135,7 @@ const Planeados = {
   // La vez que toca ahora: la primera sin comprar ni saltar desde hace menos de un periodo (así "Ya lo compré" también vale si te pasaste 1 día)
   proxima(g) {
     if (!this.repetido(g) || !g.elegido) return null;
-    const desde = Jornadas.sumarDias(hoy(), -(g.repite.cada === "semana" ? 6 : 27));
+    const desde = this.esSobre(g) ? hoy() : Jornadas.sumarDias(hoy(), -(g.repite.cada === "semana" ? 6 : 27)); // el sobre de la semana pasada ya se cerró
     let mejor = null;
     g.elegido.forEach((p, i) => { if (this.activa(g, i) && p.fecha >= desde && (!mejor || p.fecha < mejor.fecha)) mejor = { i, fecha: p.fecha, monto: p.monto }; });
     return mejor;
@@ -160,7 +171,7 @@ const Planeados = {
     return Almacen.leerPlaneados().map(g => {
       if (!this.repetido(g)) return g;
       const proximas = (g.elegido || []).filter((p, i) => this.activa(g, i) && p.fecha >= hoy()).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 8);
-      return { ...g, elegido: proximas.map(p => ({ fecha: p.fecha, monto: p.monto })), vecesPorDelante: (g.elegido || []).filter((p, i) => this.activa(g, i) && p.fecha >= hoy()).length };
+      return { ...g, ...(this.esSobre(g) ? { gastadoEstaSemana: this.gastadoSobre(g) } : {}), elegido: proximas.map(p => ({ fecha: p.fecha, monto: p.monto })), vecesPorDelante: (g.elegido || []).filter((p, i) => this.activa(g, i) && p.fecha >= hoy()).length };
     });
   },
 
@@ -362,7 +373,7 @@ const Planeados = {
     const hoyC = hoy(), domingo = Jornadas.sumarDias(Plan.claveSemana(Jornadas.aFecha(hoyC)), 6);
     const items = [], ids = [], fuera = [];
     Almacen.leerPlaneados().forEach(g => {
-      if (this.comprado(g) || g.meta) return; // las metas se juntan con aportes (metas.js), no son un gasto de esta semana
+      if (this.comprado(g) || g.meta || this.esSobre(g)) return; // un sobre ya está apartado en la cuenta; las metas se juntan con aportes (metas.js), no son un gasto de esta semana
       if (g.elegido && g.elegido.length) {
         let esta = false;
         g.elegido.forEach((p, i) => {
@@ -501,6 +512,7 @@ const Planeados = {
 
   // La fila de un gasto que se repite (2.4)
   filaRepite(g, noCabe) {
+    if (this.esSobre(g)) return this.filaSobre(g);
     const px = this.proxima(g), sig = this.siguientes(g, 2);
     const hasta = g.repite.hasta ? ` · hasta el ${Futuro.diaCorto(g.repite.hasta)}` : "";
     return `
@@ -514,6 +526,24 @@ const Planeados = {
               <div class="pl-botones">
                 ${px ? `<button class="boton-chico lleno" data-pl-compre="${g.id}">Ya lo compré</button>
                   <button class="boton-chico" data-pl-saltar="${g.id}">Saltar esta vez</button>` : ""}
+                <button class="boton-chico" data-pl-editar="${g.id}">Editar</button>
+                <button class="borrar" data-pl-borrar="${g.id}" aria-label="Borrar">✕</button>
+              </div>
+            </li>`;
+  },
+
+  filaSobre(g) {
+    const px = this.proxima(g), esta = px && px.fecha === this.domingoDe(hoy()), va = this.gastadoSobre(g), queda = esta ? this.quedaSobre(g, px) : 0, pasado = esta ? redondear(va - px.monto) : 0;
+    const linea = !px ? "Ya no queda ninguna semana por delante" : !esta ? `Empieza el ${Futuro.diaCorto(Jornadas.sumarDias(px.fecha, -6))}`
+      : pasado > 0.005 ? `Te pasaste por <b>${dinero(pasado)}</b>: eso sale de lo que puedes gastar` : `Te quedan <b>${dinero(queda)}</b> hasta el domingo`;
+    return `
+            <li class="pl-item repite">
+              <div class="deuda-cabeza"><span class="deuda-nombre">${escapar(g.nombre)}</span><span class="deuda-nombre pl-monto">${dineroCorto(g.monto)}</span></div>
+              <span class="pl-rep">Lo voy gastando, cada semana</span>
+              <p class="deuda-sub">${linea}</p>
+              ${esta ? `<div class="ysg-j-barra chica" role="img" aria-label="Gastaste ${dinero(va)} de ${dinero(px.monto)}"><div class="ysg-j-ya" style="width:${Math.min(100, 100 * va / px.monto).toFixed(1)}%${pasado > 0.005 ? ";background:var(--aviso)" : ""}"></div></div>` : ""}
+              <div class="pl-botones">
+                ${px ? `<button class="boton-chico lleno" data-pl-anotar="${g.id}">Anotar uno</button>${esta ? `<button class="boton-chico" data-pl-saltar="${g.id}">Saltar esta semana</button>` : ""}` : ""}
                 <button class="boton-chico" data-pl-editar="${g.id}">Editar</button>
                 <button class="borrar" data-pl-borrar="${g.id}" aria-label="Borrar">✕</button>
               </div>
@@ -536,6 +566,7 @@ const Planeados = {
       $("campo-partes").hidden = !g.enPartes;
       if (this.repetido(g)) { $("f-fecha").value = g.repite.desde; $("f-hasta").value = g.repite.hasta || ""; }
     }
+    $("f-sobre").value = g && this.esSobre(g) ? "si" : "no";
     this.elegirRepite(g && this.repetido(g) ? g.repite.cada : "no");
 
     if (!g || !g.fechaLimite) $("f-fecha").value = ""; // v130: sin fecha (es opcional)
@@ -551,7 +582,12 @@ const Planeados = {
     $("campo-tipo").hidden = rep;
     $("campo-partes-check").hidden = rep;
     if (rep) $("campo-partes").hidden = true; else $("campo-partes").hidden = !$("f-en-partes").checked;
-    $("ayuda-repite").hidden = !rep;
+    // v136: cada semana puede ser "de una vez" o "lo voy gastando" (empieza en la semana en curso: no pide la primera vez)
+    const sobre = v === "semana" && $("f-sobre").value === "si";
+    $("campo-sobre").hidden = v !== "semana"; $("ayuda-sobre").hidden = !sobre;
+    document.querySelectorAll("#form-campos [data-sobre]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.sobre === "si") === sobre)));
+    $("f-fecha").closest(".campo").style.display = sobre ? "none" : "";
+    $("ayuda-repite").hidden = !rep || sobre;
     // v130: un gasto de una vez es una meta: la fecha es opcional y ya no se compra "en partes"
     $("lbl-fecha").innerHTML = rep ? "Primera vez" : `¿Para qué fecha? <span class="opcional">(opcional)</span>`;
     $("campo-partes-check").hidden = true; $("campo-partes").hidden = true;
@@ -1008,6 +1044,7 @@ const Planeados = {
     const tocar = e => {
       const c = e.target.closest("[data-pl-cuando]"); if (c) this.abrirCuando(c.dataset.plCuando);
       const k = e.target.closest("[data-pl-compre]"); if (k) this.comprar(k.dataset.plCompre);
+      const an = e.target.closest("[data-pl-anotar]"); if (an) { const g = Almacen.leerPlaneados().find(x => x.id === an.dataset.plAnotar); if (g) abrirFormulario("gasto", { categoria: g.categoria, nota: g.nombre }); }
       const sk = e.target.closest("[data-pl-saltar]"); if (sk) this.saltar(sk.dataset.plSaltar);
       const ed = e.target.closest("[data-pl-editar]"); if (ed) this.abrirFormulario(Almacen.leerPlaneados().find(x => x.id === ed.dataset.plEditar));
       const b = e.target.closest("[data-pl-borrar]"); if (b) this.borrar(b.dataset.plBorrar);
@@ -1084,6 +1121,8 @@ const Planeados = {
     $("form-campos").addEventListener("click", e => {
       const r = e.target.closest("[data-repite]");
       if (r && formularioAbierto === "planeado") this.elegirRepite(r.dataset.repite);
+      const s = e.target.closest("[data-sobre]");
+      if (s && formularioAbierto === "planeado") { $("f-sobre").value = s.dataset.sobre; this.elegirRepite("semana"); }
     });
     // Al abrir la app: las veces nuevas de lo que se repite. Después de cargar TODO (sincronizar.js se carga más tarde: así sabe si es "Solo ver", que no escribe)
     window.addEventListener("load", () => this.refrescar());
@@ -1108,6 +1147,15 @@ Formularios.planeado = {
         <button type="button" class="chip" data-repite="semana" aria-pressed="false">Cada semana</button>
         <button type="button" class="chip" data-repite="mes" aria-pressed="false">Cada mes</button>
       </div>
+    </div>
+    <div class="campo" id="campo-sobre" hidden>
+      <label id="lbl-sobre">¿Cómo lo pagas?</label>
+      <input id="f-sobre" type="hidden" value="no">
+      <div class="chips" role="group" aria-labelledby="lbl-sobre">
+        <button type="button" class="chip" data-sobre="no" aria-pressed="true">De una vez</button>
+        <button type="button" class="chip" data-sobre="si" aria-pressed="false">Lo voy gastando</button>
+      </div>
+      <p id="ayuda-sobre" class="ayuda" hidden>El monto es para toda la semana, de lunes a domingo. Ponle el nombre que escribes en la nota al anotarlo: cada gasto con esa palabra baja el sobre. Lo que sobre se libera el lunes.</p>
     </div>
     <div class="campo">
       <label id="lbl-fecha" for="f-fecha">Necesito tenerlo para</label>
@@ -1159,7 +1207,8 @@ Formularios.planeado = {
     const nombre = $("f-nombre").value.trim();
     const montoTxt = $("f-monto").value.trim();
     const monto = redondear(Number(montoTxt));
-    const fechaLimite = $("f-fecha").value;
+    const sobre = rep === "semana" && $("f-sobre").value === "si";
+    const fechaLimite = sobre ? (anterior && Planeados.esSobre(anterior) ? anterior.repite.desde : Planeados.domingoDe(hoy())) : $("f-fecha").value;
     if (!nombre) return mostrarError("Escribe el nombre.");
     if (montoTxt === "" || !(monto > 0)) return mostrarError("El monto debe ser mayor que 0.");
     if (!fechaLimite) return mostrarError(rep === "no" ? "Elige para qué fecha lo necesitas." : "Elige la primera vez.");
@@ -1171,7 +1220,7 @@ Formularios.planeado = {
     if (rep !== "no") {
       const hasta = $("f-hasta").value || null;
       if (hasta && hasta < fechaLimite) return mostrarError("La fecha final tiene que ser después de la primera vez.");
-      const datos = { id: anterior ? anterior.id : undefined, ...comunes, fechaLimite, tipo: "espera", enPartes: false, partes: 1, repite: { cada: rep, desde: fechaLimite, hasta } };
+      const datos = { id: anterior ? anterior.id : undefined, ...comunes, fechaLimite, tipo: "espera", enPartes: false, partes: 1, repite: { cada: rep, desde: fechaLimite, hasta }, sobre };
       datos.elegido = Planeados.materializar({ ...(anterior || {}), ...datos, elegido: anterior && Planeados.repetido(anterior) ? anterior.elegido : null });
       if (!datos.elegido.some((p, i) => !p.saltada && !p.retirada && p.fecha >= hoy())) return mostrarError("Con esas fechas no queda ninguna vez por delante.");
       if (!Almacen.guardarPlaneado(datos)) return mostrarError("No se pudo guardar en este dispositivo.");

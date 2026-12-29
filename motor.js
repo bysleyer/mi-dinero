@@ -2,9 +2,9 @@
  * decisiones(): qué hacer con el faltante más cercano. estrategias(): en qué orden usar lo que sobra de cada cheque.
  * No supone horas extra ni pagos que no estén en la app; el tren y el taxi no se tocan. Nada se guarda ni se paga desde aquí. */
 const Motor = {
-  DIAS: 400,
+  DIAS: 400, UNICA: 25,
   _k: null, _v: {},
-  memo(k, f) { const s = JSON.stringify([hoy(), Dinero.actual(), Almacen.leerMovimientos().length, Almacen.leerPlaneados(), Almacen.leerPlanesDeuda(), Almacen.leerMetaSync()]); if (s !== this._k) { this._k = s; this._v = {}; } return k in this._v ? this._v[k] : (this._v[k] = f()); },
+  memo(k, f) { const s = JSON.stringify([hoy(), Dinero.actual(), Almacen.leerMovimientos().length, Almacen.leerPlaneados(), Almacen.leerPlanesDeuda(), Almacen.leerMapa("estratega").unicas, Almacen.leerMetaSync()]); if (s !== this._k) { this._k = s; this._v = {}; } return k in this._v ? this._v[k] : (this._v[k] = f()); },
   calcular(mod = {}) { return Proyeccion.calcular({ horizonte: this.DIAS, ...mod }); },
   fin(pr, f) { const d = Object.keys(pr.porDia).filter(x => x <= f).sort().pop(); return d ? pr.porDia[d].saldoFin : 0; },
   minimo(pr, a, b) { return Object.keys(pr.porDia).filter(d => d >= a && d <= b).reduce((m, d) => Math.min(m, pr.porDia[d].saldoFin), Infinity); },
@@ -40,7 +40,12 @@ const Motor = {
       const lun = Plan.claveSemana(), d = Jornadas.sumarDias(lun, -28), ya = ["Súper", "Transporte", "Luz", "Internet", "Teléfono"];
       const rep = Almacen.leerPlaneados().filter(g => Planeados.seRepite(g)).map(g => ({ palabras: [g.nombre, Vigilante.normal(g.nombre).split(/\s+/).find(p => p.length > 3)].filter(Boolean) }));
       const ms = Almacen.leerMovimientos().filter(m => m.tipo === "gasto" && m.fecha >= d && m.fecha < lun && !ya.includes(m.categoria) && !m.vencimiento && !m.rentaMes && !m.planeadoId && !rep.some(r => Vigilante.entra(r, m)));
-      return { semana: redondear(ms.reduce((s, m) => s + m.monto, 0) / 4), movs: ms.sort((a, b) => b.monto - a.monto) };
+      // Compra única: la que tú marcaste, o una de $25 o más que no se repite en otra semana (la comida a domicilio y las bebidas nunca se apartan solas)
+      const mias = Almacen.leerMapa("estratega").unicas || {}, normal = m => Vigilante.normal(m.nota || m.categoria).trim(), sem = m => Plan.claveSemana(Jornadas.aFecha(m.fecha));
+      const unica = m => m.id in mias ? mias[m.id] : m.monto >= this.UNICA && !["Comida a domicilio", "Bebidas", "Snacks y bebidas"].includes(m.categoria) && !ms.some(o => normal(o) === normal(m) && sem(o) !== sem(m));
+      ms.sort((a, b) => b.monto - a.monto);
+      const u = ms.filter(unica), movs = ms.filter(m => !u.includes(m)), suma = l => redondear(l.reduce((s, m) => s + m.monto, 0));
+      return { semana: redondear(suma(movs) / 4), movs, unicas: u, totalUnicas: suma(u) };
     });
   },
 
