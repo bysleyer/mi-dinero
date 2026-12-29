@@ -5,7 +5,7 @@
  * Sin internet (o si la red tarda mucho): usa la copia guardada.
  * Solo guarda archivos de la app; nunca tus datos (esos están en el almacén del navegador).
  */
-const CACHE = "mi-dinero-v135"; // mismo número que VERSION_APP en app.js
+const CACHE = "mi-dinero-v137"; // mismo número que VERSION_APP en app.js
 const ESPERA_RED_MS = 4000;     // si la red tarda más, se usa la copia guardada
 const ARCHIVOS = [
   "./",
@@ -57,6 +57,9 @@ const ARCHIVOS = [
   "./motor.js",
   "./estratega.js",
   "./estratega.css",
+  "./frases.js",
+  "./avisosfono.js",
+  "./avisosfono.css",
   "./arranque.js",
   "./papelera.js",
   "./respaldo.js",
@@ -113,5 +116,44 @@ self.addEventListener("fetch", e => {
       if (copia) return copia;
       throw err;
     }
+  })());
+});
+
+// ---------- Notificaciones (avisosfono.js) ----------
+// Llega una señal vacía: el aviso ya está escrito en este teléfono. El iPhone exige mostrar siempre uno.
+const cosas = (modo, f) => new Promise((si, no) => {
+  const r = indexedDB.open("midinero-avisos", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("cosas");
+  r.onerror = () => no(r.error);
+  r.onsuccess = () => { const d = r.result, t = d.transaction("cosas", modo), s = t.objectStore("cosas"); let v; f(s, x => { v = x; }); t.oncomplete = () => { d.close(); si(v); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
+});
+
+self.addEventListener("push", e => {
+  e.waitUntil((async () => {
+    const ya = Date.now(); let tocan = [];
+    try {
+      tocan = await cosas("readwrite", (s, da) => {
+        const a = s.get("lista"), b = s.get("llegaron");
+        b.onsuccess = () => {
+          const l = a.result || [], vence = l.filter(x => x.t <= ya + 60000 && x.t > ya - 6 * 3600000), nuevos = vence.filter(x => !x.visto);
+          nuevos.forEach(x => { x.visto = true; });
+          if (nuevos.length) { s.put(l, "lista"); s.put([...(b.result || []), ...nuevos].slice(-60), "llegaron"); }
+          da(nuevos.length ? nuevos : vence.slice(-1)); // si ya salió, se repite el mismo encima (no uno nuevo)
+        };
+      }) || [];
+    } catch (err) { /* sin almacén: sale el aviso general */ }
+    if (!tocan.length) return self.registration.showNotification("Tienes algo que ver", { body: "Abre la app para ponerte al día.", tag: "general", icon: "iconos/icono-192.png", lang: "es" });
+    for (const x of tocan) await self.registration.showNotification(x.titulo, { body: x.texto, tag: x.id, icon: "iconos/icono-192.png", lang: "es", data: x.a });
+  })());
+});
+
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    if (e.notification.data) try { await cosas("readwrite", s => s.put({ a: e.notification.data, cuando: Date.now() }, "tocado")); } catch (err) { /* se abre igual */ }
+    const v = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(c => c.url.startsWith(self.registration.scope));
+    if (!v) return self.clients.openWindow("./index.html");
+    try { await v.focus(); } catch (err) { /* ya está al frente */ }
+    v.postMessage("aviso-tocado");
   })());
 });

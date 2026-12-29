@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v135**. Esta parte explica qué se cambió de la v131 a la v135, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v137**. Esta parte explica qué se cambió de la v131 a la v137, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -52,6 +52,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v133** | Diseño nuevo negro y azul, con personaje | Estaba cansado de cómo se veía la app | `piel.css`, `piel.js`, `piel-futuro.js`, `piel-debo.js`, `piel-mas.js`, `poses.js` |
 | **v134** | Solo la categoría **Súper** usa el presupuesto semanal del súper | Una comida en la calle bajaba el dinero de las compras de la semana | `CATEGORIAS_COMIDA` en `app.js`, `proyeccion.js`, conversión de una sola vez en `almacen.js` |
 | **v135** | Consejero nuevo: Ahora · Estrategia · Oficina. Se retiró Roberto | Había dos asesores que podían dar cifras distintas, repetían lo mismo y no ayudaban a decidir. Quería un estratega de finanzas, como una persona contratada | `motor.js` (cuentas), `estratega.js` y `estratega.css` (pantalla) |
+| **v137** | Notificaciones en el teléfono, con la app cerrada. El consejero recuerda lo que te mandó | Quería avisos de su dinero, buenos días y buenas noches, y que el consejero le hable, todo con controles. (La v136 se deshizo; ese número no se usó) | `avisosfono.js`, `avisosfono.css`, `frases.js`, `sw.js`, `servidor/avisos.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -59,6 +60,12 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 - **v132 no cambió la cuenta.** El motivo sale de uno en uno: falta para un pago; todo va para pagos; hasta dónde se puede gastar; cuánto se suma al cobrar.
 - **v134:** los movimientos viejos se convirtieron una sola vez y guardan su categoría anterior en `categoriaAntes`. "Comida" quedó para comer en la calle.
 - **v135:** el Consejero da caminos con la cuenta hecha y recomienda uno. No paga ni cambia nada solo. La Oficina guarda expediente, decisiones, topes, informe y notas. La clave `estratega` se sincroniza y va en el respaldo.
+
+- **v137, notificaciones:** el teléfono calcula 30 días de avisos con la cuenta de la app y los deja escritos en IndexedDB (`midinero-avisos`). El servidor (Cloudflare, programa `avisos`, plan gratis) solo guarda la dirección de avisos de ese teléfono y las horas; a cada hora manda una señal vacía y `sw.js` muestra lo que ya estaba escrito. **Nunca mandes al servidor nombre, montos ni textos.**
+  - Cada teléfono tiene un código secreto y su propia llave de firma, que nace en Cloudflare y no sale. No hay llaves en el código.
+  - El iPhone exige mostrar un aviso por cada señal, así que lo de "solo si no anotaste" se recalcula cada vez que cambia algo o se abre la app.
+  - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
+  - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 
 ## Referencias de diseño
 El dueño mandó cinco imágenes de apps de finanzas y pidió usarlas **solo como inspiración, sin copiarlas**. De los estilos que traían (negro con personaje, claro con verde, claro con morado y claro con amarillo) eligió **negro con personaje**. De ellas se tomó:
@@ -93,6 +100,7 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 - **Futuro:** sin gráfica, porque no le aportaba nada. "Día por día" va justo debajo de la respuesta. El calendario sí le sirve.
 - **Movimientos:** agrupados por día, porque la lista es larga.
 - **Consejero:** una decisión a la vez. Sin oficina 3D ni muñecos que finjan trabajar.
+- **Notificaciones:** nada fijo en el código; nombre, horas, tono, frecuencia y motivos se configuran. Las malas palabras tienen su propio control y empiezan apagadas. Se regaña lo que se hizo, nunca lo que no se controla. Máximo 3 al día (los pagos no cuentan) y el consejero calla por gastos pequeños.
 
 ### Personaje
 - `poses.js` elige la pose: primero algo bueno que acaba de pasar, luego lo urgente, luego el día y al final cómo está el dinero.

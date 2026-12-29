@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <!-- Seguridad: solo código de la propia app; conexiones solo a GitHub (sincronización) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com https://avisos.bysleyer.workers.dev; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Mi dinero</title>
   <meta name="theme-color" content="#070708">
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="estilos.css">
   <link rel="stylesheet" href="piel.css">
   <link rel="stylesheet" href="estratega.css">
+  <link rel="stylesheet" href="avisosfono.css">
   <script src="arranque.js"></script>
 </head>
 <body>
@@ -1151,7 +1152,7 @@
   </div>
 
   <!-- Orden (el de arriba, comparten nombres globales: no lo cambies). Debe coincidir con ARCHIVOS de sw.js:
-       arranque, datos-ejemplo, almacen, campos, app, plan, proyeccion, jornadas, patrones, deudas, liberado, acuerdos, movimientos, resumen, calendario, planeados, ysigasto, metas, pagos, alcanza, escenarios, mover, futuro, colchon, datosfijos, pagosfijos, prestamo, acuerdo, papelera, respaldo, candado, sincronizar, nav, ordenhoy, explica, cubrir, avisos, consejero, mensajes, logros, xp, poses, piel, piel-debo, piel-futuro, piel-mas, motor, estratega -->
+       arranque, datos-ejemplo, almacen, campos, app, plan, proyeccion, jornadas, patrones, deudas, liberado, acuerdos, movimientos, resumen, calendario, planeados, ysigasto, metas, pagos, alcanza, escenarios, mover, futuro, colchon, datosfijos, pagosfijos, prestamo, acuerdo, papelera, respaldo, candado, sincronizar, nav, ordenhoy, explica, cubrir, avisos, consejero, mensajes, logros, xp, poses, piel, piel-debo, piel-futuro, piel-mas, motor, estratega, frases, avisosfono -->
 
   <script src="datos-ejemplo.js"></script>
   <script src="almacen.js"></script>
@@ -1200,5 +1201,7 @@
   <script src="piel-mas.js"></script>
   <script src="motor.js"></script>
   <script src="estratega.js"></script>
+  <script src="frases.js"></script>
+  <script src="avisosfono.js"></script>
 </body>
 </html>

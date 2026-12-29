@@ -31,6 +31,9 @@
  *   prioridad      orden de prioridad editable (campos.js: Prioridad) { n1, n2, n3 } sin la renta
  *   recibos        lo que dijo el recibo de un pago que varía (luz...): { id, pagoId, mes, monto }
  *   pagosPropios   pagos fijos que agrego yo (pagosfijos.js): esenciales y suscripciones con sus fechas
+ *   avisosTel      tus ajustes de Notificaciones (avisosfono.js; se sincroniza)
+ *   consejeroDijo  lo que el consejero te mandó y qué contestaste: { id, dia, texto, resp... } (se sincroniza)
+ *   avisosAqui     avisos de ESTE aparato: { id secreto, on, enviado } (no se sincroniza ni va en el respaldo)
  *   planeados      gastos planeados: { id, nombre, monto, fechaLimite, categoria, nota, tipo,
  *                  enPartes, partes, elegido: [{ fecha, monto, saltada?, retirada? }] | null,
  *                  repite?: { cada: "semana" | "mes", desde, hasta | null } }   (planeados.js: Gastos que se repiten)
@@ -94,7 +97,7 @@ const Almacen = {
 
   // ---------- Sincronización (sincronizar.js) ----------
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
-  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "roberto"],
+  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "roberto", "avisosAqui"],
   aplicandoSync: false,
 
   cambioParaSync(clave) {
@@ -594,6 +597,8 @@ const Almacen = {
       rentaCargosDesde: this.leer("rentaCargosDesde"),
       prioridad: this.leer("prioridad"),
       estratega: this.leer("estratega"),
+      avisosTel: this.leer("avisosTel"),
+      consejeroDijo: this.leerLista("consejeroDijo"),
       acuerdoRenta: this.leerLista("acuerdoRenta"),
       progreso: this.leer("progreso"),
       // Lo que solo vive en este aparato pero no debe perderse al restaurar
@@ -665,6 +670,8 @@ const Almacen = {
     else this.borrar("acuerdoSimulado");
     if (respaldo.prioridad) guardar("prioridad", respaldo.prioridad);
     else this.borrar("prioridad");
+    if (respaldo.avisosTel) guardar("avisosTel", respaldo.avisosTel);
+    if (respaldo.consejeroDijo) guardar("consejeroDijo", lista("consejeroDijo"));
     if (respaldo.estratega) guardar("estratega", respaldo.estratega); // un respaldo viejo no lo trae: se queda lo que hay
     if (respaldo.rentaCargosDesde) guardar("rentaCargosDesde", respaldo.rentaCargosDesde);
     else this.borrar("rentaCargosDesde");
