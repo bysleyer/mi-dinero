@@ -33,6 +33,16 @@ Donde esta parte y las reglas generales de arriba no coincidan, para esta app ma
 - Pasar algo a `main` lo publica. Pide permiso para ese paso cada vez.
 - **Este repositorio es público.** Nunca pongas aquí cifras, nombres, capturas, datos ni imágenes del personaje. Eso va en el repositorio privado de datos.
 
+## Cada sesión continúa este archivo
+Lo pidió el dueño: **toda sesión que cambie la app deja aquí su resumen**, para que la siguiente sepa cómo seguir. Hazlo en el mismo trabajo, antes de darlo por terminado:
+
+1. **Agrega una fila** a la tabla "Qué cambió y por qué", al final: versión, qué se hizo, por qué lo pidió y en qué archivos está.
+2. **Explica cómo se hizo** en "Cómo se hizo", solo si la siguiente sesión lo necesita para no romperlo.
+3. **Anota las referencias de diseño nuevas:** qué mandó, qué se tomó y qué se descartó. Si cambió un color, una forma o una decisión, corrige la línea vieja en vez de agregar otra que la contradiga.
+4. **Actualiza** la versión publicada y "Hecho, pero no publicado".
+
+Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé breve. No pongas cifras, nombres ni datos suyos: este archivo es público. Pásalo a `main` junto con la versión, con su permiso.
+
 ## Qué cambió y por qué
 
 | Versión | Qué se hizo | Por qué | Dónde está |
@@ -95,7 +105,8 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 3. Si agregas un archivo, ponlo en `index.html` y en `ARCHIVOS` de `sw.js`. Respeta el orden de los `<script>`, porque comparten nombres globales.
 4. Si agregas datos guardados, revisa `sincronizar.js`, `almacen.js` y `respaldo.js`.
 5. Compara las pruebas (carpeta `pruebas` del repositorio privado) con las de la versión anterior. Hay fallas viejas conocidas: importan las nuevas.
-6. Con su permiso: guarda el `main` anterior como `respaldo/vNNN`, pasa el cambio a `main` y comprueba que lo publicado es idéntico.
+6. Agrega tu resumen a este archivo (ver "Cada sesión continúa este archivo").
+7. Con su permiso: guarda el `main` anterior como `respaldo/vNNN`, pasa el cambio a `main` y comprueba que lo publicado es idéntico.
 
 ## Hecho, pero no publicado
 La **v136** está en el historial (`01f469d`) y se deshizo antes de publicarse. Tenía dos partes:
