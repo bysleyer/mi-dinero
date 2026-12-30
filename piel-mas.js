@@ -83,17 +83,15 @@ const MasPiel = {
   // ---------- Plan y sobres ----------
   armarPlan() {
     const so = this.sec("p-sobres"), se = this.sec("p-semana"), ing = this.sec("p-ingreso-origen"), col = this.sec("p-colchon");
-    so.prepend(this.el('<div id="mx-apartar" class="tarjeta"></div>')); $("mx-apartar").append($("apartar-texto"), $("apartar"));
+    so.prepend(this.el('<div id="mx-apartar" class="tarjeta"></div>')); // "Para después": la pinta aportes.js
     ing.before(se); // primero cómo va la semana, luego de dónde sale el ingreso
     col.classList.add("mx-col"); col.querySelector("h2").insertAdjacentHTML("afterend", '<p class="dx-cifra" id="mx-colchon"></p>');
     col.querySelector(".resumen").hidden = true; $("mx-colchon").after(col.querySelector(".barra"), $("p-barra-texto"));
   },
   plan() {
-    const ap = Plan.cuantoApartar(Plan._sem), hay = redondear(ap.renta + ap.servicios), t = $("apartar-texto"), caja = $("mx-apartar");
-    caja.querySelectorAll(".dx-k, .dx-cifra").forEach(x => x.remove());
-    caja.insertAdjacentHTML("afterbegin", hay > 0.005 ? `<p class="dx-k">Por apartar esta semana</p><p class="dx-cifra">${dinero(hay)}</p>` : '<p class="dx-k">Por apartar esta semana</p><p class="dx-cifra bien">Nada, ya está</p>');
-    if (hay > 0.005 && !$("apartar").disabled) { t.textContent = `${[ap.renta > 0.005 ? `${dinero(ap.renta)} para la renta` : "", ap.servicios > 0.005 ? `${dinero(ap.servicios)} para servicios` : ""].filter(Boolean).join(" y ")}.`; }
-    $("apartar").textContent = "Apartar"; $("apartar").hidden = !(hay > 0.005);
+    const ap = Plan.cuantoApartar(Plan._sem), hay = redondear(ap.renta + ap.servicios), t = $("apartar-texto");
+    if (hay > 0.005 && !$("apartar").disabled) { t.textContent = `Por marcar: ${[ap.renta > 0.005 ? `${dinero(ap.renta)} para la renta` : "", ap.servicios > 0.005 ? `${dinero(ap.servicios)} para servicios` : ""].filter(Boolean).join(" y ")}.`; }
+    $("apartar").textContent = "Marcar como apartado"; t.classList.add("cu-nota"); $("apartar").hidden = !(hay > 0.005);
     document.querySelectorAll("#p-sobres .p-sobre").forEach(s => {
       const n = s.querySelector(".sobre-nombre").textContent, x = this.el('<div class="mx-cat"></div>');
       x.append(...s.childNodes); s.append(this.el(n === "Renta" ? this.icono("Renta") : n === "Servicios" ? this.icono("Luz") : `<span class="px-ico">${Piel.ic(this.ESCUDO)}</span>`), x);

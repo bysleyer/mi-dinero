@@ -296,6 +296,17 @@ const Proyeccion = {
     // Metas (metas.js): lo ya aportado queda apartado, como un sobre: se resta desde hoy (no es dinero libre)
     if (typeof Metas !== "undefined") Metas.apartados(excluirPlaneado).forEach(a => lineas.push({ fecha: hoyClave, orden: 0.1, tipo: "apartado",
       id: "meta", planeado: true, planeadoId: a.id, nombre: `Apartado para ${a.nombre} (meta)`, monto: -a.monto }));
+    // Aportes programados (aportes.js): se restan en su día solo si caben; uno que no cabe nunca deja corto un pago.
+    // sinAportes: true = ninguno; o la lista de los tipos que esa cuenta ya reparte por su lado (para no contarlos dos veces).
+    // A largo plazo (planDeudas), lo que va a Emergencias ya lo reparte "Mi aporte".
+    let noCaben = [];
+    const sinAp = opciones.sinAportes ?? ((horizonte || 0) >= 730 ? ["colchon"] : []);
+    if (sinAp !== true && typeof Aportes !== "undefined" && Aportes.hay()) {
+      const ap = Aportes.proyecta({ chequeEscenario, inicial: inicialManual, proteger, comidaExtrema: opciones.comidaExtrema }, horizonte || cfg.horizonte);
+      const va = x => x.fecha <= fin && !sinAp.includes(x.tipoDestino) && !(x.tipoDestino === "meta" && [].concat(excluirPlaneado || []).includes(x.destino));
+      ap.van.filter(va).forEach(x => lineas.push({ fecha: x.fecha, orden: 17, tipo: "aporte", id: "aporte", aporteId: x.id, nombre: x.nombre, monto: -x.monto }));
+      noCaben = ap.no.filter(va);
+    }
     lineas.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.orden - b.orden);
 
     // Colchón protegido: esa parte del dinero no se cuenta como disponible
@@ -315,7 +326,7 @@ const Proyeccion = {
       porDia[f] = { saldoFin: saldo, saldoSinCheques: redondear(saldo - chequesHasta), lineas: delDia };
     }
     return {
-      desde: hoyClave, hasta: fin, porDia, inicial, lineas, colchon, protegido: proteger, comidaExtrema: extrema, opciones,
+      desde: hoyClave, hasta: fin, porDia, inicial, lineas, noCaben, colchon, protegido: proteger, comidaExtrema: extrema, opciones,
       cheques: lineas.filter(l => l.tipo === "cheque").map(l => l.fecha),
       chequesInfo: cheques
     };

@@ -282,6 +282,7 @@ const Futuro = {
       <h2>${Jornadas.textoDia(f)}${Proyeccion.esLibre(f) ? ' <span class="fu-libre">◇ día libre</span>' : ""}</h2>
       <ul class="resumen"><li><span>Saldo antes</span><span>${this.plata(antes)}</span></li></ul>
       ${filas ? `<ul class="movimientos fu-dia-lista">${filas}</ul>` : '<p class="vacio">Nada este día.</p>'}
+      ${pr.noCaben.filter(x => x.fecha === f).map(x => `<p class="estado">${escapar(x.nombre)}: ${dinero(x.monto)} no te cabe, así que no se resta.</p>`).join("")}
       <ul class="resumen"><li class="total"><span>Saldo después</span><span class="${d.saldoFin < 0 ? "error" : "ok"}">${this.plata(d.saldoFin)}</span></li></ul>
       <p class="estado">Escenario: ${this.ESCENARIOS.find(e => e.id === est.escenario).titulo}. Solo muestra: no anota nada.</p>`;
     $("fu-dia").hidden = false;

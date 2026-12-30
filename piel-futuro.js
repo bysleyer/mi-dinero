@@ -59,7 +59,7 @@ const FuturoPiel = {
     const fs = [0, 1, 2, 3, 4, 5, 6].map(i => Jornadas.sumarDias(lunes, i)).filter(f => pr.porDia[f]); if (!fs.length) return;
     const i0 = todos.indexOf(fs[0]), antes = i0 > 0 ? pr.porDia[todos[i0 - 1]].saldoFin : pr.inicial, fin = pr.porDia[fs[fs.length - 1]].saldoFin;
     const lin = fs.flatMap(f => pr.porDia[f].lineas), suma = s => redondear(lin.filter(l => (l.monto >= 0) === s).reduce((t, l) => t + Math.abs(l.monto), 0));
-    const plata = n => n < -0.005 ? `−${dinero(-n)}` : dinero(Math.max(0, n)), con = fs.filter(f => pr.porDia[f].lineas.length), sin = fs.filter(f => !pr.porDia[f].lineas.length);
+    const plata = n => n < -0.005 ? `−${dinero(-n)}` : dinero(Math.max(0, n)), no = f => pr.noCaben.filter(x => x.fecha === f), con = fs.filter(f => pr.porDia[f].lineas.length || no(f).length), sin = fs.filter(f => !con.includes(f));
     const corto = f => Jornadas.aFecha(f).toLocaleDateString("es", { weekday: "short" }).replace(".", "");
     $("fu-sem-lista").innerHTML = `
       <li class="fs-res"><p class="dx-k">${fin < -0.005 ? "Al terminar la semana te faltan" : "Terminas la semana con"}</p><p class="fs-fin ${fin < -0.005 ? "falta" : ""}">${dinero(Math.abs(fin))}</p>
@@ -67,7 +67,7 @@ const FuturoPiel = {
       con.map(f => { const d = pr.porDia[f], mal = d.saldoFin < -0.005; return `
       <li><button type="button" class="fs-dia" data-fu-dia="${f}" aria-label="${Jornadas.textoDia(f)}: ver el detalle">
         <span class="fs-fecha${f === hoy() ? " hoy" : ""}"><small>${corto(f)}</small><b>${Jornadas.aFecha(f).getDate()}</b></span>
-        <span class="fs-cosas">${d.lineas.map(l => `<span class="fs-l"><span>${escapar(Poses.limpio(l.nombre))}</span><span class="${l.monto >= 0 ? "entra" : ""}">${l.monto >= 0 ? "+" : "−"}${dinero(Math.abs(l.monto))}</span></span>`).join("")}
+        <span class="fs-cosas">${d.lineas.map(l => `<span class="fs-l"><span>${escapar(Poses.limpio(l.nombre))}</span><span class="${l.monto >= 0 ? "entra" : ""}">${l.monto >= 0 ? "+" : "−"}${dinero(Math.abs(l.monto))}</span></span>`).join("")}${no(f).map(x => `<span class="fs-l fs-no"><span>${escapar(x.nombre)}</span><span>No te cabe</span></span>`).join("")}
           <span class="fs-l fs-queda"><span>${mal ? "Te faltan" : "Te quedan"}</span><span class="${mal ? "falta" : ""}">${dinero(Math.abs(d.saldoFin))}</span></span></span></button></li>`; }).join("") +
       (sin.length ? `<li class="fs-nada">${con.length ? `Sin movimientos: ${sin.map(corto).join(", ")}` : "Esta semana no entra ni sale nada"}</li>` : "");
   },

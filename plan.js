@@ -360,7 +360,7 @@ const Plan = {
         return `${cuando} te faltan ${dinero(f.falta)} para ${/^renta/i.test(f.cortos[0] || "") ? "la " : ""}${Proyeccion.lista(f.cortos)}`;
       }
       if (sem.llegaLibre > 0.005) return `+${dinero(sem.llegaLibre)} el ${Futuro.dia(sem.desde).split(" ")[0]}, cuando cobres`;
-      return "Todo lo que tienes ya va para tus pagos";
+      return `Todo lo que tienes ya va para tus pagos${sem.pr.lineas.some(l => l.tipo === "aporte") ? " y aportes" : ""}`;
     }
     if (sem.llegaLibre > 0.005) return `+${dinero(sem.llegaLibre)} el ${Futuro.dia(sem.desde).split(" ")[0]}, cuando cobres`;
     if (!ap) return "";
