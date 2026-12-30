@@ -5,12 +5,13 @@
  * Al sacar una versión: sube "numero" (y CACHE en sw.js, el mismo) y escribe en NOVEDADES de 1 a 3 renglones cortos,
  * en palabras sencillas. Si no hay nada que el dueño vaya a notar, no pongas nada: no sale el aviso.
  */
-const VERSION_APP = { numero: 145, fecha: "30 dic 2026" };
+const VERSION_APP = { numero: 146, fecha: "30 dic 2026" };
 
 const NOVEDADES = {
-  145: ["Ahora puedes programar aportes: elige cuánto guardar y cada cuándo, y la app te lo recuerda. Está en Más, Pagos y emergencias, Emergencias.", "Los aportes se restan en Futuro y en Puedes gastar, solo si te caben."],
-  144: ["Algunos nombres cambiaron. Plan y sobres es Pagos y emergencias. Datos fijos es Cobro y presupuesto. La Oficina es Sobre ti.", "Registrar ahora es Anotar, y el colchón es Emergencias. Todo hace lo mismo que antes."],
-  143: ["Si algo sale mal con una actualización, puedes volver a tus datos de antes. Está en Más, Respaldo, Copias automáticas."]
+  146: ["Notificaciones está ordenado en cinco partes que se abren al tocarlas. Lo que tenías elegido sigue igual."],
+  145: ["Puedes programar aportes: cuánto guardar y cada cuándo. Está en Más, Pagos y emergencias, Emergencias."],
+  144: ["Nombres nuevos: Pagos y emergencias (Plan y sobres), Cobro y presupuesto (Datos fijos), Sobre ti (Oficina), Emergencias (Colchón) y Anotar (Registrar)."],
+  143: ["Si una actualización sale mal, puedes volver a tus datos de antes. Está en Más, Respaldo, Copias automáticas."]
 };
 
 const Version = {
@@ -24,7 +25,7 @@ const Version = {
     let titulo = "", l = [], pie = "";
     if (v.vuelta) { titulo = "Listo, volviste a la copia"; l = [`Tus datos están como el ${this.cuando(v.vuelta)}.`]; pie = "Lo que tenías antes de volver también quedó en Copias automáticas."; }
     else if (v.desde !== undefined) {
-      l = Object.keys(NOVEDADES).map(Number).filter(n => n > v.desde && n <= VERSION_APP.numero).sort((a, b) => b - a).flatMap(n => NOVEDADES[n]).slice(0, 3);
+      l = Object.keys(NOVEDADES).map(Number).filter(n => n > v.desde && n <= VERSION_APP.numero).sort((a, b) => b - a).flatMap(n => NOVEDADES[n]).slice(0, 4);
       titulo = "Mi dinero se actualizó"; if (v.copia) pie = "Antes de actualizar guardé una copia de tus datos.";
     }
     caja.hidden = !l.length;

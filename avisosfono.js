@@ -4,6 +4,7 @@
  * Datos: "avisosTel" (tus ajustes) y "consejeroDijo" (lo que te dijo) se sincronizan y van en el respaldo; "avisosAqui" es solo de este aparato. */
 const AvisosFono = {
   SERVIDOR: "https://avisos.bysleyer.workers.dev", DIAS: 30, ICONO: "iconos/icono-192.png", rinde: false,
+  get IOS() { return /iPhone|iPad/.test(navigator.userAgent); },
   get app() { return this.rinde ? "Rinde" : "Mi dinero"; },
   // Lo que trae al empezar: todo se cambia en la pantalla y queda en los datos de la persona
   BASE: { nombre: "", tono: "suave", dominicano: false, malas: false, montos: true, hora: "08:00", noche: "21:30", consejo: "13:00", juntar: true, frec: "normal", maximo: 3, minimo: 10, recuerda: true, repite: 7,
@@ -11,6 +12,7 @@ const AvisosFono = {
     pago: true, falta: true, cobro: true, copia: true, anotar: false, dia: true, nochei: true, consejero: true, porTope: true, porDemas: true, porSin: true, porVencido: true, porBien: true },
   DINERO() { const c = this.cfg(), n = (x, u) => `${x} ${x === 1 ? u : u + "s"} antes`; return [["pago", "Vence un pago", n(c.antesPago, "día")], ["falta", "Te va a faltar dinero", n(c.antesFalta, "día")], ["cobro", "Hoy cobras", "Para que anotes lo que llegó"],
     ...(this.rinde ? [["copia", "Guarda una copia", `Si llevas ${c.cadaCopia} días sin respaldo`]] : []), ["anotar", "Anota tus gastos", "De noche, solo si no anotaste nada"]]; },
+  // CONTIGO: saludos y consejero
   CONTIGO: [["dia", "Buenos días", "Un saludo y algo que te motive"], ["nochei", "Buenas noches", "Para cerrar el día"], ["consejero", "Tu consejero", "Te habla cuando fallas y cuando vas bien"]],
   POR() { const c = this.cfg(); return [["porTope", "Te pasas de un tope"], ["porDemas", "Gastas más de lo que puedes"], ["porSin", `Pasas ${c.sinAnotar} ${c.sinAnotar === 1 ? "día" : "días"} sin anotar`], ["porVencido", "Algo venció y tienes para pagarlo"], ["porBien", "Vas bien"]]; },
   cfg() { return { ...this.BASE, ...Almacen.leerMapa("avisosTel") }; },
@@ -19,7 +21,7 @@ const AvisosFono = {
   aqui() { return Almacen.leerMapa("avisosAqui"); },
   ponAqui(c) { Almacen.guardar("avisosAqui", { ...this.aqui(), ...c }); },
   estado() {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? "instala" : "nohay";
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return this.IOS && !navigator.standalone ? "instala" : "nohay";
     return Notification.permission === "denied" ? "no" : this.aqui().on && Notification.permission === "granted" ? "si" : "";
   },
 
@@ -39,7 +41,7 @@ const AvisosFono = {
   // ---------- Lo que el consejero te ha mandado ----------
   tema: null,
   diario() { return Almacen.leerLista("consejeroDijo").filter(e => !e.borrado).sort((a, b) => (b.dia + b.hora).localeCompare(a.dia + a.hora)); },
-  ponDiario(l) { // lo que sale de la lista queda marcado como borrado, para que no vuelva de otro aparato
+  ponDiario(l) { // lo que sale de la lista queda marcado, para que no vuelva de otro aparato
     const vivos = new Set(l.slice(0, 60).map(e => e.id)), ya = Almacen.ahora();
     Almacen.guardar("consejeroDijo", [...l.slice(0, 60), ...Almacen.leerLista("consejeroDijo").filter(e => !vivos.has(e.id)).map(e => (e.borrado ? e : { id: e.id, borrado: true, modificado: ya }))]); },
   cambia(id, x) { this.ponDiario(this.diario().map(e => (e.id === id ? { ...e, ...x, modificado: Almacen.ahora() } : e))); },
@@ -106,15 +108,34 @@ const AvisosFono = {
   ICO: { pago: ["luz", '<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>'], falta: ["mal", '<path d="M12 4 3.500 19h17z"/><path d="M12 10v4M12 16.500v.1"/>'],
     cobro: ["comida", '<path d="M12 4v15M6 13l6 6 6-6"/>'], copia: ["net", '<path d="M7 18.500a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.500 3.800 3.800 0 0 1-.5 7.500z"/>'], anotar: ["tel", '<path d="M5 19l1-4L16 5l3 3L9 18z"/>'],
     dia: ["", '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>'], nochei: ["", '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>'], consejero: ["", '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>'] },
+  // Los del menú de esta pantalla
+  ICO2: { habla: '<circle cx="12" cy="8.500" r="3.500"/><path d="M5 19.500a7 7 0 0 1 14 0"/>', horas: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>', lista: '<path d="M9 7h10M9 12h10M9 17h10M5 7v.1M5 12v.1M5 17v.1"/>' },
   CAMPANA: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/>',
-  ico(t) { return `<span class="af-ico af-${t}">${Piel.ic(this.ICO[t][1])}</span>`; },
+  ico(t) { return `<span class="af-ico af-${t}">${Piel.ic(this.ICO2[t] || this.ICO[t][1])}</span>`; },
   globo(a, tag = "div") { const t = this.cfg().montos ? a.texto : a.corto;
     return `<${tag} class="af-globo"${tag === "button" ? ' type="button" data-af-toca' : ""}><img src="${this.ICONO}" alt="" width="40" height="40"><span><b>${escapar(a.titulo)}</b><span>${escapar(t)}</span></span><time>${tag === "button" ? "ahora" : this.hora(a.hora)}</time></${tag}>`; },
   sw(id, nombre, nota, si, ic = "") { return `<label class="af-fila">${ic}<span><b>${nombre}</b>${nota ? `<small>${nota}</small>` : ""}</span><input type="checkbox" role="switch" data-af="${id}" ${si ? "checked" : ""}></label>`; },
   seg(id, ops, v, nombre) { return `<div class="af-seg" role="group" aria-label="${nombre}">${ops.map(o => `<button type="button" data-af-seg="${id}" data-v="${o[0]}" aria-pressed="${o[0] === v}">${o[1]}</button>`).join("")}</div>`; },
   mas(id, nombre, nota, v, min, max, paso = 1, ver = v) { return `<div class="af-fila"><span><b>${nombre}</b>${nota ? `<small>${nota}</small>` : ""}</span><div class="af-mas"><button type="button" data-af-mas="${id}" data-d="-${paso}" data-min="${min}" data-max="${max}" aria-label="Menos: ${nombre}" ${v <= min ? "disabled" : ""}>−</button><output>${ver}</output><button type="button" data-af-mas="${id}" data-d="${paso}" data-min="${min}" data-max="${max}" aria-label="Más: ${nombre}" ${v >= max ? "disabled" : ""}>+</button></div></div>`; },
   reloj(id, nombre, nota, v) { return `<label class="af-fila"><span><b>${nombre}</b>${nota ? `<small>${nota}</small>` : ""}</span><input type="time" data-af-hora="${id}" value="${v}"></label>`; },
-  pliega(id, nombre, valor, html) { return `<details class="af-pl" data-af-pl="${id}" ${this._abre.has(id) ? "open" : ""}><summary><span>${nombre}</span><b>${valor}</b></summary>${html}</details>`; },
+  // Un renglón que se abre: ícono, nombre y resumen. Con los avisos apagados se puede abrir y leer, pero no cambiar
+  pliega(id, ic, nombre, resumen, html, libre = false) { return `<details class="af-pl" data-af-pl="${id}" ${this._abre.has(id) ? "open" : ""}><summary>${this.ico(ic)}<span><b>${nombre}</b><small>${resumen}</small></span></summary><div class="af-den ${libre || this._on ? "" : "af-off"}" ${libre || this._on ? "" : "inert"}>${html}</div></details>`; },
+  // Abre o cierra deslizando: lo de adentro se descubre al mismo ritmo que baja lo de abajo, así no se enciman los textos
+  desliza(d) {
+    const abre = this._mueve && this._mueve.d === d ? !this._mueve.abre : !d.open, id = d.dataset.afPl;
+    if (this._mueve) this._mueve.fin();
+    this._abre[abre ? "add" : "delete"](id); d.classList.toggle("af-cierra-ya", !abre);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !d.animate) { d.open = abre; d.classList.remove("af-cierra-ya"); return; }
+    d.open = true;
+    const den = d.lastElementChild, h = den.offsetHeight, card = d.closest(".tarjeta"), sig = e => { const l = []; while ((e = e.nextElementSibling)) l.push(e); return l; };
+    const o = { duration: Math.min(520, 340 + h / 5), easing: "cubic-bezier(.4,.05,.2,1)", fill: "both" }, va = (e, k) => e.animate(abre ? k : [...k].reverse(), o);
+    const l = [va(den, [{ clipPath: `inset(0 0 ${h}px 0)` }, { clipPath: "inset(0)" }]), va(card, [{ clipPath: `inset(0 0 ${h}px 0 round 28px)` }, { clipPath: "inset(0 round 28px)" }]),
+      ...[...sig(d), ...sig(card), ...sig(card.parentElement)].map(e => va(e, [{ transform: `translateY(${-h}px)` }, { transform: "none" }]))];
+    const m = this._mueve = { d, abre, fin: () => { if (this._mueve !== m) return; this._mueve = null; d.open = abre; d.classList.remove("af-cierra-ya"); l.forEach(x => x.cancel()); } };
+    l[0].onfinish = m.fin;
+    // Primero se dibuja quieto y luego se mueve: si no, el iPhone pierde los primeros cuadros y pega un brinco
+    l.forEach(x => x.pause()); requestAnimationFrame(() => requestAnimationFrame(() => { if (this._mueve === m) l.forEach(x => x.play()); }));
+  },
   _abre: new Set(), _sit: "dia", _i: 0,
   SIT: [["dia", "Buenos días"], ["noche", "Buenas noches"], ["tope", "Pasaste un tope"], ["demas", "Gastaste de más"], ["sinanotar", "Sin anotar"], ["vencido", "Pago vencido"], ["bien", "Vas bien"], ["mejoro", "Le hiciste caso"]],
   prueba() { const c = this.cfg(), e = this.esc(), d = { tope: { c: "Bebidas", x: dinero(12 * e) }, demas: { x: dinero(25 * e) }, sinanotar: { k: c.sinAnotar }, vencido: { p: "Luz", x: dinero(40 * e) }, bien: { k: 7 }, mejoro: { c: "Bebidas", f: this.dia(Jornadas.sumarDias(hoy(), -6)) } }[this._sit];
@@ -122,41 +143,50 @@ const AvisosFono = {
   pintar() {
     const c = this.cfg(), est = this.estado(), on = est === "si", caja = $("af-cuerpo"), ae = document.activeElement, foco = ae && caja.contains(ae) ? [...ae.attributes].filter(a => a.name.startsWith("data-") && a.name !== "data-min" && a.name !== "data-max").map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join("") : ""; let l = [], mal = false;
     try { l = this.lista(14); } catch (e) { mal = true; console.error(e); }
-    this._l = l; const p = l[0], H = h => this.hora(h), sig = (n, u) => `${n} ${n === 1 ? u : u + "s"}`;
-    const arriba = est === "instala" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp">Ábrela desde tu pantalla de inicio</h2><p class="af-nota">El iPhone solo deja avisar a las apps instaladas. En Safari toca <b>Compartir → Agregar a inicio</b> y entra desde ese ícono.</p>`
-      : est === "nohay" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp">Este aparato no puede avisarte</h2><p class="af-nota">En iPhone hace falta iOS 16.4 o más nuevo.</p>`
-      : est === "no" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp af-falta-t">El iPhone no deja avisarte</h2>
-        <p class="af-nota">Actívalas en <b>Ajustes → Notificaciones → ${this.app}</b> y vuelve aquí.</p><button type="button" class="af-b" data-af-ya>Ya las activé</button>`
+    if (this._mueve) this._mueve.fin();
+    this._l = l; this._on = on; const p = l[0], H = h => this.hora(h), sig = (n, u) => `${n} ${n === 1 ? u : u + "s"}`;
+    const arriba = est === "instala" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp">Ábrela desde tu pantalla de inicio</h2><p class="af-nota">El iPhone solo deja avisar a las apps instaladas. En Safari toca <b>Compartir → Agregar a Inicio</b> y entra desde ese ícono.</p>`
+      : est === "nohay" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp">Este aparato no puede avisarte</h2><p class="af-nota">${this.IOS ? "Hace falta iOS 16.4 o más nuevo." : "Ábrela en Chrome, instálala en tu pantalla de inicio y entra desde ahí."}</p>`
+      : est === "no" ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp af-falta-t">Tu teléfono no deja avisarte</h2>
+        <p class="af-nota">${this.IOS ? "Actívalas en <b>Ajustes → Notificaciones → Mi dinero</b>" : "Permite las notificaciones de Mi dinero en los ajustes de tu teléfono"} y vuelve aquí.</p><button type="button" class="af-b" data-af-ya>Ya las activé</button>`
       : !on ? `<p class="af-ceja">Notificaciones</p><h2 class="af-resp">Están apagadas</h2><p class="af-nota">Te acompaño en el día y te aviso antes de que venza un pago, aunque no abras la app.</p>
         ${p ? this.globo(p) : ""}<button type="button" class="af-b" data-af-activa ${this._pide ? "disabled" : ""}>${this._pide ? "Activando…" : "Activar notificaciones"}</button>${this._err ? `<p class="af-nota af-mal" role="alert">${this._err}</p>` : ""}`
-      : mal ? `<p class="af-ceja">Próximo aviso</p><h2 class="af-resp">No pude calcularlo</h2><p class="af-nota">Revisa <b>Cobro y presupuesto</b> y vuelve a entrar.</p>`
+      : mal ? `<p class="af-ceja">Próximo aviso</p><h2 class="af-resp">No pude calcularlo</h2><p class="af-nota">Revisa cómo cobras en <b>Cobro y presupuesto</b> y vuelve a entrar.</p>`
       : p ? `<p class="af-ceja">Próximo aviso</p><h2 class="af-resp">${this.cuando(p.dia)}, ${H(p.hora)}</h2>${this.globo(p)}${this._sin ? `<p class="af-nota af-mal" role="status">No pude guardar las horas. Lo intento otra vez cuando haya internet.</p>` : ""}<button type="button" class="af-b af-b2" data-af-ver="0">Ver cómo se verá</button>`
       : `<p class="af-ceja">Próximo aviso</p><h2 class="af-resp">Nada en 14 días</h2><p class="af-nota">${[...this.DINERO(), ...this.CONTIGO].some(t => c[t[0]]) ? "No hay nada cerca." : "Tienes todos los avisos apagados. Prende alguno abajo."}</p>`;
     const pr = this.prueba(), filas = l.map((a, i) => [a, i]).filter(x => !x[0].diario), diarios = ["dia", "nochei"].filter(t => c[t]).map(t => [t, l.findIndex(a => a.tipo === t)]).filter(x => x[1] >= 0);
     const fila = (a, i, t, s, em) => `<button type="button" class="af-fila af-ir" data-af-ver="${i}">${this.ico(a.con || a.tipo)}<span><b>${escapar(t)}</b><small>${escapar(s)}</small><em>${em}</em></span></button>`;
-    const sws = l => `<section class="tarjeta af-filas">${l.map(t => this.sw(t[0], t[1], t[2], c[t[0]], this.ico(t[0]))).join("")}</section>`;
+    const sws = l => l.map(t => this.sw(t[0], t[1], t[2], c[t[0]], this.ico(t[0]))).join(""), sub = x => `<h3 class="af-sub">${x}</h3>`;
+    const din = this.DINERO(), [bd, bn, cj] = this.CONTIGO, cada = { poco: "Cada 3 días como mucho", normal: "Uno al día como mucho", mucho: "Hasta dos al día" }[c.frec], duras = c.malas && c.tono !== "suave";
+    const res = {
+      dinero: `${din.filter(x => c[x[0]]).length} de ${din.length} prendidos`,
+      saludos: c.dia && c.nochei ? "Mañana y noche" : c.dia ? "Solo en la mañana" : c.nochei ? "Solo en la noche" : "Apagados",
+      consejero: c.consejero ? cada : "Apagado",
+      habla: { suave: "Suave", directo: "Directo", duro: "Sin pelos" }[c.tono] + (c.dominicano ? ", dominicano" : "") + (duras ? ", con malas palabras" : ""),
+      horas: `${H(c.hora)} y ${H(c.noche)}, hasta ${c.maximo} al día`
+    };
     caja.innerHTML = `<section class="tarjeta af-top">${arriba}</section>
-      <div class="${on ? "" : "af-off"}" ${on ? "" : "inert"}>
-      <h2 class="af-h">Tu dinero</h2>${sws(this.DINERO())}
-      <h2 class="af-h">Contigo</h2>${sws(this.CONTIGO)}
-      <h2 class="af-h">Cómo te habla</h2><section class="tarjeta af-filas">
-        <label class="af-fila"><span><b>Tu nombre</b></span><input type="text" data-af-txt="nombre" value="${escapar(c.nombre)}" maxlength="20" autocomplete="off" placeholder="Sin nombre"></label>
+      <div>
+      <h2 class="af-h">Tus avisos</h2><section class="tarjeta af-filas">
+        ${this.pliega("dinero", "pago", "Pagos y dinero", res.dinero, sws(din) + sub("Con cuánto tiempo") + this.mas("antesPago", "Días antes de un pago", "", c.antesPago, 1, 7) + this.mas("antesFalta", "Días antes de que falte", "", c.antesFalta, 1, 21) + (this.rinde ? this.mas("cadaCopia", "Días sin respaldo", "", c.cadaCopia, 1, 30) : ""))}
+        ${this.pliega("saludos", "dia", "Saludos", res.saludos, sws([bd, bn]))}
+        ${this.pliega("consejero", "consejero", "Tu consejero", res.consejero, this.sw("consejero", "Que te hable", cj[2], c.consejero)
+          + `<div class="af-fila af-col"><b>Cada cuánto</b>${this.seg("frec", [["poco", "Poco"], ["normal", "Normal"], ["mucho", "Mucho"]], c.frec, "Frecuencia del consejero")}<small>${cada}</small></div>`
+          + sub("Por qué te habla") + this.POR().map(x => this.sw(x[0], x[1], "", c[x[0]])).join("") + this.mas("sinAnotar", "Días sin anotar", "", c.sinAnotar, 1, 7) + this.mas("minimo", "Gasto mínimo para hablarte", "Por menos de esto no te dice nada", c.minimo, 5, 100, 5, dineroCorto(c.minimo * this.esc()))
+          + sub("Lo que recuerda") + this.sw("recuerda", "Recordar lo que te dijo", "Sigue la conversación y lo guarda en Tu consejero, Sobre ti", c.recuerda) + (c.recuerda ? this.mas("repite", "Días sin repetir lo mismo", "Salvo que haya empeorado", c.repite, 1, 30) : ""))}
+        ${this.pliega("habla", "habla", "Cómo te habla", res.habla, `<label class="af-fila"><span><b>Tu nombre</b></span><input type="text" data-af-txt="nombre" value="${escapar(c.nombre)}" maxlength="20" autocomplete="off" placeholder="Sin nombre"></label>
         <div class="af-fila af-col"><b>Tono</b>${this.seg("tono", [["suave", "Suave"], ["directo", "Directo"], ["duro", "Sin pelos"]], c.tono, "Tono")}</div>
         ${this.sw("dominicano", "Hablar dominicano", "", c.dominicano)}
-        <label class="af-fila ${c.tono === "suave" ? "af-no" : ""}"><span><b>Malas palabras</b><small>${c.tono === "suave" ? "No van con el tono suave" : "Se leen con el teléfono bloqueado"}</small></span><input type="checkbox" role="switch" data-af="malas" ${c.malas && c.tono !== "suave" ? "checked" : ""} ${c.tono === "suave" ? "disabled" : ""}></label>
+        <label class="af-fila ${c.tono === "suave" ? "af-no" : ""}"><span><b>Malas palabras</b><small>${c.tono === "suave" ? "No van con el tono suave" : "Se leen con el teléfono bloqueado"}</small></span><input type="checkbox" role="switch" data-af="malas" ${duras ? "checked" : ""} ${c.tono === "suave" ? "disabled" : ""}></label>
         <div class="af-fila af-col"><b>Óyelo</b><div class="af-chips" role="group" aria-label="Situación">${this.SIT.map(s => `<button type="button" data-af-sit="${s[0]}" aria-pressed="${s[0] === this._sit}">${s[1]}</button>`).join("")}</div>${this.globo(pr)}
-          <div class="af-dos"><button type="button" class="af-b af-b2" data-af-otra>Otra frase</button><button type="button" class="af-b af-b2" data-af-manda>Mándamelo</button></div><small>${this._mandado || "Ejemplo con montos inventados"}</small></div></section>
-      <h2 class="af-h">Ajustes</h2><section class="tarjeta af-filas">
-        ${this.pliega("horas", "Horas", `${H(c.hora)} y ${H(c.noche)}`, this.reloj("hora", "Mañana", "Buenos días, pagos y cobros", c.hora) + this.reloj("noche", "Noche", "Buenas noches y anotar", c.noche) + this.reloj("consejo", "Consejero", c.frec === "mucho" ? "El segundo, 4 horas después" : "", c.consejo) + this.sw("callar", "Horas de silencio", "El consejero espera; lo demás llega a la hora que pusiste", c.callar) + (c.callar ? this.reloj("desde", "Desde", "", c.desde) + this.reloj("hasta", "Hasta", "", c.hasta) : ""))}
-        ${this.pliega("cuanto", "Cuántos avisos", `${c.maximo} al día`, this.mas("maximo", "Máximo al día", "Los pagos y lo que falte no cuentan: siempre llegan", c.maximo, 1, 6) + `<div class="af-fila af-col"><b>El consejero</b>${this.seg("frec", [["poco", "Poco"], ["normal", "Normal"], ["mucho", "Mucho"]], c.frec, "Frecuencia del consejero")}<small>${{ poco: "Cada 3 días como mucho", normal: "Uno al día como mucho", mucho: "Hasta dos al día" }[c.frec]}</small></div>` + this.sw("juntar", "Juntar en un solo aviso", "Los buenos días traen los pagos de ese día", c.juntar))}
-        ${this.pliega("antes", "Con cuánto tiempo", sig(c.antesPago, "día"), this.mas("antesPago", "Días antes de un pago", "", c.antesPago, 1, 7) + this.mas("antesFalta", "Días antes de que falte", "", c.antesFalta, 1, 21) + (this.rinde ? this.mas("cadaCopia", "Días sin respaldo", "", c.cadaCopia, 1, 30) : ""))}
-        ${this.pliega("por", "Por qué te habla el consejero", `${this.POR().filter(x => c[x[0]]).length} de 5`, this.POR().map(x => this.sw(x[0], x[1], "", c[x[0]])).join("") + this.mas("sinAnotar", "Días sin anotar", "", c.sinAnotar, 1, 7) + this.mas("minimo", "Gasto mínimo para hablarte", "Por menos de esto no te dice nada", c.minimo, 5, 100, 5, dineroCorto(c.minimo * this.esc())))}
-        ${this.pliega("memoria", "Lo que recuerda", c.recuerda ? "Prendido" : "Apagado", this.sw("recuerda", "Recordar lo que te dijo", "Sigue la conversación y lo guarda en Tu consejero, Sobre ti", c.recuerda) + (c.recuerda ? this.mas("repite", "Días sin repetir lo mismo", "Salvo que haya empeorado", c.repite, 1, 30) : ""))}
-        ${this.sw("montos", "Mostrar montos", c.montos ? "Se leen con el teléfono bloqueado" : "Solo dice que hay algo que ver", c.montos)}
-        <div class="af-fila af-col"><b>Pausa</b>${this.seg("pausa", [["", "No"], ["0", "Hoy"], ["2", "3 días"], ["6", "7 días"]], !c.pausa || c.pausa < hoy() ? "" : String(Math.min(6, Math.max(0, this.nro(c.pausa) - this.nro(hoy())))), "Pausa")}<small>${c.pausa && c.pausa >= hoy() ? `Hasta el ${this.dia(c.pausa)}. Lo de tu dinero sigue llegando.` : "Lo de tu dinero sigue llegando."}</small></div></section>
-      ${on && l.length ? `<h2 class="af-h">Próximos 14 días</h2><section class="tarjeta af-filas">${diarios.map(([t, i]) => fila({ tipo: t }, i, t === "dia" ? "Buenos días" : "Buenas noches", t === "dia" ? "Con una frase distinta" : c.anotar ? "Y te recuerda anotar si no lo hiciste" : "Con una frase distinta", `${t === "dia" ? "Cada mañana" : "Cada noche"}, ${H(l[i].hora)}`)).join("")}
+          <div class="af-dos"><button type="button" class="af-b af-b2" data-af-otra>Otra frase</button><button type="button" class="af-b af-b2" data-af-manda>Mándamelo</button></div><small>${this._mandado || "Ejemplo con montos inventados"}</small></div>`)}
+        ${this.pliega("horas", "horas", "Horas y límites", res.horas, this.reloj("hora", "Mañana", "Buenos días, pagos y cobros", c.hora) + this.reloj("noche", "Noche", "Buenas noches y anotar", c.noche) + this.reloj("consejo", "Consejero", c.frec === "mucho" ? "El segundo, 4 horas después" : "", c.consejo) + this.sw("callar", "Horas de silencio", "El consejero espera; lo demás llega a la hora que pusiste", c.callar) + (c.callar ? this.reloj("desde", "Desde", "", c.desde) + this.reloj("hasta", "Hasta", "", c.hasta) : "")
+          + sub("Límites") + this.mas("maximo", "Máximo al día", "Los pagos y lo que falte no cuentan: siempre llegan", c.maximo, 1, 6) + this.sw("juntar", "Juntar en un solo aviso", "Los buenos días traen los pagos de ese día", c.juntar) + this.sw("montos", "Mostrar montos", c.montos ? "Se leen con el teléfono bloqueado" : "Solo dice que hay algo que ver", c.montos))}
+      </section>
+      <section class="tarjeta af-filas af-sola ${on ? "" : "af-off"}" ${on ? "" : "inert"}><div class="af-fila af-col"><b>Pausa</b>${this.seg("pausa", [["", "No"], ["0", "Hoy"], ["2", "3 días"], ["6", "7 días"]], !c.pausa || c.pausa < hoy() ? "" : String(Math.min(6, Math.max(0, this.nro(c.pausa) - this.nro(hoy())))), "Pausa")}<small>${c.pausa && c.pausa >= hoy() ? `Hasta el ${this.dia(c.pausa)}. Lo de tu dinero sigue llegando.` : "Lo de tu dinero sigue llegando."}</small></div></section>
+      ${on && l.length ? `<section class="tarjeta af-filas af-sola">${this.pliega("proximos", "lista", "Próximos 14 días", "Qué te va a llegar y cuándo", `${diarios.map(([t, i]) => fila({ tipo: t }, i, t === "dia" ? "Buenos días" : "Buenas noches", t === "dia" ? "Con una frase distinta" : c.anotar ? "Y te recuerda anotar si no lo hiciste" : "Con una frase distinta", `${t === "dia" ? "Cada mañana" : "Cada noche"}, ${H(l[i].hora)}`)).join("")}
         ${!c.nochei && c.anotar ? fila({ tipo: "anotar" }, "n", "Anota tus gastos", "Solo si no anotaste nada", `Cada noche, ${H(c.noche)}`) : ""}
-        ${filas.map(([a, i]) => a.plata ? fila(a, i, a.plata.map(x => x.titulo).join(" · "), c.montos ? a.plata.map(x => x.texto).join(" ") : a.plata[0].corto, `${this.cuando(a.dia)}, ${H(a.hora)}, con los buenos días`) : fila(a, i, a.tipo === "consejero" ? "Tu consejero" : a.titulo, c.montos ? a.texto : a.corto, `${this.cuando(a.dia)}, ${H(a.hora)}${a.si ? `. ${a.si}` : ""}`)).join("")}</section>` : ""}${on ? `<button type="button" class="af-b af-b2 af-apaga" data-af-apaga>Apagar en este teléfono</button>` : ""}</div>
+        ${filas.map(([a, i]) => a.plata ? fila(a, i, a.plata.map(x => x.titulo).join(" · "), c.montos ? a.plata.map(x => x.texto).join(" ") : a.plata[0].corto, `${this.cuando(a.dia)}, ${H(a.hora)}, con los buenos días`) : fila(a, i, a.tipo === "consejero" ? "Tu consejero" : a.titulo, c.montos ? a.texto : a.corto, `${this.cuando(a.dia)}, ${H(a.hora)}${a.si ? `. ${a.si}` : ""}`)).join("")}`)}</section>` : ""}${on ? `<button type="button" class="af-b af-b2 af-apaga" data-af-apaga>Apagar en este teléfono</button>` : ""}</div>
       <details class="tarjeta af-priv"><summary>Qué sale de tu teléfono</summary><ul><li><b>Sale:</b> las horas en que hay que despertar la app y la dirección de avisos de este teléfono.</li><li><b>No sale:</b> tu nombre, montos, pagos ni deudas.</li><li>Las guarda un servidor de avisos en Cloudflare. Se borran si apagas las notificaciones o pasan 60 días sin abrir la app.</li><li>A esa hora llega una señal vacía y tu teléfono escribe el aviso. Las frases ya vienen en la app.</li><li>Abre la app de vez en cuando: los avisos usan lo último que guardaste.</li></ul></details>`;
     if (foco) { const x = caja.querySelector(foco); if (x) x.focus({ preventScroll: true }); }
   },
@@ -224,7 +254,7 @@ const AvisosFono = {
   },
   async manda() {
     const p = this.prueba(), t = Date.now() + 10000, d = new Date(t); this._prueba = { id: "prueba-" + t, t, titulo: p.titulo, texto: this.cfg().montos ? p.texto : p.corto, a: { ...p, t, hora: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` } };
-    this._mandado = "Te llega en unos 10 segundos. Bloquea el teléfono."; this.pintar(); await this.enviar(); if (this._sin) { this._mandado = "No se pudo mandar. Revisa tu internet."; this.pintar(); }
+    this._mandado = "Te llega en unos 10 segundos. Bloquea el teléfono. Si no lo ves, revisa si tienes puesto un modo de concentración o No molestar."; this.pintar(); await this.enviar(); if (this._sin) { this._mandado = "No se pudo mandar. Revisa tu internet."; this.pintar(); }
   },
   bloqueo(a) {
     const [h, m] = a.hora.split(":").map(Number);
@@ -296,7 +326,7 @@ const AvisosFono = {
       else if ((x = t("[data-af-mas]"))) { const k = x.dataset; this.pon({ [k.afMas]: Math.min(+k.max, Math.max(+k.min, this.cfg()[k.afMas] + +k.d)) }); }
       else if ((x = t("[data-af-sit]"))) { this._sit = x.dataset.afSit; this._mandado = ""; const s = document.querySelector(".af-chips").scrollLeft; this.pintar(); document.querySelector(".af-chips").scrollLeft = s; }
       else if (t("[data-af-otra]")) { this._i++; this._mandado = ""; const s = document.querySelector(".af-chips").scrollLeft; this.pintar(); document.querySelector(".af-chips").scrollLeft = s; } });
-    document.addEventListener("toggle", e => { const k = e.target.dataset && e.target.dataset.afPl; if (k) this._abre[e.target.open ? "add" : "delete"](k); }, true);
+    document.addEventListener("click", e => { const s = e.target.closest(".af-pl > summary"); if (s) { e.preventDefault(); this.desliza(s.parentElement); } });
     document.addEventListener("change", e => { const a = e.target.dataset; if (a.af) this.pon({ [a.af]: e.target.checked }); else if (a.afTxt) this.pon({ [a.afTxt]: e.target.value.trim() }); else if (a.afHora && e.target.value) this.pon({ [a.afHora]: e.target.value }); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("af-capa")) this.quita(); });
     ["movimientos-cambiaron", "jornadas-cambiaron"].forEach(n => window.addEventListener(n, () => this.pronto()));
