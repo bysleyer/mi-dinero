@@ -192,14 +192,14 @@ const Prestamo = {
         ${s.para === "renta" ? `<li><span>Renta atrasada en cero</span><span>${f(r.deudas.sin.rentaCero)} → <strong>${f(r.deudas.con.rentaCero)}</strong></span></li>` : ""}
       </ul>
       <p class="estado">Las fechas son las primeras en que puedes pagar sin quedarte más corto que si no lo pidieras (sin días nuevos bajo cero).
-        Solo es una simulación: no se registró nada.</p>
+        Solo es una simulación: no se anotó nada.</p>
       ${r.completo || r.partes ? `
         <div class="campo"><label for="ps-acepto-como">Si lo aceptas, ¿cómo lo pagarías?</label>
           <select id="ps-acepto-como">
             ${r.completo ? `<option value="completo">Completo el ${Futuro.diaCorto(r.completo)}</option>` : ""}
             ${r.partes ? `<option value="partes">${dinero(r.partes.X)} por semana (${r.partes.pagos} pagos)</option>` : ""}
           </select></div>
-        <button id="ps-acepte" class="boton-chico lleno">Lo acepté: agregarlo a mis deudas</button>` : ""}
+        <button id="ps-acepte" class="boton-chico lleno">Lo acepté: agregarlo a Debo</button>` : ""}
       <p class="ayuda">Es una estimación. Acuerda bien con quien te presta cuándo y cómo se lo devuelves.</p>`;
   },
 
@@ -214,7 +214,7 @@ const Prestamo = {
       : { deudaId: d.id, monto: r.partes.X, frecuencia: "semanal", desde: r.partes.desde, hasta: r.partes.hasta });
     Datos.recargar();
     window.dispatchEvent(new Event("movimientos-cambiaron"));
-    $("ps-resultado").innerHTML += `<p class="mensaje-sobrante positivo">Agregado a Mis deudas con su plan de pagos.
+    $("ps-resultado").innerHTML += `<p class="mensaje-sobrante positivo">Agregado a Debo con su plan de pagos.
       Cuando recibas el dinero, regístralo en "Me pagaron" → "Otro ingreso".</p>`;
     $("ps-acepte").disabled = true;
   },
@@ -257,11 +257,11 @@ const Prestamo = {
         ${fila("Sobrante semanal", Futuro.plata(sobrante), `${Futuro.plata(sobrante - s.pago)}`)}
         ${fila(`Saldo más bajo del mes (${titulo})`, `${Futuro.plata(elegido.sin.bajo.saldo)} · ${Futuro.diaCorto(elegido.sin.bajo.fecha)}`, `${Futuro.plata(elegido.con.bajo.saldo)} · ${Futuro.diaCorto(elegido.con.bajo.fecha)}`)}
         ${fila("Renta atrasada en cero", f(rSin), f(rCon))}
-        ${fila(`Colchón en ${dinero(Plan.metaColchon())}`, f(elegido.sin.deudas.colchonLleno), f(elegido.con.deudas.colchonLleno))}
+        ${fila(`Emergencias en ${dinero(Plan.metaColchon())}`, f(elegido.sin.deudas.colchonLleno), f(elegido.con.deudas.colchonLleno))}
         ${fila("Préstamo del amigo en cero", f(elegido.sin.deudas.amigoCero), f(elegido.con.deudas.amigoCero))}
         ${fila('Semanas en rojo si cobras "Menos"', menos.sin.rojo, menos.con.rojo)}
       </ul>
-      <p class="estado">Escenario: ${titulo}. Total a devolver ${dinero(s.total)} en ${s.semanas} pagos (${s.dia}). Solo es una simulación: no se registró nada.</p>
+      <p class="estado">Escenario: ${titulo}. Total a devolver ${dinero(s.total)} en ${s.semanas} pagos (${s.dia}). Solo es una simulación: no se anotó nada.</p>
       <p class="ayuda">Es una estimación. Revisa bien las condiciones y qué pasa si te atrasas antes de aceptar.</p>
       <button id="ps-guardar" class="boton-chico">Guardar simulación</button>`;
   },

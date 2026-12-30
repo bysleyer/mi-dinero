@@ -45,7 +45,7 @@ const Mensajes = {
         const l = [];
         if (d.rentaCero) l.push(d.rentaCero === "ya" ? "La renta atrasada ya está en cero." : `La renta atrasada queda en cero el ${f(d.rentaCero)}.`);
         if (d.amigoCero) l.push(`Lo del amigo queda en cero el ${f(d.amigoCero)}.`);
-        return { texto: l.length ? l.join(" ") + " Es un estimado: cambia con lo que gastes y cobres." : "Con lo que hay hoy, la app no ve cuándo quedan en cero. Revisa Mis deudas." };
+        return { texto: l.length ? l.join(" ") + " Es un estimado: cambia con lo que gastes y cobres." : "Con lo que hay hoy, la app no ve cuándo quedan en cero. Revisa Debo." };
       }
       // 4) "¿qué vence?"
       if (/\bvence/.test(q) || /(que|cuales) (tengo que|debo) pagar/.test(q)) {
@@ -98,7 +98,7 @@ const Mensajes = {
     if (this._movsDeHoy().length) return null;
     const h = Patrones.horaHabitual();
     if (h == null || ahora.getHours() < h + 1 || ahora.getHours() >= 22) return null; // pasó su hora (y no es de madrugada ya tarde)
-    return `Hoy todavía no registras nada. Sueles hacerlo hacia las ${this._hora(h)} Anota lo que llevas.`;
+    return `Hoy todavía no anotas nada. Sueles hacerlo hacia las ${this._hora(h)} Anota lo que llevas.`;
   },
 
   _libre(ahora) {
@@ -118,6 +118,6 @@ const Mensajes = {
     const dias = new Set(Almacen.leerMovimientos().filter(m => ["gasto", "ingreso", "pagoDeuda", "pagoTarjeta"].includes(m.tipo)).map(m => m.fecha));
     let n = 0, f = dias.has(hoy()) ? hoy() : Jornadas.sumarDias(hoy(), -1);
     while (dias.has(f) && n < 365) { n++; f = Jornadas.sumarDias(f, -1); }
-    return n >= 3 ? `Llevas ${n} días seguidos registrando. Sigue así.` : null;
+    return n >= 3 ? `Llevas ${n} días seguidos anotando. Sigue así.` : null;
   }
 };

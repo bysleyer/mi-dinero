@@ -563,7 +563,7 @@ const Planeados = {
 
   async borrar(id) {
     const g = Almacen.leerPlaneados().find(x => x.id === id);
-    if (!g || !(await preguntar(`¿Borrar "${g.nombre}"?\nSi ya registraste la compra, ese gasto se queda.`, "Sí, borrar"))) return;
+    if (!g || !(await preguntar(`¿Borrar "${g.nombre}"?\nSi ya anotaste la compra, ese gasto se queda.`, "Sí, borrar"))) return;
     Almacen.borrarPlaneado(id);
     this.alCambiar("Borrado");
   },
@@ -645,7 +645,7 @@ const Planeados = {
 
   cabezaTemporal(g, m = null) {
     return `
-      <p class="estado">Solo para ver: no se guarda ni se registra nada.</p>
+      <p class="estado">Solo para ver: no se guarda ni se anota nada.</p>
       <div class="ps-dos">
         <div class="campo"><label for="pc-t-monto">¿Cuánto?</label>
           <input id="pc-t-monto" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${g.monto > 0 ? g.monto : ""}"></div>
@@ -809,7 +809,7 @@ const Planeados = {
       <h3 class="pc-sub">Fechas que se corren</h3>
       <ul class="pc-cambian">
         <li>${this.textoCorre(e.corre.renta, "Renta atrasada en cero")}</li>
-        <li>${this.textoCorre(e.corre.colchon, `Colchón en ${dinero(Plan.metaColchon())}`)}</li>
+        <li>${this.textoCorre(e.corre.colchon, `Emergencias en ${dinero(Plan.metaColchon())}`)}</li>
         <li>${this.textoCorre(e.corre.amigo, "Préstamo del amigo en cero")}</li>
       </ul>
       <p class="ayuda">Es una estimación, no una orden.</p>
@@ -875,10 +875,10 @@ const Planeados = {
     if (c > 0) {
       if (m.pr.protegido) {
         const m2 = this.motor(g, { proteger: false });
-        ops.push({ titulo: "Usar el colchón", detalle: `Tienes ${dinero(c)} en el colchón.`, color: this.evaluar(m2, dia, monto).color,
+        ops.push({ titulo: "Usar lo de emergencias", detalle: `Tienes ${dinero(c)} en emergencias.`, color: this.evaluar(m2, dia, monto).color,
                    cabe: this.caben(m2, dia), boton: `data-usar-colchon` });
       } else {
-        ops.push({ titulo: "Usar el colchón", detalle: `Tu colchón de ${dinero(c)} ya está contado en tu dinero (puedes usarlo).`, color: e.color });
+        ops.push({ titulo: "Usar lo de emergencias", detalle: `Tus ${dinero(c)} de emergencias ya están contados en tu dinero (puedes usarlos).`, color: e.color });
       }
     }
 
@@ -954,7 +954,7 @@ const Planeados = {
       <ul class="pc-cambian">
         <li>Saldo más bajo del mes: ${this.plata(minCon.saldo)} · ${this.textoDia(minCon.fecha)}</li>
         <li>${this.textoCorre(corre.renta, "Renta atrasada en cero")}</li>
-        <li>${this.textoCorre(corre.colchon, `Colchón en ${dinero(Plan.metaColchon())}`)}</li>
+        <li>${this.textoCorre(corre.colchon, `Emergencias en ${dinero(Plan.metaColchon())}`)}</li>
         <li>${this.textoCorre(corre.amigo, "Préstamo del amigo en cero")}</li>
       </ul>
       ${despuesLimite ? `<p class="aviso-movido">Una parte queda después de la fecha límite.</p>` : ""}

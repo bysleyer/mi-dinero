@@ -143,7 +143,7 @@ const Mover = {
         ${fila("Saldo más bajo (30 días)", bajo(A.bajo), bajo(D.bajo), D.bajo.saldo < A.bajo.saldo - 0.005)}
         ${fila("Días bajo cero (30 días)", A.rojos, D.rojos, D.rojos > A.rojos)}
         ${fila("Renta atrasada en cero", f(A.rentaCero), f(D.rentaCero), tarde(A.rentaCero, D.rentaCero))}
-        ${fila(`Colchón en ${dinero(Plan.metaColchon())}`, f(A.colchon), f(D.colchon), tarde(A.colchon, D.colchon))}
+        ${fila(`Emergencias en ${dinero(Plan.metaColchon())}`, f(A.colchon), f(D.colchon), tarde(A.colchon, D.colchon))}
         ${fila("Préstamo del amigo en cero", f(A.amigo), f(D.amigo), tarde(A.amigo, D.amigo))}
       </ul>`;
   },

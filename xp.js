@@ -131,7 +131,7 @@ const Xp = {
       const dia = this.fechaLocal(m.creado);
       if (!dia || dia < desde) return;                       // solo lo registrado desde que se activó el XP
       if (m.tipo === "gasto") {
-        sumar(`registro:${dia}`, this.PUNTOS.registro, dia, "registro", "Registraste tus gastos");
+        sumar(`registro:${dia}`, this.PUNTOS.registro, dia, "registro", "Anotaste tus gastos");
         if (new Date(m.creado).getHours() < 6) p.flags.madrugador = true;   // logro secreto: antes de las 6 a. m.
       }
       const v = typeof m.vencimiento === "string" && m.vencimiento.match(/@(\d{4}-\d{2}-\d{2})/);
@@ -151,7 +151,7 @@ const Xp = {
     if (p.colchonVisto == null) p.colchonVisto = col;
     else if (col > p.colchonVisto + 0.004) {
       p.colchonAportes = (p.colchonAportes || 0) + 1;
-      sumar(`colchon:${this.lunesDe(hoy())}`, this.PUNTOS.colchon, hoy(), "colchon", "Aportaste a tu colchón");
+      sumar(`colchon:${this.lunesDe(hoy())}`, this.PUNTOS.colchon, hoy(), "colchon", "Guardaste para emergencias");
       if (col >= 500) p.flags.colchon500 = true;
       p.colchonVisto = col;
     } else if (col < p.colchonVisto - 0.004) p.colchonVisto = col;
@@ -229,7 +229,7 @@ const Xp = {
     $("xp-pg-faltan").textContent = `Te faltan ${e.faltan} XP para el nivel ${e.nivel + 1}. Llevas ${e.total} XP en total.`;
     const mision = (hecho, texto, pts) => `<li class="xp-mision${hecho ? " hecha" : ""}"><span class="xp-check" aria-hidden="true">${hecho ? "✓" : ""}</span><span>${texto}</span><b>+${pts}</b></li>`;
     $("xp-pg-misiones").innerHTML =
-      mision(e.hoy.registro, "Registra tus gastos de hoy", this.PUNTOS.registro) +
+      mision(e.hoy.registro, "Anota tus gastos de hoy", this.PUNTOS.registro) +
       mision(e.hoy.avisos, "Revisa tus avisos", this.PUNTOS.avisos);
     $("xp-pg-hoy").textContent = `Hoy: ${e.hoy.xp} de ${this.TOPE_DIARIO} XP posibles. Se reinicia a medianoche.`;
     if (typeof Logros !== "undefined") $("xp-pg-logros").textContent = `Ver los logros (${Logros.LISTA.filter(l => e.p.logros[l.id]).length} de ${Logros.LISTA.length})`;
@@ -244,7 +244,7 @@ const Xp = {
     }).join("");
     $("xp-pg-recientes").innerHTML = e.recientes.length
       ? e.recientes.map(r => `<li><span>${r.texto}<small>${this.textoFecha(r.fecha)}</small></span><b>+${r.xp}</b></li>`).join("")
-      : `<li class="xp-vacio">Todavía no hay XP. Registra un gasto hoy y empieza.</li>`;
+      : `<li class="xp-vacio">Todavía no hay XP. Anota un gasto hoy y empieza.</li>`;
   },
 
   aplicarTema(id, nivel) {

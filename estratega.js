@@ -65,17 +65,17 @@ const Estratega = {
   base() { const e = this.leer(), ops = Motor.decisiones(), o = ops.find(x => e.actual && x.id === e.actual.id) || this.camino(ops, e); return Motor.memo("base" + (o ? o.id : ""), () => Motor.calcular(o ? o.mod : {})); },
   lista(g) {
     const pr = this.base(), limpio = n => n.replace(/\s*\(.*/, ""), planeadas = pr.lineas.filter(l => l.id === "plandeuda" || (l.id === "tarjeta" && l.viejo > 0.005)).map(l => l.deudaId);
-    const falta = redondear(Plan.metaColchon() - Proyeccion.colchon()), C = falta > 0.005 ? [{ id: "colchon", nombre: "Colchón", monto: falta }] : [];
+    const falta = redondear(Plan.metaColchon() - Proyeccion.colchon()), C = falta > 0.005 ? [{ id: "colchon", nombre: "Emergencias", monto: falta }] : [];
     const D = Datos.todoLoQueDebes().filter(d => Datos.saldoReparto(d.id) > 0.005 && !planeadas.includes(d.id)).sort((a, b) => (a.prioridad ?? 99) - (b.prioridad ?? 99)).map(d => ({ id: d.id, nombre: limpio(d.nombre), monto: Datos.saldoReparto(d.id), deuda: true, luz: d.id === "deudaLuz" }));
     const hueco = Motor.hueco(), P = Almacen.leerPlaneados().filter(x => !Planeados.comprado(x) && !Planeados.repetido(x) && !(x.elegido && x.elegido.length)).map(x => ({ id: x.id, nombre: x.nombre, monto: x.monto, limite: x.fechaLimite, gusto: true }));
     const grande = P.filter(x => x.monto >= 500).sort((a, b) => b.monto - a.monto)[0], chicos = P.filter(x => x !== grande), G = grande ? [grande] : [], r = [];
     // Lo que se pasó al otro cheque ya está en la cuenta: aquí solo se dice cuándo queda pagado
     const S = (id, nombre, que, items) => r.push({ id, nombre, que, items: Motor.repartir(pr, items, g) });
-    S("deudas", "Deudas primero", "Colchón, luego lo que debes, y al final los gustos.", [...C, ...D, ...chicos, ...G]);
+    S("deudas", "Deudas primero", "Emergencias, luego lo que debes, y al final los gustos.", [...C, ...D, ...chicos, ...G]);
     if (grande) {
       const prim = D.filter(d => !d.luz), luego = D.filter(d => d.luz), cabe = m => { const i = Motor.repartir(pr, [...C, ...prim, ...chicos, { ...grande, monto: m }], g).pop(); return i.listo && i.listo <= grande.limite; };
       let tope = 0; for (let m = 50; m < grande.monto; m += 50) if (cabe(m)) tope = m; else break;
-      if (tope >= grande.monto / 3) S("dos", `Las dos cosas, con ${grande.nombre.toLowerCase()} de ${dineroCorto(tope)}`, "Colchón y a quien le debes; después, los gustos en su fecha con lo que quede.", [...C, ...prim, ...chicos, { ...grande, monto: tope }, ...luego]);
+      if (tope >= grande.monto / 3) S("dos", `Las dos cosas, con ${grande.nombre.toLowerCase()} de ${dineroCorto(tope)}`, "Emergencias y a quien le debes; después, los gustos en su fecha con lo que quede.", [...C, ...prim, ...chicos, { ...grande, monto: tope }, ...luego]);
       S("gustos", `${grande.nombre} completo primero`, "Primero tus metas; las deudas esperan.", [...chicos, ...G, ...C, ...D]);
       const llega = x => { const i = Motor.repartir(pr, [...chicos, ...G], x).pop(); return !!i.listo && i.listo <= grande.limite; };
       if (llega(0)) { let m = 0; while (m < 500 && llega(m + 5)) m += 5; r[r.length - 1].hasta = m; }
@@ -107,7 +107,7 @@ const Estratega = {
   armar() {
     const m = $("pantalla-consejero"), viejas = [...m.querySelectorAll("section.tarjeta")], sec = id => $(id).closest("section");
     m.querySelector(".pestanas").remove(); viejas.forEach(s => { s.removeAttribute("data-sec"); s.classList.remove("mx-cj"); s.hidden = false; });
-    m.insertAdjacentHTML("beforeend", `<div class="es-tabs" role="group" aria-label="Partes del consejero">${[["ahora", "Ahora"], ["estrategia", "Estrategia"], ["oficina", "Oficina"]].map(([k, t]) => `<button type="button" data-es-tab="${k}">${t}</button>`).join("")}</div><div id="es-ahora"><div id="es-ya"></div></div><div id="es-estrategia"></div><section id="es-oficina" class="tarjeta es es-of"></section>`);
+    m.insertAdjacentHTML("beforeend", `<div class="es-tabs" role="group" aria-label="Partes del consejero">${[["ahora", "Ahora"], ["estrategia", "Estrategia"], ["oficina", "Sobre ti"]].map(([k, t]) => `<button type="button" data-es-tab="${k}">${t}</button>`).join("")}</div><div id="es-ahora"><div id="es-ya"></div></div><div id="es-estrategia"></div><section id="es-oficina" class="tarjeta es es-of"></section>`);
     const h = sec("cj-pregunta"); h.classList.add("es"); $("es-ahora").append(h);
     h.querySelector("h2").textContent = "Habla con él"; h.querySelector(".ayuda").textContent = "Lo simple te lo contesta la app. Lo demás se abre en tu app de Claude con tus cuentas ya escritas: tú decides si lo envías.";
     h.querySelector(".ayuda").insertAdjacentHTML("afterend", '<div id="es-ideas" class="es-ideas"></div>'); $("cj-preguntar").className = "es-bot"; $("cj-pregunta").placeholder = "Escríbele…";
@@ -140,7 +140,7 @@ const Estratega = {
       else this.oficina();
     } catch (x) {
       console.error(x);
-      const d = { ahora: "es-ya", estrategia: "es-estrategia" }[this.tab]; if (d) $(d).innerHTML = '<section class="tarjeta es"><h2>No pude hacer la cuenta</h2><p class="g">Tus datos están bien. Revisa que tu cheque y tus deudas estén completos en Datos fijos.</p><button type="button" class="es-bot" data-es-tab="' + this.tab + '">Probar otra vez</button></section>';
+      const d = { ahora: "es-ya", estrategia: "es-estrategia" }[this.tab]; if (d) $(d).innerHTML = '<section class="tarjeta es"><h2>No pude hacer la cuenta</h2><p class="g">Tus datos están bien. Revisa que tu cheque y tus deudas estén completos en Cobro y presupuesto.</p><button type="button" class="es-bot" data-es-tab="' + this.tab + '">Probar otra vez</button></section>';
     }
   },
 

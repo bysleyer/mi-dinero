@@ -201,7 +201,7 @@ const Acuerdo = {
         </div>
         ${x.faltan > 0 ? `<p class="error ac-falta">Aquí no alcanza: faltan ${dinero(x.faltan)}</p>` : ""}
       </li>`).join("");
-    $("ac-cuenta").textContent = `Escenario: ${r.escenario}. Cheques y gastos con la misma cuenta de Mi futuro; la renta se paga solo con los tramos. Solo es una simulación: no se registró nada.`;
+    $("ac-cuenta").textContent = `Escenario: ${r.escenario}. Cheques y gastos con la misma cuenta de Futuro; la renta se paga solo con los tramos. Solo es una simulación: no se anotó nada.`;
   },
 
   iniciar() {

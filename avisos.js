@@ -36,11 +36,11 @@ const Avisos = {
         porque: "renta", acciones: [["¿Cómo lo cubro?", "cubrir"], ["Mover", "renta"]], clave: r.claveMov });
     } else if (r) campana.push({ id: "renta-ok", firma: `${r.fecha}|${r.monto}|${r.faltaDia}`,
       texto: `${r.nombre}: ${dinero(r.monto)} para el ${dia(r.fecha)} — queda cubierta` +
-        (r.faltaDia > 0.005 ? `, pero ese día faltan ${dinero(r.faltaDia)} para ${Proyeccion.lista(r.cortosDia)}.` : "."), acciones: [["Ver en Mi futuro", "futuro"]] });
+        (r.faltaDia > 0.005 ? `, pero ese día faltan ${dinero(r.faltaDia)} para ${Proyeccion.lista(r.cortosDia)}.` : "."), acciones: [["Ver en Futuro", "futuro"]] });
     const atr = Proyeccion.rentaAtrasada();
     const diaLegal = Calendario.diaDelMes("accionLegal", 15);
     const faltan = Deudas.diasParaDia(diaLegal);
-    if (atr > 0.005 && faltan > 7) campana.push({ id: "renta-atrasada", firma: String(atr), texto: `Renta atrasada (aparte de la del mes): ${dinero(atr)}. Se paga con lo que sobra o con un plan de pagos.`, acciones: [["Mis deudas", "deudas"]] });
+    if (atr > 0.005 && faltan > 7) campana.push({ id: "renta-atrasada", firma: String(atr), texto: `Renta atrasada (aparte de la del mes): ${dinero(atr)}. Se paga con lo que sobra o con un plan de pagos.`, acciones: [["Debo", "deudas"]] });
 
     // Acuerdos que "quedaron en responder" y pasó su fecha (bitácora de acuerdos)
     Acuerdos.vencidos().forEach(a => campana.push({ id: `acuerdo-${a.id}`, firma: a.hasta, clave: a.deudaId,
@@ -133,7 +133,7 @@ const Avisos = {
       const a = { id: "dia15", firma: `${faltan}|${atr}`, clase: faltan <= 3 ? "rojo" : "amarillo", gravedad: 0,
         negrita: `Día ${diaLegal}, ${cuando}:`,
         texto: `Día ${diaLegal}, ${cuando}: puede haber acción legal. Debes ${dineroCorto(atr)} de renta atrasada. Pide un acuerdo de pago por escrito y guarda tus comprobantes.`,
-        acciones: [["Mis deudas", "deudas"]] };
+        acciones: [["Debo", "deudas"]] };
       (faltan <= 3 ? afuera : campana).push(a);
     }
 
@@ -147,7 +147,7 @@ const Avisos = {
     // ---------- Solo en la campana ----------
     const d = new Date().getDay();
     if (d >= 1 && d <= 5 && !Almacen.leerMovimientos().some(m => m.fecha === hoyClave))
-      campana.push({ id: "hoy", firma: hoyClave, texto: "Hoy no has registrado nada.", acciones: [["Registrar", "registrar"]] });
+      campana.push({ id: "hoy", firma: hoyClave, texto: "Hoy no has anotado nada.", acciones: [["Anotar", "registrar"]] });
     // Cargos que parecen repetirse cada mes y no están en Pagos fijos (máximo 2 a la vez; "Entendido" lo quita hasta que cambie)
     try {
       Patrones.repetidos().slice(0, 2).forEach(x => campana.push({ id: `repetido-${x.clave}`, firma: `${x.monto}|${x.dia}`, clave: x.clave,
@@ -243,7 +243,7 @@ const Avisos = {
   },
 
   // Botón corto de los avisos de afuera (cabe al lado del texto)
-  CORTO: { cubrir: "Cubrir", deudas: "Deudas", pagos: "Ver", futuro: "Ver", mover: "Mover", renta: "Mover", respaldo: "Respaldo", pausar: "Pausar", planeados: "Ver", registrar: "Registrar" },
+  CORTO: { cubrir: "Cubrir", deudas: "Deudas", pagos: "Ver", futuro: "Ver", mover: "Mover", renta: "Mover", respaldo: "Respaldo", pausar: "Pausar", planeados: "Ver", registrar: "Anotar" },
 
   html(a, enCampana, corto = false) {
     const botones = (a.acciones || []).slice(0, corto ? 1 : 9).map(([txt, acc, clave = a.clave]) =>

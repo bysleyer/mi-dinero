@@ -45,7 +45,7 @@ const Liberado = {
     const opciones = lleno || !orden.length ? [] : [...new Set([...this.OPCIONES, actual])].sort((x, y) => x - y).map(pct => {
       const r = Deudas.fechasReales(pct, extra, pr);
       const partes = [];
-      partes.push(r.fechaColchon && r.fechaColchon !== "ya" ? `Colchón lleno ${this.corto(r.fechaColchon)}` : "el colchón no se llena");
+      partes.push(r.fechaColchon && r.fechaColchon !== "ya" ? `Emergencias completas ${this.corto(r.fechaColchon)}` : "emergencias no se completa");
       // Solo lo que cambia con la decisión: las deudas que terminan después de la primera (la renta atrasada, que siempre va primero)
       const f0 = orden.length ? r.fechas[orden[0].id] : null;
       orden.slice(1).forEach(d => {
@@ -53,11 +53,11 @@ const Liberado = {
         if (f instanceof Date && f0 instanceof Date && f <= f0) return;
         partes.push(f instanceof Date ? `${d.nombre} ${this.corto(f)}` : `${d.nombre}: no alcanza en 2 años`);
       });
-      return { pct, actual: pct === actual, titulo: pct === 0 ? `Todo a deudas (0 % al colchón${pct === actual ? " · como hoy" : ""})` : `${pct} % al colchón${pct === actual ? " (actual)" : ""}`,
+      return { pct, actual: pct === actual, titulo: pct === 0 ? `Todo a deudas (0 % a emergencias${pct === actual ? " · como hoy" : ""})` : `${pct} % a emergencias${pct === actual ? " (actual)" : ""}`,
                partes, libre: r.libre };
     });
     const flujo = orden.map(d => { const f = hoyR.fechas[d.id]; return { nombre: d.nombre, fecha: f instanceof Date ? this.corto(f) : f === "pagada" ? null : "no alcanza en 2 años" }; });
-    if (!lleno && orden.length) flujo.push({ nombre: "Colchón", fecha: actual === 0 ? "0 % · no se llena" : hoyR.fechaColchon instanceof Date ? `${actual} % · lleno el ${this.corto(hoyR.fechaColchon)}` : `${actual} %` });
+    if (!lleno && orden.length) flujo.push({ nombre: "Emergencias", fecha: actual === 0 ? "0 % · no se llena" : hoyR.fechaColchon instanceof Date ? `${actual} % · lleno el ${this.corto(hoyR.fechaColchon)}` : `${actual} %` });
     const libres = [...new Set(opciones.map(o => o.libre instanceof Date ? this.corto(o.libre) : String(o.libre)))];
     return { plan, orden, lleno, actual, opciones, flujo, libreHoy: hoyR.libre instanceof Date ? this.corto(hoyR.libre) : null, igualLibre: libres.length <= 1 };
   },
@@ -74,7 +74,7 @@ const Liberado = {
     try { b = this.base(); } catch (e) { /* nunca debe romper Mis deudas */ }
     if (!this.pendiente(b)) { caja.hidden = true; caja.innerHTML = ""; return; }
     const d = this.detalle(b);
-    const filas = d.flujo.filter(f => f.fecha).map(f => `<span>${escapar(f.nombre)}</span><span>${f.nombre === "Colchón" ? "" : "hasta el "}${escapar(f.fecha)}</span>`).join("");
+    const filas = d.flujo.filter(f => f.fecha).map(f => `<span>${escapar(f.nombre)}</span><span>${f.nombre === "Emergencias" ? "" : "hasta el "}${escapar(f.fecha)}</span>`).join("");
     caja.hidden = false;
     caja.innerHTML = `<h3 class="lb-t">Se acaba el préstamo semanal</h3>
       <p>${escapar(this.frase(b))}</p>
@@ -103,7 +103,7 @@ const Liberado = {
       ${d.opciones.map(o => `<button type="button" class="lb-op" data-lb-pct="${o.pct}" aria-pressed="${o.pct === sel}">
         <b>${escapar(o.titulo)}</b><span>${[...o.partes, ...(d.igualLibre || !(o.libre instanceof Date) ? [] : [`libre de deudas ${this.corto(o.libre)}`])].map(escapar).join(" · ")}</span></button>`).join("")}
       <p class="lb-n">${d.igualLibre && d.libreHoy ? `Tu día de libertad (${escapar(d.libreHoy)}) no cambia con ninguna. ` : ""}Es un estimado.</p>
-      ${sel !== d.actual ? `<button class="lb-bt lleno" data-lb-usar="${sel}">Usar ${sel} % al colchón</button>` : ""}
+      ${sel !== d.actual ? `<button class="lb-bt lleno" data-lb-usar="${sel}">Usar ${sel} % a emergencias</button>` : ""}
       <button class="lb-bt" data-lb-asi>Dejarlo así</button>`;
     this._d = d;
   },
@@ -117,7 +117,7 @@ const Liberado = {
     this.responder(b.clave, `pct${pct}`);
     Nav.cerrarHoja();
     const libre = (d.opciones.find(o => o.pct === pct) || {}).libre;
-    Pantalla.aviso(`Listo: ${pct} % al colchón.${libre instanceof Date ? ` Tu día de libertad: ${this.corto(libre)}.` : ""}`, 5000);
+    Pantalla.aviso(`Listo: ${pct} % a emergencias.${libre instanceof Date ? ` Tu día de libertad: ${this.corto(libre)}.` : ""}`, 5000);
     this.despues();
   },
 

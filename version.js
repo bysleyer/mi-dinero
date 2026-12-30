@@ -5,9 +5,10 @@
  * Al sacar una versión: sube "numero" (y CACHE en sw.js, el mismo) y escribe en NOVEDADES de 1 a 3 renglones cortos,
  * en palabras sencillas. Si no hay nada que el dueño vaya a notar, no pongas nada: no sale el aviso.
  */
-const VERSION_APP = { numero: 143, fecha: "30 dic 2026" };
+const VERSION_APP = { numero: 144, fecha: "30 dic 2026" };
 
 const NOVEDADES = {
+  144: ["Algunos nombres cambiaron. Plan y sobres es Pagos y emergencias. Datos fijos es Cobro y presupuesto. La Oficina es Sobre ti.", "Registrar ahora es Anotar, y el colchón es Emergencias. Todo hace lo mismo que antes."],
   143: ["Si algo sale mal con una actualización, puedes volver a tus datos de antes. Está en Más, Respaldo, Copias automáticas."]
 };
 

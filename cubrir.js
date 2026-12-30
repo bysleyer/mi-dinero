@@ -51,7 +51,7 @@ const Cubrir = {
     const ops = [];
     const dest = this.despues(pr, f);
     // 1) Usar el colchón (si está protegido y tiene algo)
-    if (Proyeccion.protegerColchon() && Proyeccion.colchon() > 0) ops.push({ id: "colchon", costo: 0, titulo: "Usar el colchón",
+    if (Proyeccion.protegerColchon() && Proyeccion.colchon() > 0) ops.push({ id: "colchon", costo: 0, titulo: "Usar lo de emergencias",
       detalle: `Tienes ${dinero(Proyeccion.colchon())} protegidos.`, costoTxt: "Sin costo (es tu ahorro)", mod: { proteger: false }, accion: "colchon" });
     // 2) Pasar un gasto planeado para después del faltante
     if (dest) Almacen.leerPlaneados().filter(g => !Planeados.comprado(g) && !Planeados.repetido(g) && g.elegido && g.elegido.some(p => p.fecha <= f.fin)).forEach(g => {

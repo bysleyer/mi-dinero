@@ -468,7 +468,7 @@ const Formularios = {
   planDeuda: {
     titulo: "Planear pagos",
     campos: () => `
-      <p class="ayuda">Solo planea: no registra ningún pago. Cuando pagues, usa "Ya lo pagué".</p>
+      <p class="ayuda">Solo planea: no anota ningún pago. Cuando pagues, usa "Ya lo pagué".</p>
       <div class="campo">
         <label for="f-deuda">Deuda</label>
         <select id="f-deuda">${Datos.deudas().map(d => `<option value="${d.id}">${escapar(d.nombre)} (debes ${dinero(Datos.saldoReparto(d.id))})</option>`).join("")}</select>
@@ -547,7 +547,7 @@ const Formularios = {
     leer(base) {
       const deudaId = $("f-deuda").value;
       const diferencia = redondear(base.monto - Datos.saldoDeuda(deudaId));
-      if (diferencia === 0) return { error: "Ese ya es el saldo que tienes registrado." };
+      if (diferencia === 0) return { error: "Ese ya es el saldo que tienes anotado." };
       base.deudaId = deudaId;
       base.saldoNuevo = base.monto;
       base.diferencia = diferencia;
@@ -579,7 +579,7 @@ function abrirFormulario(tipo, valores = {}) {
   const f = Formularios[tipo];
   $("form-titulo").textContent = f.titulo;
   $("formulario").dataset.tipo = tipo;
-  $("form-titulo").dataset.ceja = { gasto: "Nuevo gasto", ingreso: "Nuevo ingreso", pagoDeuda: "Pago de deuda", transporte: "Nuevo gasto", jornada: "Tu jornada", corregirDinero: "Tu dinero", ajuste: "Mis deudas", planDeuda: "Mis deudas" }[tipo] || "Registrar";
+  $("form-titulo").dataset.ceja = { gasto: "Nuevo gasto", ingreso: "Nuevo ingreso", pagoDeuda: "Pago de deuda", transporte: "Nuevo gasto", jornada: "Tu jornada", corregirDinero: "Tu dinero", ajuste: "Debo", planDeuda: "Debo" }[tipo] || "Anotar";
   $("form-campos").innerHTML = f.campos();
   if (valores.deudaId && $("f-deuda")) $("f-deuda").value = valores.deudaId;
   if (valores.categoria && $("f-categoria")) {
@@ -633,7 +633,7 @@ const TIPOS_DINERO = [["gasto", "Gasté"], ["ingreso", "Me pagaron"], ["pagoDeud
 function ponerSelectorDeTipo(tipo) {
   if (!TIPOS_DINERO.some(t => t[0] === tipo)) return;
   $("form-campos").insertAdjacentHTML("afterbegin",
-    `<div class="chips chips-tipo" role="group" aria-label="Qué vas a registrar">${TIPOS_DINERO.map(([id, txt]) =>
+    `<div class="chips chips-tipo" role="group" aria-label="Qué vas a anotar">${TIPOS_DINERO.map(([id, txt]) =>
       `<button type="button" class="chip" data-tipo-form="${id}" aria-pressed="${id === tipo}">${txt}</button>`).join("")}</div>`);
 }
 

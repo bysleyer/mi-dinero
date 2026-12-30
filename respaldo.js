@@ -144,7 +144,7 @@ const Respaldo = {
           `<strong>${activos}</strong> movimiento(s) · <strong>${jornadas.filter(j => !j.borrado).length}</strong> jornada(s)`,
           obj.datos ? "Trae tus cifras (ingresos, gastos y deudas)" : "Usa los datos de ejemplo"
         ],
-        aviso: "Esto REEMPLAZA todo lo que hay en este dispositivo: movimientos, sobres, colchón y cifras."
+        aviso: "Esto REEMPLAZA todo lo que hay en este dispositivo: movimientos, pagos, emergencias y cifras."
       };
     }
 

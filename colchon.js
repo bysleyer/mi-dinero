@@ -12,17 +12,17 @@ const ColchonUI = {
     const meta = Plan.metaColchon();
     return `
       <div class="colchon-linea">
-        <p class="mini-titulo">Colchón</p>
+        <p class="mini-titulo">Emergencias</p>
         <div class="mini-fila"><strong>${dineroCorto(c)} de ${dineroCorto(meta)}</strong>
           <label class="colchon-interruptor"><input type="checkbox" data-proteger-colchon ${protegido ? "checked" : ""}> Proteger</label></div>
         <div class="barra mini-barra"><div class="barra-relleno" style="--p:${meta > 0 ? Math.min(1, c / meta) : 0}"></div></div>
-        ${protegido ? `<p class="mini-nota">Protegido: no se cuenta en Mi futuro.</p>` : ""}
+        ${protegido ? `<p class="mini-nota">Protegido: no cuenta en lo que puedes gastar.</p>` : ""}
       </div>`;
   },
 
   cambiar(proteger) {
     Almacen.guardarFuturo({ protegerColchon: proteger });
-    Pantalla.aviso(proteger ? "Colchón protegido" : "El colchón se puede usar");
+    Pantalla.aviso(proteger ? "Emergencias protegidas" : "Emergencias sin proteger");
     window.dispatchEvent(new Event("movimientos-cambiaron"));
   }
 };
@@ -78,7 +78,7 @@ const ArrastreUI = {
       `<li><span>Dividir o mover ${escapar(l.nombre)} (${dinero(-l.monto)}, ${Futuro.diaCorto(l.fecha)})</span>
         <button class="boton-chico" data-ar-mover="${escapar(l.claveMov)}">Mover</button></li>`));
     if (pr.protegido && pr.colchon > 0) opciones.push(
-      `<li><span>Usar el colchón (${dinero(pr.colchon)})</span><button class="boton-chico" data-usar-colchon>Usar</button></li>`);
+      `<li><span>Usar lo de emergencias (${dinero(pr.colchon)})</span><button class="boton-chico" data-usar-colchon>Usar</button></li>`);
     const min = Proyeccion.comidaMinima();
     const comida = Vencimientos.gasto("comida");
     if (min != null && comida && !pr.comidaExtrema) opciones.push(

@@ -196,7 +196,7 @@ const Proyeccion = {
           if (chequeEscenario != null && !escenarioUsado) { monto = chequeEscenario; origen = "escenario"; escenarioUsado = true; }
           cheques.push({ fecha: hoyClave, monto, origen, horas: esp.horas, libres: esp.libres, sinRegistrar: cobroPrev });
           lineas.push({ fecha: hoyClave, orden: 0, tipo: "cheque", id: "cheque", monto, origen, sinRegistrar: cobroPrev,
-            nombre: origen === "escenario" ? "Cheque (este escenario)" : `Cheque del ${Jornadas.aFecha(cobroPrev).toLocaleDateString("es", { weekday: "long", day: "numeric" })} (todavía no lo registras)` });
+            nombre: origen === "escenario" ? "Cheque (este escenario)" : `Cheque del ${Jornadas.aFecha(cobroPrev).toLocaleDateString("es", { weekday: "long", day: "numeric" })} (todavía no lo anotas)` });
         }
         const { comida, transporte, minima } = Datos.conFecha(dispPrev, () => ({
           comida: Vencimientos.gasto("comida"), transporte: Vencimientos.gasto("transporte"), minima: this.comidaMinima() }));
@@ -596,7 +596,7 @@ const Proyeccion = {
     const tengo = pr.inicial < 0 ? `−${dinero(-pr.inicial)}` : dinero(pr.inicial);
     return `Cuenta hecha con: dinero hoy ${tengo}, cheques ${cheques.length ? cheques.join(", ") : "ninguno"}, ` +
       `días libres: ${this.diasLibresEntre(pr.desde, hasta)}` +
-      (pr.protegido && pr.colchon > 0 ? `, colchón protegido ${dinero(pr.colchon)} (no se cuenta)` : "") +
+      (pr.protegido && pr.colchon > 0 ? `, emergencias protegidas ${dinero(pr.colchon)} (no se cuenta)` : "") +
       (pr.comidaExtrema ? ", súper en modo extremo" : "") + ".";
   },
 

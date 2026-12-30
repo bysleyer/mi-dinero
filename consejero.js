@@ -255,7 +255,7 @@ Object.assign(Consejero, {
     // Comentarios
     const coms = (c && c.comentarios) || [];
     $("cj-comentarios").innerHTML = coms.length ? coms.slice(0, 10).map(x => `<li><p>${escapar(x.texto)}</p><p class="opcional">${this.cuando(x.momento)}</p></li>`).join("")
-      : `<li class="ayuda">Cuando registres gastos, aquí aparecen sus comentarios (en menos de una hora).</li>`;
+      : `<li class="ayuda">Cuando anotes gastos, aquí aparecen sus comentarios (en menos de una hora).</li>`;
     // Mis notas (y sus respuestas)
     const resp = {};
     ((c && c.respuestas) || []).forEach(x => { resp[x.nota] = x.texto; });

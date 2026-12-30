@@ -189,7 +189,7 @@ const Escenarios = {
     const r = Plan.repartirExtra(extra, { pct: porcentajeColchon / 100, colchon: Almacen.leerPlan().sobres.colchon, meta, saldos, orden });
     const nombre = id => orden.find(d => d.id === id).nombre;
     Plan.DEUDAS_PRIMERO.forEach(id => { if (r.deudas[id]) dar(nombre(id), r.deudas[id]); });
-    if (r.aColchon > 0) dar(`Colchón (${porcentajeColchon}% hasta llegar a ${dinero(meta)})`, r.aColchon);
+    if (r.aColchon > 0) dar(`Emergencias (${porcentajeColchon}% hasta llegar a ${dinero(meta)})`, r.aColchon);
     orden.filter(d => !Plan.DEUDAS_PRIMERO.includes(d.id) && r.deudas[d.id]).forEach(d => dar(d.nombre, r.deudas[d.id]));
     if (E > 0) lista.push({ nombre: "Sobra sin asignar", monto: E });
     return lista;
@@ -288,7 +288,7 @@ const Escenarios = {
           ${r.reparto.length ? `<p class="esc-extra-titulo"><strong>Si quieres, lo que sobra podría ir a (sugerencia, tú decides):</strong></p>
             <ul class="resumen">${r.reparto.map(x => `<li><span>${escapar(x.nombre)}</span><span>${dinero(x.monto)}</span></li>`).join("")}</ul>` : ""}
         </div>
-        <button class="boton-chico ver-plan" data-ver-plan="${id}">Ver cómo quedaría en el Plan de la semana</button>
+        <button class="boton-chico ver-plan" data-ver-plan="${id}">Ver cómo quedaría en Esta semana</button>
       </section>`).join("");
     this._resultados = resultados;
   },

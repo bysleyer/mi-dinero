@@ -126,7 +126,7 @@ const Nav = {
   deudaHoja: "",
   ingresoHoja: "cheque",
   tipoHoja() { return this.tipoActual || "gasto"; },
-  tituloHoja() { return { gasto: "Gasté", ingreso: "Me pagaron", pagoDeuda: "Deuda", colchon: "Colchón" }[this.tipoHoja()] || "Registrar"; },
+  tituloHoja() { return { gasto: "Gasté", ingreso: "Me pagaron", pagoDeuda: "Deuda", colchon: "Emergencias" }[this.tipoHoja()] || "Anotar"; },
 
   // Íconos de las categorías (mismo trazo que los atajos)
   ICONOS_CAT: {
@@ -354,7 +354,7 @@ const Nav = {
     if (this.editando) { b.textContent = `Guardar cambios${otroDia || ` · ${dinero(m)}`}`; return; }
     // Si no es de hoy, el botón dice el día en vez de la categoría (la categoría ya se ve marcada arriba)
     if (otroDia && (t === "gasto" || t === "ingreso")) { b.textContent = `Guardar ${dinero(m)}${otroDia}`; return; }
-    if (t === "colchon") b.textContent = `Poner ${dinero(m)} en el colchón`;
+    if (t === "colchon") b.textContent = `Poner ${dinero(m)} en emergencias`;
     else if (t === "pagoDeuda") {
       const d = Datos.deudas().find(x => x.id === this.deudaHoja);
       b.textContent = `Pagar ${dinero(m)}${d ? ` · ${d.nombre}` : ""}`;
