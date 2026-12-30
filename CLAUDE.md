@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v149**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v150**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **Orden para leer:** 1) Empieza aquí. 2) Reglas para trabajar con el dueño y Cómo trabajamos. 3) Lo de la parte que vas a tocar, en "Cómo se hizo". 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
@@ -213,6 +213,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v147** | Modo claro y oscuro: cambia solo con el teléfono, o se deja fijo en Más, Apariencia. El oscuro no cambió | Lo pidió para las dos apps | `tema.css`, `tema.js`, `arranque.js` |
 | **v148** | En claro, sin la franja de arriba ni la mancha gris junto al menú de abajo. El oscuro no cambió | Mandó una captura: eran tonos diferentes | `tema.css` |
 | **v149** | La mancha gris junto al menú de abajo, quitada también en oscuro | La vio en una captura | `tema.css` |
+| **v150** | Logo nuevo: una M azul con una palomita blanca adentro. Quiere decir "puedes gastar, tus pagos están cubiertos" | El de antes (signo de $ en verde) le parecía muy simple | `iconos/` (el dibujo está en `logo.svg`; de ahí salen los tres PNG) |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -283,6 +284,11 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 - **Menú de abajo:** nombre al lado del ícono, solo en la pantalla abierta. Comparó con el nombre debajo del ícono y lo descartó.
 - **Consejero:** una decisión a la vez. Sin oficina 3D ni muñecos que finjan trabajar.
 - **Notificaciones:** nada fijo en el código; nombre, horas, tono, frecuencia y motivos se configuran. Las malas palabras tienen su propio control y empiezan apagadas. Se regaña lo que se hizo, nunca lo que no se controla. Máximo 3 al día (los pagos no cuentan) y el consejero calla por gastos pequeños.
+
+### Logo
+- Escogió la **M con la palomita** (v150) entre nueve. Le gustan los de Claude, Uber, Lyft, McDonald's y Apple: una sola figura grande, plana, de dos o tres colores.
+- **Descartó:** la moneda con gorro y su personaje en píxeles, y los de volumen con brillo ("no me gusta nada"). No uses el signo de $.
+- El iPhone no cambia el ícono de una app ya agregada al inicio: hay que agregarla otra vez. El ícono nuevo guarda sus datos aparte y empieza vacío; los trae la sincronización. **Nunca le pidas borrar el viejo antes de comprobar que el nuevo tiene todo.**
 
 ### Personaje
 - `poses.js` elige la pose: primero algo bueno que acaba de pasar, luego lo urgente, luego el día y al final cómo está el dinero.
