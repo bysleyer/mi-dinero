@@ -362,7 +362,7 @@ const d = $("cu-dice"), pasa = m > n + 0.005; d.classList.toggle("cu-ojo", pasa)
       ul.insertAdjacentHTML("afterbegin", l.map(c => { const e = C.estado(c), t = e.toca; return `<li class="dx cu-debo"><button type="button" class="dx-cab" data-cu="abrir-tarjeta" data-id="${c.id}">${C.ico(c)}<span class="dx-txt"><span class="dx-nom">${escapar(c.nombre)}</span><span class="dx-sub${e.vencido || t && Jornadas.diasEntre(hoy(), t.fecha) <= 7 ? " pronto" : ""}">${e.vencido ? `Venció ${C.fecha(e.vencido.fecha)}` : t ? `${dinero(t.monto)} ${C.fecha(t.fecha)}` : "Sin pago mensual"}</span></span><span class="dx-num"><span>${dineroCorto(e.deuda)}</span></span></button></li>`; }).join(""));
     });
     document.addEventListener("click", e => {
-      const x = e.target.closest("[data-cu], [data-cu-de], [data-cu-a], [data-cu-pon], [data-cu-resto], [data-cu-ori], [data-cu-deuda], [data-cu-tipo], [data-cu-tengo], [data-cu-con]"); if (!x) return;
+      const x = e.target.closest("[data-cu], [data-cu-de], [data-cu-a], [data-cu-pon], [data-cu-resto], [data-cu-ori], [data-cu-deuda], [data-cu-tipo], [data-cu-tengo], [data-cu-con]"); if (!x || x.id === "hoja-explica") return; // la ventana misma lleva data-cu: no es un botón
       const d = x.dataset, marca = (q, v) => document.querySelectorAll(`[${q}]`).forEach(b => b.setAttribute("aria-pressed", b.getAttribute(q) === v));
       if (d.cuCon != null) { C._elegida = d.cuCon; marca("data-cu-con", d.cuCon); return C.diceHoja(); }
       if (d.cuDe != null) { const p = C._pasar, v = C.pila[C.pila.length - 1][0]; if (v === "pasar") { if (p.a === d.cuDe) { p.a = p.de; marca("data-cu-a", p.a); } p.de = d.cuDe; } else C._pago.de = d.cuDe; marca("data-cu-de", d.cuDe); return C.alEscribir(); }
