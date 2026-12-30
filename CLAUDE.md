@@ -146,6 +146,29 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | Al tocar un espacio vacío en una ventana de cuentas se borraba lo escrito y salía "Atrás" | La ventana entera lleva `data-cu` con el nombre de la vista, y el código de los botones la tomaba por un botón: volvía a dibujar la misma vista | El que escucha los toques descarta la ventana misma (`x.id === "hoja-explica"`). Si una caja y sus botones usan el mismo `data-`, comprueba que tocar la caja no haga nada |
 | La ventana pegaba un brinco al subir y al cambiar de vista | Al abrir, empezaba a moverse mientras todavía se dibujaba y se perdían los primeros cuadros; además el borde del fondo se animaba y obligaba a redibujar toda la pantalla. Al cambiar de vista, el alto saltaba de golpe | Primero se dibuja fuera de la pantalla y después sube con un resorte sin rebote (`--resorte` en `estilos.css`, 0.64 s contando lo que tarda en asentarse). Con 0.46 s y arranque brusco le pareció rápido; con 0.8 s, un poco lento. Al cambiar lo de adentro, se desliza del alto viejo al nuevo. Anima solo `transform` y opacidad; nunca alto, borde ni sombra. Lo hace `suave.js`, igual en las dos apps: las ventanas `.hoja` y `.ventana` suben solas, y para cambiar lo de adentro se usa `Suave.cambia()`. Confirmado en su iPhone con la v10 de Rinde |
 | El tutorial decía que los sobres evitan gastar de más y que la app aparta sola el dinero de una meta. No era cierto | Se escribió la explicación sin probar en la app qué cambiaba | **Ningún texto promete algo que no se haya probado antes en la app.** Antes de escribirlo, haz la acción y mira qué cambia en Tengo y en Puedes gastar. Si no cambia nada, el texto lo dice |
+| En un teléfono de 320 px, en Tu consejero el personaje tapaba la cifra que falta | El personaje tenía ancho fijo y la cifra en pesos es más larga | Debajo de 350 px se achican los dos. Pasó en Rinde. Revisa siempre 320 px con montos largos |
+| Al abrir "Cambiar aporte", no salía marcado para qué era | Se buscaba el destino como objeto, y la lista se vuelve a crear cada vez: nunca es el mismo | Compara por tipo e id, nunca el objeto. Abre cada ventana también en modo "cambiar" y mira que lo elegido esté marcado |
+| "Ver Pagos y emergencias" salía aplastado en "¿De dónde sale Para después?" | Su clase (`cu-sec`) solo tenía estilo dentro de `.cu`, y esa ventana no lo es: salía con la forma del navegador | El estilo vale también en `#hoja-explica`. Si usas una clase fuera de donde nació, mide el botón: ninguno baja de 44 px |
+
+### Errores de cuentas y de datos que ya pasaron
+| Qué se vio | Por qué pasó | Cómo se evita |
+|---|---|---|
+| Comer en la calle bajaba el dinero de las compras de la semana | "Comida" y "Súper" gastaban del mismo presupuesto | Solo la categoría Súper lo usa (v134, `CATEGORIAS_COMIDA`). Una categoría nueva no toca un presupuesto si él no lo pide |
+| Metas decía una fecha y el consejero otra para lo mismo | El consejero restaba además lo que se gasta fuera del plan, y no lo decía | La fecha principal usa la misma base que Metas. Si una pantalla supone algo más, va aparte y con su motivo. Compara siempre las dos antes de publicar |
+| El promedio de gastos alejaba la fecha de quedar sin deudas | Contaba compras de una sola vez como si fueran de todas las semanas | `sinEsperar()` las aparta (v142). Enseña siempre de qué compras sale un promedio, para que él pueda corregirlo |
+| Una deuda podía contarse dos veces al agregar la tarjeta que ya estaba en Debo | Quedaba en los dos lugares | Al agregarla se pregunta si ya está anotada en Debo. Las compras con crédito tampoco se suman como deuda: ya están en la cuenta como pago |
+| Un aporte podía restarse dos veces | El consejero, "¿Cómo lo cubro?" y las metas ya reparten ese dinero | Esas cuentas se piden con `sinAportes` (v145) |
+| Las notificaciones no se activaban y el mensaje no decía por qué | Todas las fallas daban el mismo mensaje. La causa de aquella vez no se supo; después se activaron | La pantalla dice en qué paso falló (v138). Todo mensaje de error dice qué pasó y qué hacer |
+| Pareció que el aviso de prueba no había llegado | Un modo de concentración del iPhone lo guardó sin sonar | Antes de buscar una falla, pregunta si está en el centro de notificaciones y si tiene un modo puesto |
+| Al saltar varias versiones, el aviso de Hoy iba a contar solo la última | Antes de la v143 no se guardaba desde qué versión venía. Se vio al probar, antes de publicar | Prueba la actualización desde la versión que él tiene, no solo desde la anterior |
+
+**De antes de la v131** (el detalle está en el historial, versiones 121 a 126). Si tocas esto, vuelve a probarlo:
+- **Fechas:** pagos del 29 al 31 en meses cortos, semanas con cambio de hora y semanas partidas entre dos meses.
+- **Cheque:** el que ya llegó no se cuenta otra vez como esperado.
+- **Renta:** entra al saldo el día que llega la factura y vence otro día. No son la misma fecha.
+- **Sincronizar:** se combina campo por campo. Si se reemplaza todo junto, un aparato borra lo del otro.
+- **Montos:** centavos exactos y con tope. Un número gigante se guardaba vacío y rompía el respaldo.
+- **Orden de los `<script>`:** una vez la app no abrió porque un archivo usó otro que cargaba después.
 
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
