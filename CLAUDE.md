@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v141**. Esta parte explica qué se cambió de la v131 a la v141, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v142**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -116,6 +116,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v139** | En el menú de abajo solo la pantalla abierta dice su nombre, al lado del ícono. Las demás quedan en ícono y más juntas. El fondo gris se desliza de una a otra | Pidió acercar los íconos y quitarles el nombre, y una animación mejor al cambiar | `barra.css`, `barra.js` |
 | **v140** | Cuentas y tarjetas de crédito: separar el dinero por cuenta, comprar con crédito, pagar o abonar, pasar dinero y corregir cuenta por cuenta. Las ventanas suben suaves | Lo pidió como en Rinde, sin los tutoriales ni los arreglos de iPhone | `cuentas.js` (cuentas), `cuentas-pantalla.js` y `cuentas.css` (pantalla), `suave.js` |
 | **v141** | Tocar un espacio vacío en una ventana de cuentas ya no borra lo escrito | Era un error de la v140, corregido antes en Rinde | `cuentas-pantalla.js` |
+| **v142** | El promedio de "lo que gastas de más" no cuenta las compras de una sola vez. Se ven aparte y cada una se puede pasar de un lado a otro | Compras como la ropa de Navidad lo subían y alejaban la fecha de quedar sin deudas | `sinEsperar()` en `motor.js`, `estratega.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -130,6 +131,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v142, compras únicas:** se aparta sola una compra desde $25 que no se repite en otra semana (ese monto se cambia en la misma pantalla, `unicaDesde`). La comida a domicilio y las bebidas nunca se apartan solas. Lo que él marca (`unicas`) manda sobre la regla. Todo va en `estratega`, que ya se sincroniza.
 - **v140, cuentas y tarjetas:** `cuentas.js` y `suave.js` nacieron en Rinde; si cambias uno, revisa el otro.
   - **Sin cuentas creadas, la app da los mismos números que la v139.** Con una sola cuenta, también. Compruébalo si tocas `Dinero`, `Proyeccion` o `Resumen`.
   - Una compra con crédito no baja Tengo: queda como pago de la tarjeta en su fecha y Puedes gastar lo cuida. Pagar la tarjeta baja Tengo y no es otro gasto. Lo que se debía antes va aparte (`Cuentas.viejo`).
@@ -190,6 +192,6 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 7. Con su permiso: guarda el `main` anterior como `respaldo/vNNN`, pasa el cambio a `main` y comprueba que lo publicado es idéntico.
 
 ## Hecho, pero no publicado
-La **v136** está en el historial (`01f469d`) y se deshizo antes de publicarse. Tenía dos partes:
+La **v136** está en el historial (`01f469d`) y se deshizo antes de publicarse. Era para dos cosas:
 - **Sobres semanales en "Se repiten":** no los pidió. No los pongas.
-- **Promedio de gastos sin compras únicas:** espera su decisión.
+- **Promedio de gastos sin compras únicas:** ya se publicó en la v142.
