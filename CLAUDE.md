@@ -23,6 +23,69 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 La app publicada es la **v146**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
+**Orden para leer:** 1) Empieza aquí. 2) Reglas para trabajar con el dueño y Cómo trabajamos. 3) Lo de la parte que vas a tocar, en "Cómo se hizo". 4) Cómo probar y Cómo sacar una versión, antes de publicar.
+
+## Empieza aquí
+**Qué es.** Una app web de finanzas personales para una sola persona: el dueño. Dice cuánto puede gastar sin fallar en ningún pago. La usa en su iPhone desde el ícono de inicio. Es HTML, CSS y JavaScript sin librerías ni compilación: lo que está en el repositorio es lo que corre. Se publica con GitHub Pages desde `main`, en https://bysleyer.github.io/mi-dinero/.
+
+**Hay tres repositorios:**
+| Repositorio | Visible | Qué tiene |
+|---|---|---|
+| `bysleyer/mi-dinero` | Público | Esta app. Solo código |
+| `bysleyer/mi-dinero-datos` | **Privado** | Sus datos (`datos.json`, que la app sube sola), las imágenes del personaje, el consejero automático y las pruebas. Nada de ahí se copia aquí. No edites `datos.json` |
+| `bysleyer/tu-dinero` | Público | **Rinde**, la versión para otras personas. Tiene su propio `CLAUDE.md` |
+
+**Rinde y Mi dinero son dos apps.** Rinde nació de una copia de esta y ya la usan sus amigos.
+- **Lo que publicas en una no llega a la otra.** Hay que hacerlo y publicarlo en cada una.
+- **Un error de aquí puede estar allá.** Es probable en menú, ventanas, cuentas y tarjetas, aportes y notificaciones. Puede estar o no en Futuro, Puedes gastar y el consejero, porque allá cambió la cuenta. No puede estar en sincronizar, renta atrasada, acuerdo ni préstamo semanal: Rinde no los tiene.
+- Cuando él reporte un error, revisa también la otra app y díselo. Él decide si se arregla en las dos.
+- `suave.js`, `barra.js` y `barra.css` son idénticos en las dos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, porque cada una tiene lo suyo (moneda, renta, sincronizar). No copies el archivo entero.
+
+**En qué punto estamos (30 dic 2026).** Se terminaron los cinco puntos que pidió traer de Rinde o arreglar aquí (v142 a v146). No hay nada a medias en el código. Queda esto:
+
+*Falta que lo confirme en su iPhone:*
+1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
+2. Que en Hoy salga una vez "Mi dinero se actualizó".
+3. Que las partes de Notificaciones se abran suaves aquí. En Rinde ya lo confirmó.
+
+*Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:*
+1. Traer de Rinde el respaldo con contraseña y el botón único de guardar por el menú de compartir. Hoy el archivo de respaldo de aquí sale sin contraseña.
+2. Pasar a Rinde el promedio sin compras de una sola vez (v142).
+
+*Se sabe que falta y no lo ha pedido:* Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución.
+
+*Lo que Rinde tiene y se recomendó no traer:* bienvenida, tutoriales (dijo que aquí no le hacen falta), elegir moneda y forma de cobro, "Pregúntale a tu IA" y borrar todos los datos. Los arreglos de iPhone, solo si él ve el error aquí.
+
+## Dónde está cada cosa
+Cada archivo empieza con un comentario que dice qué hace. Los comentarios y nombres internos usan a veces los nombres viejos (ver v144).
+
+| Archivo | Qué hace |
+|---|---|
+| `index.html` | Todas las pantallas y ventanas, y el orden de los `<script>` |
+| `almacen.js` | **Único lugar que lee y guarda.** Todo lleva el prefijo `midinero:`. La lista de claves está arriba del archivo |
+| `app.js` | `Datos` (cifras y saldos), anotar, mensajes y funciones comunes |
+| `proyeccion.js` | **La cuenta día por día.** De aquí sale todo lo que se dice del futuro |
+| `plan.js` | Puedes gastar, Para después y lo apartado para cada pago |
+| `cuentas.js` · `cuentas-pantalla.js` | Cuentas y tarjetas: la cuenta · las ventanas |
+| `aportes.js` · `metas.js` · `planeados.js` | Aportes programados · metas · compras planeadas |
+| `pagos.js` · `pagosfijos.js` · `deudas.js` | Lo que vence · pagos fijos · Debo |
+| `jornadas.js` · `calendario.js` | Días trabajados y próximo cheque · su calendario |
+| `acuerdo.js` · `liberado.js` · `prestamo.js` · `mover.js` · `cubrir.js` | Acuerdo de renta · lo que se libera al terminar el préstamo · simular un préstamo · mover un pago · ¿Cómo lo cubro? |
+| `motor.js` · `estratega.js` · `consejero.js` | Consejero: las cuentas · la pantalla · notas y lo que deja el consejero automático |
+| `consejero/analizar.js` | Lo usa el consejero automático para leer los números de la app. **Si mueves o cambias nombres de `Plan`, `Proyeccion`, `Cubrir` o `Avisos`, comprueba que siga corriendo** |
+| `avisosfono.js` · `frases.js` · `sw.js` · `servidor/avisos.js` | Notificaciones: pantalla y cálculo · textos · mostrarlas y funcionar sin internet · el servidor |
+| `sincronizar.js` · `respaldo.js` · `papelera.js` · `version.js` | Sincronizar · respaldo · recuperar lo borrado · número de versión, novedades y copias automáticas |
+| `piel*.js`, `piel.css` · `barra.*` · `suave.js` · `poses.js` | Diseño · menú de abajo · movimiento de las ventanas · personaje. No calculan |
+| `estilos.css` | Estilos de base. `piel.css` y los demás lo corrigen encima |
+
+**Cómo tocar algo sin romperlo**
+- **Cambiar un texto:** búscalo en todos los archivos, porque el mismo nombre sale en varias pantallas. Cambia lo que se lee, no el identificador ni la clave guardada.
+- **Cambiar un número:** cambia la cuenta en `proyeccion.js`, `plan.js`, `cuentas.js` o `motor.js`, nunca en la pantalla. Después mira Hoy, Futuro, Pagos y emergencias, Metas y Consejero: deben decir lo mismo.
+- **Agregar una ventana que guarda:** al guardar llama a `Cuentas.listo()`.
+- **Guardar un dato nuevo:** decide si va en todos los aparatos. Si sí, ponlo en `LISTAS`, `VALORES` o `MAPAS` de `sincronizar.js`. Si es solo de ese aparato, en `CLAVES_SIN_SYNC` de `almacen.js`. Agrégalo también al respaldo (`respaldo.js` y `reemplazarTodo` en `almacen.js`).
+- **Borrar un registro de una lista:** se marca `borrado: true`; no se quita. Si lo quitas, vuelve de otro aparato.
+- **Cambiar la forma de un dato guardado:** conviértelo en `migrar()` (`almacen.js`) y prueba con datos hechos en la versión anterior.
+
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
 ## Reglas para trabajar con el dueño
@@ -83,6 +146,29 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | Al tocar un espacio vacío en una ventana de cuentas se borraba lo escrito y salía "Atrás" | La ventana entera lleva `data-cu` con el nombre de la vista, y el código de los botones la tomaba por un botón: volvía a dibujar la misma vista | El que escucha los toques descarta la ventana misma (`x.id === "hoja-explica"`). Si una caja y sus botones usan el mismo `data-`, comprueba que tocar la caja no haga nada |
 | La ventana pegaba un brinco al subir y al cambiar de vista | Al abrir, empezaba a moverse mientras todavía se dibujaba y se perdían los primeros cuadros; además el borde del fondo se animaba y obligaba a redibujar toda la pantalla. Al cambiar de vista, el alto saltaba de golpe | Primero se dibuja fuera de la pantalla y después sube con un resorte sin rebote (`--resorte` en `estilos.css`, 0.64 s contando lo que tarda en asentarse). Con 0.46 s y arranque brusco le pareció rápido; con 0.8 s, un poco lento. Al cambiar lo de adentro, se desliza del alto viejo al nuevo. Anima solo `transform` y opacidad; nunca alto, borde ni sombra. Lo hace `suave.js`, igual en las dos apps: las ventanas `.hoja` y `.ventana` suben solas, y para cambiar lo de adentro se usa `Suave.cambia()`. Confirmado en su iPhone con la v10 de Rinde |
 | El tutorial decía que los sobres evitan gastar de más y que la app aparta sola el dinero de una meta. No era cierto | Se escribió la explicación sin probar en la app qué cambiaba | **Ningún texto promete algo que no se haya probado antes en la app.** Antes de escribirlo, haz la acción y mira qué cambia en Tengo y en Puedes gastar. Si no cambia nada, el texto lo dice |
+| En un teléfono de 320 px, en Tu consejero el personaje tapaba la cifra que falta | El personaje tenía ancho fijo y la cifra en pesos es más larga | Debajo de 350 px se achican los dos. Pasó en Rinde. Revisa siempre 320 px con montos largos |
+| Al abrir "Cambiar aporte", no salía marcado para qué era | Se buscaba el destino como objeto, y la lista se vuelve a crear cada vez: nunca es el mismo | Compara por tipo e id, nunca el objeto. Abre cada ventana también en modo "cambiar" y mira que lo elegido esté marcado |
+| "Ver Pagos y emergencias" salía aplastado en "¿De dónde sale Para después?" | Su clase (`cu-sec`) solo tenía estilo dentro de `.cu`, y esa ventana no lo es: salía con la forma del navegador | El estilo vale también en `#hoja-explica`. Si usas una clase fuera de donde nació, mide el botón: ninguno baja de 44 px |
+
+### Errores de cuentas y de datos que ya pasaron
+| Qué se vio | Por qué pasó | Cómo se evita |
+|---|---|---|
+| Comer en la calle bajaba el dinero de las compras de la semana | "Comida" y "Súper" gastaban del mismo presupuesto | Solo la categoría Súper lo usa (v134, `CATEGORIAS_COMIDA`). Una categoría nueva no toca un presupuesto si él no lo pide |
+| Metas decía una fecha y el consejero otra para lo mismo | El consejero restaba además lo que se gasta fuera del plan, y no lo decía | La fecha principal usa la misma base que Metas. Si una pantalla supone algo más, va aparte y con su motivo. Compara siempre las dos antes de publicar |
+| El promedio de gastos alejaba la fecha de quedar sin deudas | Contaba compras de una sola vez como si fueran de todas las semanas | `sinEsperar()` las aparta (v142). Enseña siempre de qué compras sale un promedio, para que él pueda corregirlo |
+| Una deuda podía contarse dos veces al agregar la tarjeta que ya estaba en Debo | Quedaba en los dos lugares | Al agregarla se pregunta si ya está anotada en Debo. Las compras con crédito tampoco se suman como deuda: ya están en la cuenta como pago |
+| Un aporte podía restarse dos veces | El consejero, "¿Cómo lo cubro?" y las metas ya reparten ese dinero | Esas cuentas se piden con `sinAportes` (v145) |
+| Las notificaciones no se activaban y el mensaje no decía por qué | Todas las fallas daban el mismo mensaje. La causa de aquella vez no se supo; después se activaron | La pantalla dice en qué paso falló (v138). Todo mensaje de error dice qué pasó y qué hacer |
+| Pareció que el aviso de prueba no había llegado | Un modo de concentración del iPhone lo guardó sin sonar | Antes de buscar una falla, pregunta si está en el centro de notificaciones y si tiene un modo puesto |
+| Al saltar varias versiones, el aviso de Hoy iba a contar solo la última | Antes de la v143 no se guardaba desde qué versión venía. Se vio al probar, antes de publicar | Prueba la actualización desde la versión que él tiene, no solo desde la anterior |
+
+**De antes de la v131** (el detalle está en el historial, versiones 121 a 126). Si tocas esto, vuelve a probarlo:
+- **Fechas:** pagos del 29 al 31 en meses cortos, semanas con cambio de hora y semanas partidas entre dos meses.
+- **Cheque:** el que ya llegó no se cuenta otra vez como esperado.
+- **Renta:** entra al saldo el día que llega la factura y vence otro día. No son la misma fecha.
+- **Sincronizar:** se combina campo por campo. Si se reemplaza todo junto, un aparato borra lo del otro.
+- **Montos:** centavos exactos y con tope. Un número gigante se guardaba vacío y rompía el respaldo.
+- **Orden de los `<script>`:** una vez la app no abrió porque un archivo usó otro que cargaba después.
 
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
@@ -98,7 +184,7 @@ Lo pidió el dueño: **toda sesión que cambie la app deja aquí su resumen**, p
 1. **Agrega una fila** a la tabla "Qué cambió y por qué", al final: versión, qué se hizo, por qué lo pidió y en qué archivos está.
 2. **Explica cómo se hizo** en "Cómo se hizo", solo si la siguiente sesión lo necesita para no romperlo.
 3. **Anota las referencias de diseño nuevas:** qué mandó, qué se tomó y qué se descartó. Si cambió un color, una forma o una decisión, corrige la línea vieja en vez de agregar otra que la contradiga.
-4. **Actualiza** la versión publicada y "Hecho, pero no publicado".
+4. **Actualiza** la versión publicada, "En qué punto estamos" (con su fecha) y "Hecho, pero no publicado". Quita lo que él ya confirmó o contestó.
 
 Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé breve. No pongas cifras, nombres ni datos suyos: este archivo es público. Pásalo a `main` junto con la versión, con su permiso.
 
@@ -194,14 +280,109 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 - Las imágenes bajan del repositorio privado al sincronizar y se quedan en el aparato. Sin conexión configurada, la app funciona igual, sin personaje.
 - Sin decidir: cuándo salen las poses "serio" y "trofeo", y si "bastante" empieza en $100.
 
+## Cómo probar
+Siempre con una copia de los datos y fuera de este repositorio. La app de prueba no se conecta a nada si no le pones la llave de sincronizar.
+
+**1. Abrirla con sus datos.** Necesitas los dos repositorios, uno al lado del otro. Guarda esto como `abrir.js` en tu carpeta temporal y cambia lo que quieras mirar:
+
+```js
+const { chromium } = require("playwright"), fs = require("fs");
+const APP = process.env.APP || "/home/user/mi-dinero", DATOS = "/home/user/mi-dinero-datos/datos.json";
+(async () => {
+  const s = JSON.parse(fs.readFileSync(DATOS)), c = {};
+  for (const [k, v] of Object.entries(s.listas)) c[k] = v;
+  for (const [k, v] of Object.entries(s.valores)) c[k] = v && "valor" in v ? v.valor : v;
+  for (const [k, v] of Object.entries(s.mapas)) c[k] = v;
+  const b = await chromium.launch();
+  for (const ancho of [320, 390, 1280]) {
+    const x = await b.newContext({ viewport: { width: ancho, height: 844 }, timezoneId: "America/New_York", locale: "es-US" }), p = await x.newPage();
+    p.on("pageerror", e => console.log("ERROR", ancho, e.message));
+    await p.addInitScript(c => {
+      if (sessionStorage.x) return; sessionStorage.x = 1; localStorage.clear();
+      for (const k in c) localStorage.setItem("midinero:" + k, JSON.stringify(c[k]));
+      localStorage.setItem("midinero:formato", "4");
+      localStorage.setItem("midinero:config", JSON.stringify({ primerUso: false, ultimoRespaldo: new Date().toISOString() }));
+    }, c);
+    await p.goto("file://" + APP + "/index.html"); await p.waitForTimeout(600);
+    for (const v of ["inicio", "futuro", "deudas", "plan", "consejero"]) {
+      await p.evaluate(v => Nav.ir(v), v); await p.waitForTimeout(400);
+      if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) console.log("SE SALE DEL ANCHO", ancho, v);
+      await p.screenshot({ path: `${__dirname}/${v}-${ancho}.png` });
+    }
+  }
+  await b.close();
+})();
+```
+
+```bash
+NODE_PATH=$(npm root -g) node abrir.js
+```
+
+Las capturas llevan datos suyos: no salen de tu carpeta temporal.
+
+**2. Comparar con la versión anterior.** Saca la versión vieja con `git archive origin/main | tar x -C CARPETA`, ábrela con `APP=CARPETA` y compara los números de cada pantalla. Si no ibas a cambiar una cuenta, no debe cambiar ninguno. Usa la misma fecha en las dos (`p.clock.setFixedTime`).
+
+**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v146 dan esto; **solo importa lo que empeore**:
+
+| Prueba | Pasa | Prueba | Pasa |
+|---|---|---|---|
+| `a-registro` | 35 de 38 | `i-auditoria` | 18 de 19 |
+| `b-pantallas` | 53 de 58 | `j-archivos` | 8 de 10 |
+| `c-datos` | 34 de 38 | `l-candado` | 22 de 24 |
+| `d-plataforma` | 24 de 24 | `m-registro` | 36 de 38 |
+| `e-solover` | 10 de 10 | `n-conciliacion` | 17 de 20 |
+| `f-pagosfijos` | 65 de 65 | `o-facturas` | 17 de 17 |
+
+- `g-v48`, `j-patrones` y `k-grupo1` se caen antes de terminar, igual que en la v141.
+- Las dos fallas de `j-archivos` no afectan la app: busca el número de versión en `app.js` y desde la v143 está en `version.js`, y el comentario "Orden" de `index.html` quedó atrasado.
+- `todo.sh` compara con fotos de la v104, anteriores al diseño negro: las diferencias de pantalla no significan nada.
+
+**4. Probar una actualización** con Playwright: usa `serviceWorkers: "block"`, porque con él activo la segunda apertura se cuelga. Es del programa de pruebas, no de la app.
+
+**5. El consejero automático:** corre `node consejero/analizar.js /home/user/mi-dinero-datos/datos.json salida.json` con la salida en tu carpeta temporal. Debe terminar sin error.
+
 ## Cómo sacar una versión
-1. Trabaja en tu rama y prueba con una copia de los datos, fuera de este repositorio.
-2. Sube el número en `VERSION_APP` (`version.js`) y en `CACHE` (`sw.js`): debe ser el mismo. En `NOVEDADES` (`version.js`) escribe de 1 a 3 renglones cortos de lo que él va a notar.
+1. Trabaja en tu rama, creada desde `origin/main`.
+2. Sube el número en `VERSION_APP` (`version.js`) y en `CACHE` (`sw.js`): debe ser el mismo, o el teléfono se queda con archivos viejos. En `NOVEDADES` (`version.js`) escribe de 1 a 3 renglones cortos de lo que él va a notar. Hoy enseña hasta 4 renglones, los más nuevos primero.
 3. Si agregas un archivo, ponlo en `index.html` y en `ARCHIVOS` de `sw.js`. Respeta el orden de los `<script>`, porque comparten nombres globales.
-4. Si agregas datos guardados, revisa `sincronizar.js`, `almacen.js` y `respaldo.js`.
-5. Compara las pruebas (carpeta `pruebas` del repositorio privado) con las de la versión anterior. Hay fallas viejas conocidas: importan las nuevas.
-6. Agrega tu resumen a este archivo (ver "Cada sesión continúa este archivo").
-7. Con su permiso: guarda el `main` anterior como `respaldo/vNNN`, pasa el cambio a `main` y comprueba que lo publicado es idéntico.
+4. Prueba (ver "Cómo probar") y mira tú las capturas.
+5. Agrega tu resumen a este archivo (ver "Cada sesión continúa este archivo").
+6. Guarda el cambio en tu rama y súbela. **Pide permiso para pasarlo a `main`**, salvo que en ese mismo pedido ya haya dicho que lo publiques.
+7. Con su permiso, guarda primero el punto de retorno (`VIEJA` es la versión que está publicada):
+
+```bash
+git fetch origin main && git push origin FETCH_HEAD:refs/heads/respaldo/vVIEJA
+```
+
+8. Publica. Si lo rechaza, no lo fuerces: `main` tiene algo que tu rama no. Tráelo a tu rama, vuelve a probar y repite.
+
+```bash
+git push origin HEAD:main
+```
+
+9. Espera 1 o 2 minutos y comprueba que ya salió tu número:
+
+```bash
+curl -s "https://bysleyer.github.io/mi-dinero/sw.js?$RANDOM" | grep "CACHE ="
+```
+
+10. Compara lo publicado con lo tuyo. No debe imprimir nada:
+
+```bash
+for f in $(git ls-files | grep -v "^\.\|^servidor\|^consejero/"); do curl -s "https://bysleyer.github.io/mi-dinero/$f?$RANDOM" | cmp -s - "$f" || echo "DISTINTO $f"; done
+```
+
+11. Dile qué cambió y qué debe mirar en su iPhone. El teléfono toma la versión nueva al abrir la app con internet; si no la ve, que la cierre del todo y la abra otra vez.
+
+**Si una versión sale mal:** no bajes el número. Trae los archivos de la versión buena, sube a un número nuevo en `version.js` y `sw.js`, prueba y publica igual que arriba. Este comando deja la app como estaba y conserva este archivo:
+
+```bash
+git restore --source origin/respaldo/vNNN --staged --worktree . && git restore --source HEAD --staged --worktree CLAUDE.md
+```
+
+Sus datos no se tocan con eso. Si lo dañado fueran los datos, están las 3 copias en Más, Respaldo, Copias automáticas.
+
+**El servidor de avisos va aparte.** `servidor/avisos.js` corre en Cloudflare con el nombre `avisos` y lo usan las dos apps. Pasarlo a `main` no lo actualiza: se sube con el conector de Cloudflare. El que corre allá anota además la respuesta de Apple al mandar un aviso; esas líneas están en la rama `claude/funny-heisenberg-hueq0b` y no en `main`. Si vas a cambiarlo, parte de esa rama. Mira también que `ORIGENES` siga teniendo la dirección de la app.
 
 ## Hecho, pero no publicado
 La **v136** está en el historial (`01f469d`) y se deshizo antes de publicarse. Era para dos cosas:
