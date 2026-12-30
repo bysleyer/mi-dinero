@@ -29,7 +29,7 @@ const MasPiel = {
     if ($("pantalla-movimientos").hidden) return;
     const l = Movimientos.filtrados(), s = t => redondear(l.filter(m => m.tipo === t).reduce((a, m) => a + m.monto, 0)), r = $("mv-resumen");
     document.querySelector(".mx-mov").hidden = !Movimientos.todos().length;
-    if (l.length) r.innerHTML = `<p>${l.length} ${l.length === 1 ? "movimiento" : "movimientos"}</p><dl class="mx-tres">${[["Gastos", s("gasto"), ""], ["Ingresos", s("ingreso"), "entra"], ["A deudas", s("pagoDeuda"), ""]].filter(x => x[1] > 0).map(x => `<div><dt>${x[0]}</dt><dd class="${x[2]}">${dinero(x[1])}</dd></div>`).join("")}</dl>`;
+    if (l.length) r.innerHTML = `<p>${l.length} ${l.length === 1 ? "movimiento" : "movimientos"}</p><dl class="mx-tres">${[["Gastos", s("gasto"), ""], ["Ingresos", s("ingreso"), "entra"], ["A deudas", s("pagoDeuda"), ""], ["A tarjetas", s("pagoTarjeta"), ""]].filter(x => x[1] > 0).map(x => `<div><dt>${x[0]}</dt><dd class="${x[2]}">${dinero(x[1])}</dd></div>`).join("")}</dl>`;
     Piel.iconos();
     [...$("mv-mes").options].forEach(o => { o.textContent = o.textContent.charAt(0).toUpperCase() + o.textContent.slice(1); });
     // El día ya está en el título del grupo: en la fila solo queda la nota

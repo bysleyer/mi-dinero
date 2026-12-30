@@ -249,7 +249,7 @@ const Vencimientos = {
                      accion: { tipo: "gasto", categoria: g.categoria, planeadoId: g.id, parte: i } }] });
       });
     });
-    return items.filter(i => i.fecha >= desde && i.fecha <= hasta)
+    return [...items.filter(i => i.fecha >= desde && i.fecha <= hasta), ...Cuentas.items(desde, hasta)]
       .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.orden - b.orden);
   },
 

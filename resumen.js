@@ -50,15 +50,17 @@ const Resumen = {
     }));
     const ingresos = movs.filter(m => m.tipo === "ingreso"), pagos = movs.filter(m => m.tipo === "pagoDeuda");
     const porDeuda = {};
+    // De los pagos a tarjetas solo cuenta lo que fue a lo que ya debías: las compras ya están arriba, en su categoría
+    const viejo = Object.values(Cuentas.aViejo(movs)); viejo.forEach(x => { porDeuda[x.id] = redondear((porDeuda[x.id] || 0) + x.monto); });
     pagos.forEach(m => { porDeuda[m.deudaId || "?"] = redondear((porDeuda[m.deudaId || "?"] || 0) + m.monto); });
     return {
       porCategoria,
       totalGastado: suma(gastos),
-      pagosDeudas: suma(pagos),
+      pagosDeudas: redondear(suma(pagos) + suma(viejo)),
       ingresos: suma(ingresos),
       cheques: suma(ingresos.filter(esCheque)),
       porDeuda,
-      movimientos: gastos.length + ingresos.length + pagos.length   // cuántos movimientos de dinero hay (sin ajustes de saldo)
+      movimientos: gastos.length + ingresos.length + pagos.length + movs.filter(m => m.tipo === "pagoTarjeta").length   // cuántos movimientos de dinero hay (sin ajustes de saldo)
     };
   },
 
@@ -338,7 +340,7 @@ const Cierre = {
       if (m.vencimiento && m.fecha && (m.tipo === "gasto" || m.tipo === "pagoDeuda") && (!fechaDePago[m.vencimiento] || m.fecha < fechaDePago[m.vencimiento])) fechaDePago[m.vencimiento] = m.fecha;
     });
     const r = { aTiempo: 0, tarde: [], sinPagar: [] };
-    Vencimientos.entre(inicio, fin).filter(i => !i.alerta && !i.planeado && !i.inmediato && !["plandeuda", "recargo"].includes(i.id) && i.fecha >= inicio && i.fecha <= fin).forEach(i => {
+    Vencimientos.entre(inicio, fin).filter(i => !i.alerta && !i.planeado && !i.inmediato && !["plandeuda", "recargo", "tarjeta"].includes(i.id) && i.fecha >= inicio && i.fecha <= fin).forEach(i => {
       i.partes.forEach(p => {
         const pago = fechaDePago[p.clave] || (p.pagado ? i.fecha : null);
         if (pago) {
@@ -352,9 +354,9 @@ const Cierre = {
   },
 
   deudasDelMes(actual) {
-    const nombre = id => { const d = Datos.deudas().find(x => x.id === id); return d ? d.nombre : "Una deuda que ya no está"; };
+    const nombre = id => { const d = Datos.deudasDeAntes().find(x => x.id === id) || Almacen.leerLista("cuentas").find(x => x.id === id); return d ? d.nombre : "Una deuda que ya no está"; };
     const lista = Object.entries(actual.porDeuda).map(([id, monto]) => ({ nombre: nombre(id), monto })).sort((a, b) => b.monto - a.monto);
-    const hoyDebes = redondear(Datos.deudas().reduce((s, d) => s + Math.max(0, Datos.saldoReparto(d.id)), 0));
+    const hoyDebes = redondear(Datos.deudas().reduce((s, d) => s + Math.max(0, Datos.saldoReparto(d.id)), 0) + Cuentas.debo());
     return { lista, total: actual.pagosDeudas, hoyDebes };
   },
 

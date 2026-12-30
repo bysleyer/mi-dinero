@@ -334,7 +334,9 @@ Object.assign(Consejero, {
     L.push("Eres mi consejero de crédito y deudas. Respóndeme en español, claro y directo, con números.");
     L.push("Reglas mías: el tren y el taxi para ir a trabajar no se tocan; horas extra solo si hay; no asumas pagos que no he planeado.");
     L.push("");
-    L.push(`Hoy es ${fechaCorta(hoy())}. Tengo ${dinero(Dinero.actual())}.`);
+    L.push(`Hoy es ${fechaCorta(hoy())}. Tengo ${dinero(Dinero.actual())}${Cuentas.hay() ? ` (${Cuentas.enTengo().map(c => `${c.nombre} ${dinero(Cuentas.saldo(c))}`).join(", ")})` : ""}.`);
+    const aparte = Cuentas.dinero().filter(c => !c.enTengo && Math.abs(Cuentas.saldo(c)) > 0.005);
+    if (aparte.length) L.push(`Aparte, sin contarlo en lo que tengo ni en lo que puedo gastar: ${aparte.map(c => `${c.nombre} ${dinero(Cuentas.saldo(c))}`).join(", ")}.`);
     L.push(`Esta semana: libre ${dinero(sem.libre)}, guardar para más adelante ${dinero(sem.guardar)}.`);
     if (f) L.push(`Lo más cercano que no alcanza: ${Proyeccion.textoFaltante(f)}`);
     try {
@@ -343,6 +345,10 @@ Object.assign(Consejero, {
     } catch (e) { /* sin renta */ }
     L.push("Deudas:");
     Datos.deudas().forEach(d => { const s = Datos.saldoReparto(d.id); if (s > 0.005) L.push(`- ${d.nombre}: ${dinero(s)}${d.nota ? ` (${d.nota})` : ""}`); });
+    Cuentas.tarjetas().forEach(c => { // una compra con crédito no baja lo que tengo: se paga después
+      const e = Cuentas.estado(c); if (!(e.deuda > 0.005)) return;
+      L.push(`- Tarjeta de crédito ${c.nombre}: ${dinero(e.deuda)}${e.vencido ? `. Venció el ${fechaCorta(e.vencido.fecha)}: ${dinero(e.vencido.monto)} sin pagar` : e.toca ? `. Pago ${dinero(e.toca.monto)} el ${fechaCorta(e.toca.fecha)}, ya contado en lo que puedo gastar` : ""}${Cuentas.viejo(c) > 0.005 ? `. ${dinero(Cuentas.viejo(c))} es de antes y le pago ${dinero(c.pagoViejo)} al mes` : ""}${c.limite ? `. Límite ${dinero(c.limite)}` : ""}.`);
+    });
     const prox = Object.keys(sem.pr.porDia).sort().slice(0, 14)
       .flatMap(fe => sem.pr.porDia[fe].lineas.filter(l => l.monto < 0 && l.tipo !== "simulado").map(l => `${fechaCorta(fe)} ${l.nombre} ${dinero(-l.monto)}`));
     if (prox.length) L.push("Próximos 14 días: " + prox.slice(0, 20).join("; ") + ".");

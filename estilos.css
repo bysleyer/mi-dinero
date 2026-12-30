@@ -843,19 +843,21 @@ body { font-variant-numeric: tabular-nums; }
    ========================================================= */
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Resorte sin rebote, como las ventanas del iPhone: arranca suave, toma velocidad y se asienta despacio. Lo usa también suave.js */
+  --resorte: linear(0, 0.029, 0.098, 0.187, 0.283, 0.378, 0.468, 0.549, 0.622, 0.685, 0.739, 0.785, 0.824, 0.856, 0.883, 0.906, 0.924, 0.939, 0.951, 0.961, 0.969, 0.976, 0.981, 0.985, 0.989, 0.991, 0.994, 0.995, 0.997, 0.998, 0.999, 0.999, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* como las hojas del iPhone */
 }
 /* Barras de progreso: se estiran (no se recalcula la pantalla) */
 .barra-relleno { width: 100%; transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 250ms var(--ease-out); }
 /* Ventanas de abajo (＋, Más, Avisos, formularios): suben al abrir, el fondo se oscurece suave; al cerrar, más rápido */
-.hoja, .ventana { transition: background-color 250ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete; }
-.hoja-caja, .ventana-caja { transition: transform 300ms var(--ease-drawer), opacity 200ms ease; }
+.hoja, .ventana { transition: background-color 380ms ease, display 320ms allow-discrete, overlay 320ms allow-discrete; }
+.hoja-caja, .ventana-caja { transition: transform 640ms var(--resorte), opacity 200ms ease; } /* suave.js la suelta cuando ya está dibujada */
 @starting-style {
   .hoja, .ventana { background-color: rgba(0, 0, 0, 0); }
   .hoja-caja, .ventana-caja { transform: translateY(100%); }
 }
-.hoja[hidden], .ventana[hidden] { background-color: rgba(0, 0, 0, 0); transition-duration: 200ms; }
-.hoja[hidden] .hoja-caja, .ventana[hidden] .ventana-caja { transform: translateY(100%); transition: transform 200ms var(--ease-out); }
+.hoja[hidden], .ventana[hidden] { background-color: rgba(0, 0, 0, 0); transition-duration: 320ms; }
+.hoja[hidden] .hoja-caja, .ventana[hidden] .ventana-caja { transform: translateY(100%); transition: transform 320ms cubic-bezier(.4, 0, .6, 1); }
 /* En el computador las ventanas van al centro: aparecen con un pequeño movimiento hacia arriba */
 @media (min-width: 900px) {
   @starting-style { body.con-nav .hoja-caja, body.con-nav .ventana-caja { transform: translateY(16px); opacity: 0; } }
@@ -2053,8 +2055,8 @@ html, body { overscroll-behavior: none; }
 @media (max-width: 899px) {
   .hoja-barra { padding-top: 22px; touch-action: none; cursor: grab; }
   .hoja-barra::before { content: ""; position: absolute; top: 8px; left: 50%; translate: -50% 0; width: 40px; height: 5px; border-radius: 3px; background: #46464e; }
-  main.contenedor { transition: transform 300ms var(--ease-drawer), border-radius 300ms var(--ease-drawer); }
-  body.hoja-abierta main.contenedor:not([hidden]) { transform: scale(.94); transform-origin: 50% var(--hoja-origen, 0px); border-radius: 18px; }
+  main.contenedor { transition: transform 340ms var(--ease-out); } /* sin animar el borde: obligaba a redibujar toda la pantalla en cada cuadro */
+  body.hoja-abierta main.contenedor:not([hidden]) { transition: transform 640ms var(--resorte) 34ms; transform: scale(.94); transform-origin: 50% var(--hoja-origen, 0px); border-radius: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.hoja-abierta main.contenedor:not([hidden]) { transform: none; }

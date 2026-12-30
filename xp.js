@@ -113,7 +113,7 @@ const Xp = {
       const dia = this.fechaLocal(m.creado);
       if (!dia || dia < p.desde) return;
       const v = typeof m.vencimiento === "string" && m.vencimiento.match(/@(\d{4}-\d{2}-\d{2})/);
-      if (!v || !m.fecha || !(m.tipo === "gasto" || m.tipo === "pagoDeuda")) return;
+      if (!v || !m.fecha || !["gasto", "pagoDeuda", "pagoTarjeta"].includes(m.tipo)) return;
       if (!por[m.vencimiento] || m.fecha < por[m.vencimiento].fecha) por[m.vencimiento] = { venc: v[1], fecha: m.fecha, aTiempo: m.fecha <= v[1] };
     });
     return Object.values(por);
@@ -135,7 +135,7 @@ const Xp = {
         if (new Date(m.creado).getHours() < 6) p.flags.madrugador = true;   // logro secreto: antes de las 6 a. m.
       }
       const v = typeof m.vencimiento === "string" && m.vencimiento.match(/@(\d{4}-\d{2}-\d{2})/);
-      if (v && m.fecha && m.fecha <= v[1] && (m.tipo === "gasto" || m.tipo === "pagoDeuda"))
+      if (v && m.fecha && m.fecha <= v[1] && ["gasto", "pagoDeuda", "pagoTarjeta"].includes(m.tipo))
         sumar(`pago:${m.vencimiento}`, this.PUNTOS.pago, m.fecha, "pago", "Pagaste a tiempo");
     });
     Almacen.leerRecibos().forEach(r => {

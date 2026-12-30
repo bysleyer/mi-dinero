@@ -5,7 +5,7 @@
 const Explica = {
   abrir(que) {
     const r = this[que]();
-    $("hoja-explica").innerHTML = r.html;
+    $("hoja-explica").innerHTML = r.html; delete $("hoja-explica").dataset.cu;
     Nav.abrirHoja("explica", r.titulo);
   },
 
@@ -17,7 +17,7 @@ const Explica = {
   },
   nombreMov(m) {
     if (m.tipo === "ingreso") return m.tipoIngreso === "cheque" ? "Cheque" : (m.nota || "Ingreso");
-    if (m.tipo === "pagoDeuda") { const d = Datos.deudas().find(x => x.id === m.deudaId); return `Pago: ${d ? d.nombre : "deuda"}`; }
+    if (m.tipo === "pagoDeuda") { const d = Datos.deudasDeAntes().find(x => x.id === m.deudaId); return `Pago: ${d ? d.nombre : "deuda"}`; }
     return m.nota ? `${m.categoria} · ${m.nota}` : (m.categoria || "Gasto");
   },
 

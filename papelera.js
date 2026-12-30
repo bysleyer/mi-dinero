@@ -8,6 +8,7 @@ const Papelera = {
 
   TIPOS: [
     { clave: "movimientos", todos: () => Almacen.leerTodosLosMovimientos(), nombre: "Movimiento" },
+    { clave: "cuentas", todos: () => Almacen.leerLista("cuentas"), nombre: "Cuenta" },
     { clave: "jornadas", todos: () => Almacen.leerTodasLasJornadas(), nombre: "Jornada" },
     { clave: "planeados", todos: () => Almacen.leerTodosLosPlaneados(), nombre: "Gasto planeado" },
     { clave: "acuerdos", todos: () => Almacen.leerTodosLosAcuerdos(), nombre: "Conversación" },
@@ -22,6 +23,7 @@ const Papelera = {
       const nota = x.nota ? ` · ${x.nota}` : "";
       return `${NOMBRES_TIPO[x.tipo] || "Movimiento"} de ${dinero(x.monto)} (${fechaCorta(x.fecha)})${nota}`;
     }
+    if (clave === "cuentas") return `${x.nombre}${x.tipo === "credito" ? " (tarjeta de crédito)" : ""}`;
     if (clave === "jornadas") return `Jornada del ${fechaCorta(x.fecha)}${x.horas ? ` · ${x.horas} h` : ""}`;
     if (clave === "planeados") return `${x.nombre || "Gasto planeado"}${x.monto ? ` · ${dinero(x.monto)}` : ""}`;
     if (clave === "deudasPropias") return `${x.nombre || "Deuda"}${x.monto ? ` · ${dinero(x.monto)}` : ""}`;

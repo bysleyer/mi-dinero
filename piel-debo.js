@@ -59,7 +59,7 @@ const Debo = {
     pag.hidden = !n; pag.querySelector("summary").textContent = `Ya pagadas (${n})`;
     if (!$("d-lista").children.length) $("d-lista").innerHTML = '<li class="dx dx-nada">No debes nada.</li>';
     const av = Deudas.avanceTotal();
-    $("dx-total").innerHTML = `<p class="dx-k">Debes en total</p><p class="dx-cifra">${dinero(Datos.deudaTotal())}</p>` + (av.original > 0 ? `<div class="dx-barra" role="img" aria-label="Pagado ${av.pct} por ciento"><i style="width:${av.pct}%"></i></div><p class="dx-pie"><span>Pagaste ${dinero(av.pagado)}</span><span>${av.pct} %</span></p>` : "");
+    $("dx-total").innerHTML = `<p class="dx-k">Debes en total</p><p class="dx-cifra">${dinero(Datos.deudaTotal())}</p>` + (av.original > 0 ? `<div class="dx-barra" role="img" aria-label="Pagado ${av.pct} por ciento"><i style="width:${av.pct}%"></i></div><p class="dx-pie"><span>${Cuentas.tarjetas().length ? "De lo que ya debías, pagaste" : "Pagaste"} ${dinero(av.pagado)}</span><span>${av.pct} %</span></p>` : "");
     const sem = Plan.semanaReal().gastos.filter(l => l.id === "prestamo" || l.id === "plandeuda"); // lo mismo que lista Deudas.mostrarPagos
     $("dx-semana").querySelector("summary b").textContent = sem.length ? dinero(-sem.reduce((s, l) => s + l.monto, 0)) : "Nada";
   },

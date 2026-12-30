@@ -115,7 +115,7 @@ const Mensajes = {
     const dow = ahora.getDay(); // miércoles en adelante (o domingo): ya hay semana que contar
     const reglas = this._reglas();
     if (reglas.length && (dow >= 3 || dow === 0) && reglas.every(r => !Vigilante.estado(r).pasado)) return "Vas la semana sin romper ninguna regla. Así se hace.";
-    const dias = new Set(Almacen.leerMovimientos().filter(m => ["gasto", "ingreso", "pagoDeuda"].includes(m.tipo)).map(m => m.fecha));
+    const dias = new Set(Almacen.leerMovimientos().filter(m => ["gasto", "ingreso", "pagoDeuda", "pagoTarjeta"].includes(m.tipo)).map(m => m.fecha));
     let n = 0, f = dias.has(hoy()) ? hoy() : Jornadas.sumarDias(hoy(), -1);
     while (dias.has(f) && n < 365) { n++; f = Jornadas.sumarDias(f, -1); }
     return n >= 3 ? `Llevas ${n} días seguidos registrando. Sigue así.` : null;
