@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v144**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v145**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -119,6 +119,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v142** | El promedio de "lo que gastas de más" no cuenta las compras de una sola vez. Se ven aparte y cada una se puede pasar de un lado a otro | Compras como la ropa de Navidad lo subían y alejaban la fecha de quedar sin deudas | `sinEsperar()` en `motor.js`, `estratega.js` |
 | **v143** | Copia automática de los datos antes de cada actualización (quedan 3, en Más, Respaldo) y aviso en Hoy de qué cambió, una sola vez | Es lo mismo que pidió para Rinde (v22) | `version.js`, `almacen.js` |
 | **v144** | Nombres que dicen qué hay adentro, los mismos de Rinde: "Plan y sobres" es **Pagos y emergencias**, "Datos fijos" es **Cobro y presupuesto**, "Oficina" es **Sobre ti**, "Registrar" es **Anotar**, "Colchón" es **Emergencias**, "Mi futuro" y "Mis deudas" son **Futuro** y **Debo** | Pidió los nombres claros de Rinde también aquí | Textos de casi todos los archivos |
+| **v145** | Programar aportes a Emergencias, una meta o una cuenta de ahorros: cada cobro, cada semana, cada 2 semanas, cada mes o cuando quiera. Se restan en Futuro y en Puedes gastar solo si caben. "Pagos y emergencias" abre con "Para después" y su motivo; "Proteger" y "Poner dinero" están en Emergencias | Pidió configurar un aporte a ahorro, como en Rinde (v15 y v17) | `aportes.js`, `proyeccion.js`, `piel-mas.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -133,6 +134,11 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v145, aportes:** `aportes.js` nació en Rinde; si cambias uno, revisa el otro. Se guardan en `plan.aportes`, que ya se sincroniza y va en el respaldo.
+  - La app no mueve dinero: ese día pregunta en Hoy y no guarda nada hasta que él dice que sí.
+  - **Sin aportes, los números son los mismos que en la v144.** Un aporte que no cabe no se resta y lo dice; nunca deja corto un pago (`Aportes.proyecta`).
+  - "Marcar como apartado" es solo una marca: no cambia Tengo ni Puedes gastar.
+  - El consejero, "¿Cómo lo cubro?" y las metas calculan sin aportes (`sinAportes`), porque ellos ya reparten ese dinero. No lo quites o se cuenta dos veces.
 - **v144, nombres:** solo cambió lo que se lee. Los identificadores (`colchon`, `sobres`, `datosfijos`, `oficina`, `registrar`) y las claves guardadas siguen igual: no los cambies. Un texto nuevo usa siempre los nombres nuevos.
 - **v143, copias automáticas:** la copia se hace en `Almacen.alActualizar`, antes de `migrar()`. No lleva la llave de GitHub ni nada de la sincronización (`APARTE`): no lo cambies. Para volver a una se usa `reemplazarTodo`, el mismo camino de cargar un respaldo; si se escribiera directo, la sincronización la desharía.
 - **v142, compras únicas:** se aparta sola una compra desde $25 que no se repite en otra semana (ese monto se cambia en la misma pantalla, `unicaDesde`). La comida a domicilio y las bebidas nunca se apartan solas. Lo que él marca (`unicas`) manda sobre la regla. Todo va en `estratega`, que ya se sincroniza.

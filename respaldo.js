@@ -93,6 +93,9 @@ const Respaldo = {
     }
     if (hay("dañados") && Object.values(r.dañados).some(v => typeof v !== "string")) return 'La clave "dañados" del respaldo debe traer textos.';
     if (hay("plan") && r.plan.sobres !== undefined && !esObj(r.plan.sobres)) return 'La clave "plan.sobres" del respaldo está dañada.';
+    if (hay("plan") && r.plan.aportes != null && !(Array.isArray(r.plan.aportes) && r.plan.aportes.every(a => esObj(a) && typeof a.id === "string" && esNum(a.monto) && esObj(a.destino)
+      && ["colchon", "meta", "cuenta"].includes(a.destino.tipo) && ["cobro", "semana", "dos", "mes", "libre"].includes(a.cada) && /^\d{4}-\d{2}-\d{2}$/.test(a.desde || "")
+      && (a.fuera == null || typeof a.fuera === "boolean") && (a.hechos == null || (Array.isArray(a.hechos) && a.hechos.every(esObj)))))) return 'La clave "plan.aportes" del respaldo tiene un aporte dañado.';
     if (hay("dineroInicial") && !esNum(r.dineroInicial.monto)) return 'La clave "dineroInicial" del respaldo no trae un monto numérico.';
     if (hay("revision") && !esNum(r.revision.monto)) return 'La clave "revision" del respaldo no trae un monto numérico.';
     if (hay("lineaTiempo") && !esNum(r.lineaTiempo.dineroHoy)) return 'La clave "lineaTiempo" del respaldo no trae dineroHoy numérico.';

@@ -222,11 +222,11 @@ const Calendario = {
       : f < hoyC ? `<span class="cd-neg">• Falta anotar</span>` : f === hoyC ? "Sin anotar todavía" : "Todavía no";
 
     // Lo que entra y el saldo: la cuenta de Libre (hoy y los próximos 3 meses)
-    let entra = [], saldo = null, fuera = false;
+    let entra = [], aportes = [], saldo = null, fuera = false;
     if (f >= hoyC) {
       const pr = Proyeccion.calcular({ horizonte: Plan.DIAS_ADELANTE });
       const x = pr.porDia[f];
-      if (x) { entra = x.lineas.filter(l => l.monto > 0 && l.tipo !== "simulado"); saldo = x.saldoFin; } else fuera = true;
+      if (x) { entra = x.lineas.filter(l => l.monto > 0 && l.tipo !== "simulado"); aportes = x.lineas.filter(l => l.tipo === "aporte"); saldo = x.saldoFin; } else fuera = true;
     }
     const vence = Vencimientos.delDia(f).filter(v => !v.alerta).flatMap(v => v.partes);
     const movs = Almacen.leerMovimientos().filter(m => m.fecha === f).sort((a, b) => (a.creado || "").localeCompare(b.creado || ""));
@@ -247,6 +247,7 @@ const Calendario = {
       ${seccion("Jornada", `<div class="cd-f"><span>${jornada}</span></div>`)}
       ${seccion("Entra", entra.map(l => fila(escapar(l.nombre), `+${dinero(l.monto)}`, "cd-pos")).join(""))}
       ${seccion("Vence este día", vence.map(p => fila(`${p.pagado ? "✓ " : ""}${escapar(p.nombre)}${p.pagado ? " (pagado)" : ""}`, dinero(p.monto))).join(""))}
+      ${seccion("Guardas", aportes.map(l => fila(escapar(l.nombre), dinero(-l.monto))).join(""))}
       ${seccion("Anotado este día", movs.map(lineaMov).join(""))}
       ${saldo !== null ? `<div class="cd-tot"><span>Saldo al final del día</span><span class="${saldo < -0.005 ? "cd-neg" : "cd-pos"}">${dinero(saldo)}</span></div>
         <p class="cd-nota">${saldo < -0.005 ? `Ese día te faltan ${dineroCorto(-saldo)}. ` : ""}Según tu cuenta de los próximos 3 meses; es un estimado.</p>`

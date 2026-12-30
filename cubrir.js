@@ -17,7 +17,7 @@ const Cubrir = {
   },
 
   calcular(mod = {}) {
-    return Proyeccion.calcular({ chequeEscenario: this.escenario().monto, horizonte: this.HORIZONTE, ...mod });
+    return Proyeccion.calcular({ chequeEscenario: this.escenario().monto, horizonte: this.HORIZONTE, sinAportes: true, ...mod });
   },
 
   // Juntar varias opciones en una sola cuenta

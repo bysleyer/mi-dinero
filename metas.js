@@ -120,7 +120,7 @@ const Metas = {
     const falta = M.falta(g);
     if (falta < 0.005) return { porCobro, logra: null, completo: true };
     const k = Math.ceil(falta / porCobro - 1e-9);
-    const prL = M._largo || (M._largo = Proyeccion.calcular({ horizonte: 730 }));
+    const prL = M._largo || (M._largo = Proyeccion.calcular({ horizonte: 730, sinAportes: ["colchon", "meta"] }));
     const fut = prL.cheques.filter(c => c > hoy());
     return { porCobro, logra: fut[k - 1] || null, cobros: k };
   };
@@ -132,7 +132,7 @@ const Metas = {
     const metas = M.vivas().filter(g => g.fechaLimite && g.fechaLimite >= hoy()).map(g => ({ g, id: g.id, monto: g.monto, fecha: g.fechaLimite, resta: M.falta(g) }));
     if (extra) metas.push({ ...extra, resta: extra.monto });
     const hasta = metas.reduce((m, x) => x.fecha > m ? x.fecha : m, hoy());
-    const pr = Proyeccion.calcular({ horizonte: Math.max(92, Jornadas.diasEntre(hoy(), hasta) + 35) });
+    const pr = Proyeccion.calcular({ horizonte: Math.max(92, Jornadas.diasEntre(hoy(), hasta) + 35), sinAportes: ["meta"] });
     const fechas = Object.keys(pr.porDia).sort(), min = {};
     let m = Infinity;
     for (let i = fechas.length - 1; i >= 0; i--) { m = Math.min(m, pr.porDia[fechas[i]].saldoFin); min[fechas[i]] = m; }
@@ -158,7 +158,7 @@ const Metas = {
       });
     });
     // ¿Cuándo se completa cada una si sigue lo sugerido? Si no llega a su fecha, con lo libre de los cobros que siguen
-    const prL = M._largo || (M._largo = Proyeccion.calcular({ horizonte: 730 }));
+    const prL = M._largo || (M._largo = Proyeccion.calcular({ horizonte: 730, sinAportes: ["colchon", "meta"] }));
     const fl = Object.keys(prL.porDia).sort(), minL = {};
     m = Infinity;
     for (let i = fl.length - 1; i >= 0; i--) { m = Math.min(m, prL.porDia[fl[i]].saldoFin); minL[fl[i]] = m; }
@@ -378,7 +378,7 @@ const Metas = {
       if (falta < 0.005) { filas.push(fila(hoy(), `${escapar(g.nombre)}: ya lo juntaste`, `${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(ap), `<button class="boton-chico lleno" data-meta-comprar="${g.id}">Ya lo compré</button>`)); return; }
       if (g.fechaLimite && g.fechaLimite <= hoy()) { filas.push(fila(hoy(), `${escapar(g.nombre)}: ${g.fechaLimite === hoy() ? "hoy es el día" : "llegó la fecha"}`, `Llevas ${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(ap), `<button class="boton-chico lleno" data-meta-abrir="${g.id}">Decidir</button>`)); return; }
       const s = sug[g.id] && sug[g.id].siguiente;
-      if (s && s.fecha <= hasta) {
+      if (s && s.fecha <= hasta && !(typeof Aportes !== "undefined" && Aportes.paraMeta(g.id))) { // si ya programaste un aporte, ese es el que sale
         const dias = venc.diasHasta(s.fecha);
         filas.push(fila(s.fecha, `Aporte para ${escapar(g.nombre)}`, `${venc.cuandoCorto(s.fecha, dias).replace("Vence", "Toca")} · llevas ${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(s.aporte), `<button class="boton-chico lleno" data-meta-abrir="${g.id}">Aportar</button>`));
       }

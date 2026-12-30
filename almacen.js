@@ -90,6 +90,7 @@ const Almacen = {
   },
 
   guardar(clave, valor) {
+    this.version++;
     const texto = JSON.stringify(valor);
     for (;;) {
       try { localStorage.setItem(this.prefijo + clave, texto); break; }
@@ -102,6 +103,7 @@ const Almacen = {
   // ---------- Sincronización (sincronizar.js) ----------
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
   CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "roberto", "avisosAqui", "cuentasUltima", "versionApp", "copias"],
+  version: 0, // sube con cada cambio guardado: sirve para saber si una cuenta ya hecha sigue valiendo
   aplicandoSync: false,
 
   cambioParaSync(clave) {
@@ -123,6 +125,7 @@ const Almacen = {
   borrarSync() { return this.borrar("sync"); },
 
   borrar(clave) {
+    this.version++;
     try {
       localStorage.removeItem(this.prefijo + clave);
       return true;
