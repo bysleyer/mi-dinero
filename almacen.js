@@ -8,6 +8,8 @@
  *   progreso     XP, nivel y logros (xp.js y logros.js): { desde, ganados, avisos, respaldos, nivelVisto, tema, logros, flags, ... }
  *   formato      número de versión del formato de datos
  *   datos        mis cifras (ingresos, gastos, deudas...) cargadas de mis-datos.json
+ *   versionApp   { n, desde?, copia?, vuelta? }: última versión que abrió este aparato y lo que falta avisar (version.js; no se sincroniza)
+ *   copias       copias automáticas, la más nueva primero: { version, tipo?, cuando, claves } (no se sincronizan ni van en el respaldo)
  *   config       { usarEjemplo, primerUso, ultimoRespaldo }
  *   movimientos  ingresos, gastos, pagos de deuda y ajustes
  *   plan         horas, porcentaje del colchón, sobres
@@ -88,10 +90,10 @@ const Almacen = {
   },
 
   guardar(clave, valor) {
-    try {
-      localStorage.setItem(this.prefijo + clave, JSON.stringify(valor));
-    } catch (e) {
-      return false;
+    const texto = JSON.stringify(valor);
+    for (;;) {
+      try { localStorage.setItem(this.prefijo + clave, texto); break; }
+      catch (e) { if (clave === "copias" || !this.sueltaCopia()) return false; } // sin espacio: primero lo tuyo, se suelta la copia más vieja
     }
     this.cambioParaSync(clave);
     return true;
@@ -99,7 +101,7 @@ const Almacen = {
 
   // ---------- Sincronización (sincronizar.js) ----------
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
-  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "roberto", "avisosAqui", "cuentasUltima"],
+  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "roberto", "avisosAqui", "cuentasUltima", "versionApp", "copias"],
   aplicandoSync: false,
 
   cambioParaSync(clave) {
@@ -135,6 +137,46 @@ const Almacen = {
 
   ahora() {
     return new Date().toISOString();
+  },
+
+  // ---------- Copias automáticas (version.js) ----------
+  COPIAS: 3, // cuántas se guardan
+  // Son de este aparato: no se copian. "sync" lleva la llave de GitHub: NUNCA debe salir de su lugar
+  APARTE: ["copias", "versionApp", "candado", "avisosAqui", "sync", "metaSync", "baseSync", "reemplazoSync", "consejero", "roberto"],
+  crudo() { // todo lo guardado, tal cual está escrito
+    const c = {};
+    Object.keys(localStorage).filter(k => k.startsWith(this.prefijo)).forEach(k => { const n = k.slice(this.prefijo.length); if (!this.APARTE.includes(n)) c[n] = localStorage.getItem(k); });
+    return c;
+  },
+  sueltaCopia() {
+    const l = this.leerLista("copias"); if (!l.length) return false;
+    try { l.pop(); if (l.length) localStorage.setItem(this.prefijo + "copias", JSON.stringify(l)); else localStorage.removeItem(this.prefijo + "copias"); return true; } catch (e) { return false; }
+  },
+  hacerCopia(version, tipo) {
+    try {
+      const nueva = { version, ...(tipo ? { tipo } : {}), cuando: this.ahora(), claves: this.crudo() };
+      let l = [nueva, ...this.leerLista("copias")].slice(0, this.COPIAS);
+      while (l.length) { if (this.guardar("copias", l)) return true; l = l.slice(0, -1); } // si no cabe, menos copias viejas
+    } catch (e) { /* sin almacenamiento */ }
+    return false;
+  },
+  // Al abrir una versión distinta de la última: copia de los datos como estaban
+  alActualizar(n) {
+    const v = this.leerMapa("versionApp"); if (v.n === n) return;
+    if (this.leer("datos") === null) { this.guardar("versionApp", { n }); return; } // primera vez: no hay nada que copiar ni que avisar
+    const copia = this.hacerCopia(n);
+    this.guardar("versionApp", { n, desde: v.desde !== undefined ? v.desde : v.n !== undefined ? v.n : n - 1, copia }); // antes de la v143 no se anotaba: se avisa solo de esta
+  },
+  // Vuelve por el mismo camino que cargar un respaldo: así lo restaurado también gana en los otros aparatos al sincronizar
+  volverACopia(c) {
+    if (!this.hacerCopia(0, "vuelta")) return false;
+    const r = {};
+    Object.entries(c.claves).forEach(([k, t]) => { if (k === "formato" || k.startsWith("dañado:")) return; try { r[k] = JSON.parse(t); } catch (e) { /* ya estaba dañado al copiar */ } });
+    try { r.versionFormato = JSON.parse(c.claves.formato || "1"); } catch (e) { r.versionFormato = 1; }
+    r.estratega = r.estratega || {}; r.consejeroDijo = r.consejeroDijo || []; // si ese día no existían, tampoco ahora
+    if (!r.datos || !this.reemplazarTodo(r)) return false;
+    this.guardar("versionApp", { ...this.leerMapa("versionApp"), vuelta: c.cuando });
+    return true;
   },
 
   // ---------- Versión y migración ----------
@@ -775,5 +817,6 @@ Almacen.pasarASuper = function () {
   return n;
 };
 
+Almacen.alActualizar(VERSION_APP.numero); // la copia va antes de cambiar nada
 Almacen.migrar();
 Almacen.pasarASuper();

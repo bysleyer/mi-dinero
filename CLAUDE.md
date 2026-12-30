@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v142**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v143**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -117,6 +117,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v140** | Cuentas y tarjetas de crédito: separar el dinero por cuenta, comprar con crédito, pagar o abonar, pasar dinero y corregir cuenta por cuenta. Las ventanas suben suaves | Lo pidió como en Rinde, sin los tutoriales ni los arreglos de iPhone | `cuentas.js` (cuentas), `cuentas-pantalla.js` y `cuentas.css` (pantalla), `suave.js` |
 | **v141** | Tocar un espacio vacío en una ventana de cuentas ya no borra lo escrito | Era un error de la v140, corregido antes en Rinde | `cuentas-pantalla.js` |
 | **v142** | El promedio de "lo que gastas de más" no cuenta las compras de una sola vez. Se ven aparte y cada una se puede pasar de un lado a otro | Compras como la ropa de Navidad lo subían y alejaban la fecha de quedar sin deudas | `sinEsperar()` en `motor.js`, `estratega.js` |
+| **v143** | Copia automática de los datos antes de cada actualización (quedan 3, en Más, Respaldo) y aviso en Hoy de qué cambió, una sola vez | Es lo mismo que pidió para Rinde (v22) | `version.js`, `almacen.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -131,6 +132,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v143, copias automáticas:** la copia se hace en `Almacen.alActualizar`, antes de `migrar()`. No lleva la llave de GitHub ni nada de la sincronización (`APARTE`): no lo cambies. Para volver a una se usa `reemplazarTodo`, el mismo camino de cargar un respaldo; si se escribiera directo, la sincronización la desharía.
 - **v142, compras únicas:** se aparta sola una compra desde $25 que no se repite en otra semana (ese monto se cambia en la misma pantalla, `unicaDesde`). La comida a domicilio y las bebidas nunca se apartan solas. Lo que él marca (`unicas`) manda sobre la regla. Todo va en `estratega`, que ya se sincroniza.
 - **v140, cuentas y tarjetas:** `cuentas.js` y `suave.js` nacieron en Rinde; si cambias uno, revisa el otro.
   - **Sin cuentas creadas, la app da los mismos números que la v139.** Con una sola cuenta, también. Compruébalo si tocas `Dinero`, `Proyeccion` o `Resumen`.
@@ -184,7 +186,7 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 
 ## Cómo sacar una versión
 1. Trabaja en tu rama y prueba con una copia de los datos, fuera de este repositorio.
-2. Sube el número en `VERSION_APP` (`app.js`) y en `CACHE` (`sw.js`): debe ser el mismo.
+2. Sube el número en `VERSION_APP` (`version.js`) y en `CACHE` (`sw.js`): debe ser el mismo. En `NOVEDADES` (`version.js`) escribe de 1 a 3 renglones cortos de lo que él va a notar.
 3. Si agregas un archivo, ponlo en `index.html` y en `ARCHIVOS` de `sw.js`. Respeta el orden de los `<script>`, porque comparten nombres globales.
 4. Si agregas datos guardados, revisa `sincronizar.js`, `almacen.js` y `respaldo.js`.
 5. Compara las pruebas (carpeta `pruebas` del repositorio privado) con las de la versión anterior. Hay fallas viejas conocidas: importan las nuevas.
