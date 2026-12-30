@@ -54,6 +54,8 @@ La app publicada es la **v146**. Esta parte explica qué se cambió desde la v13
 
 *Se sabe que falta y no lo ha pedido:* Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución.
 
+*En maqueta, sin publicar:* **modo claro y oscuro** en las dos apps, con Automático (sigue al iPhone), Claro u Oscuro en Más, Apariencia. Ya aprobó Hoy en claro; falta su visto bueno de las demás pantallas. La maqueta está en el repositorio privado, `propuestas/claro`: `colores.py` pasa cada color fijo a variable sin cambiar el oscuro. No escribas colores fijos nuevos si puedes usar una variable.
+
 *Lo que Rinde tiene y se recomendó no traer:* bienvenida, tutoriales (dijo que aquí no le hacen falta), elegir moneda y forma de cobro, "Pregúntale a tu IA" y borrar todos los datos. Los arreglos de iPhone, solo si él ve el error aquí.
 
 ## Dónde está cada cosa
