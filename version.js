@@ -5,7 +5,7 @@
  * Al sacar una versión: sube "numero" (y CACHE en sw.js, el mismo) y escribe en NOVEDADES de 1 a 3 renglones cortos,
  * en palabras sencillas. Si no hay nada que el dueño vaya a notar, no pongas nada: no sale el aviso.
  */
-const VERSION_APP = { numero: 148, fecha: "30 dic 2026" };
+const VERSION_APP = { numero: 149, fecha: "30 dic 2026" };
 
 const NOVEDADES = {
   147: ["Ahora hay modo claro y oscuro. Cambia solo, según el modo de tu teléfono. Si prefieres uno fijo, está en Más, Apariencia."],

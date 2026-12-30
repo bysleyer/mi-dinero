@@ -332,8 +332,10 @@
 .claro .ysi-lista button { background: #fff !important; }
 .claro body.con-nav :is(#pantalla-plan, #pantalla-consejero) .pestanas button.activo, .claro body.con-nav #pantalla-resumen .selector button.activo, .claro body.con-nav #mv-tipos .chip[aria-pressed="true"] { background: #fff; border-color: #dcdce2; }
 .claro .cu-chips .chip:not([aria-pressed="true"]), .claro .en-op button:not([aria-pressed="true"]), .claro .en-ca input { background: #fff; }
-/* El menú de abajo no desenfoca lo que tiene detrás: en claro dejaba una mancha gris entre el menú y Anotar */
-@media (max-width: 899px) { .claro body.con-nav .nav { -webkit-backdrop-filter: none; backdrop-filter: none; } .claro body.con-nav::after { background: linear-gradient(transparent, var(--f070708) 42%); } }
+
+/* ---------- En los dos modos ---------- */
+/* El menú de abajo no desenfoca lo que tiene detrás: dejaba una mancha gris entre el menú y Anotar (en los dos modos) */
+@media (max-width: 899px) { body.con-nav .nav { -webkit-backdrop-filter: none; backdrop-filter: none; } body.con-nav::after { background: linear-gradient(transparent, var(--f070708) 42%); } }
 
 /* ---------- Apariencia (tema.js) ---------- */
 .apa-caja { margin: 14px 4px 0; } .apa-caja b, .apa-caja small { display: block; } .apa-caja b { font-size: 1rem; } .apa-caja small { margin: 2px 0 10px; color: var(--suave); font-size: .875rem; }
