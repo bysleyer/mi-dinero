@@ -1,0 +1,348 @@
+/*
+ * COLORES de los dos modos. Va al final de los estilos.
+ * Cada color tiene una variable con la letra de su uso y su valor en oscuro: f = fondo, t = texto o trazo, b = borde o línea,
+ * s = letra oscura sobre un botón de color. Ej.: --f131316 es el fondo #131316 en oscuro.
+ * Para un color nuevo: agrégalo en las dos listas y usa la variable. No escribas colores fijos en los otros archivos.
+ */
+:root {
+  --b1f6fff: #1f6fff;
+  --b23446f: #23446f;
+  --b24508a: #24508a;
+  --b26262c: #26262c;
+  --b2a2a30: #2a2a30;
+  --b2f2f36: #2f2f36;
+  --b2f7bff: #2f7bff;
+  --b34343c: #34343c;
+  --b34363a: #34363a;
+  --b37373e: #37373e;
+  --b3c3c44: #3c3c44;
+  --b3f6fae: #3f6fae;
+  --b46464e: #46464e;
+  --b464a50: #464a50;
+  --b59a0ff: #59a0ff;
+  --b5a3a35: #5a3a35;
+  --b5a4a22: #5a4a22;
+  --b5a4a25: #5a4a25;
+  --b5aa2ff: #5aa2ff;
+  --b6b5a2a: #6b5a2a;
+  --b70707a: #70707a;
+  --b7a4a44: #7a4a44;
+  --b8a6412: #8a6412;
+  --b8fc0ff: #8fc0ff;
+  --b94949e: #94949e;
+  --ba9cfff: #a9cfff;
+  --bbcd9ff: #bcd9ff;
+  --bf7f7f9: #f7f7f9;
+  --bff6b6b: #ff6b6b;
+  --f040405: #040405;
+  --f070708: #070708;
+  --f0b1c3d: #0b1c3d;
+  --f0c0c0e: #0c0c0e;
+  --f0f0f11: #0f0f11;
+  --f0f55d6: #0f55d6;
+  --f101620: #101620;
+  --f10233f: #10233f;
+  --f12291c: #12291c;
+  --f12294b: #12294b;
+  --f131316: #131316;
+  --f13213a: #13213a;
+  --f141516: #141516;
+  --f14202f: #14202f;
+  --f14294a: #14294a;
+  --f151518: #151518;
+  --f1558d6: #1558d6;
+  --f16161a: #16161a;
+  --f16202e: #16202e;
+  --f1668ff: #1668ff;
+  --f181a1c: #181a1c;
+  --f19191d: #19191d;
+  --f192435: #192435;
+  --f1a1a1e: #1a1a1e;
+  --f1b1c1e: #1b1c1e;
+  --f1c1c21: #1c1c21;
+  --f1d1a1c: #1d1a1c;
+  --f1f1f24: #1f1f24;
+  --f1f6fff: #1f6fff;
+  --f202025: #202025;
+  --f232328: #232328;
+  --f232527: #232527;
+  --f241d0e: #241d0e;
+  --f25272b: #25272b;
+  --f26262c: #26262c;
+  --f292c31: #292c31;
+  --f2a1215: #2a1215;
+  --f2a2a30: #2a2a30;
+  --f2b2b31: #2b2b31;
+  --f2c2c32: #2c2c32;
+  --f2d2411: #2d2411;
+  --f2d2f32: #2d2f32;
+  --f2d3444: #2d3444;
+  --f2e1f1c: #2e1f1c;
+  --f2e2e35: #2e2e35;
+  --f2f7bff: #2f7bff;
+  --f30250f: #30250f;
+  --f313138: #313138;
+  --f34343c: #34343c;
+  --f35191a: #35191a;
+  --f37373e: #37373e;
+  --f3a1f1c: #3a1f1c;
+  --f3a2622: #3a2622;
+  --f3a2f15: #3a2f15;
+  --f3a3a41: #3a3a41;
+  --f3a3a42: #3a3a42;
+  --f3b2f14: #3b2f14;
+  --f3c3c44: #3c3c44;
+  --f3f8cff: #3f8cff;
+  --f45454d: #45454d;
+  --f46464e: #46464e;
+  --f4b4b54: #4b4b54;
+  --f56e08d: #56e08d;
+  --f58c4f5: #58c4f5;
+  --f5aa2ff: #5aa2ff;
+  --f5aa5ff: #5aa5ff;
+  --f70707a: #70707a;
+  --f7ee0d0: #7ee0d0;
+  --f8fc0ff: #8fc0ff;
+  --f94949e: #94949e;
+  --f9fb7ff: #9fb7ff;
+  --fa6a6b0: #a6a6b0;
+  --fa9cfff: #a9cfff;
+  --fa9d0ff: #a9d0ff;
+  --ff5b942: #f5b942;
+  --ff7f7f9: #f7f7f9;
+  --fff6b6b: #ff6b6b;
+  --fff8f7a: #ff8f7a;
+  --fff8fb8: #ff8fb8;
+  --fff9d6b: #ff9d6b;
+  --fffb84d: #ffb84d;
+  --fffd05a: #ffd05a;
+  --fffffff: #ffffff;
+  --s04142e: #04142e;
+  --s0b0b0d: #0b0b0d;
+  --s0c1119: #0c1119;
+  --s131316: #131316;
+  --t131316: #131316;
+  --t2a2a30: #2a2a30;
+  --t37373e: #37373e;
+  --t46464e: #46464e;
+  --t56e08d: #56e08d;
+  --t59a0ff: #59a0ff;
+  --t5aa2ff: #5aa2ff;
+  --t5fd98a: #5fd98a;
+  --t70707a: #70707a;
+  --t7be2a1: #7be2a1;
+  --t7f7f89: #7f7f89;
+  --t7fb8aa: #7fb8aa;
+  --t7fb8e6: #7fb8e6;
+  --t8fa3ad: #8fa3ad;
+  --t8fc0ff: #8fc0ff;
+  --t94949e: #94949e;
+  --ta6a6b0: #a6a6b0;
+  --ta9cfff: #a9cfff;
+  --tb4b4be: #b4b4be;
+  --tb9a4f0: #b9a4f0;
+  --td0d0d8: #d0d0d8;
+  --td6d6dc: #d6d6dc;
+  --tdcebff: #dcebff;
+  --tf7f7f9: #f7f7f9;
+  --tff6b6b: #ff6b6b;
+  --tff8a7d: #ff8a7d;
+  --tff8a8a: #ff8a8a;
+  --tff8f8f: #ff8f8f;
+  --tff9d90: #ff9d90;
+  --tffb3aa: #ffb3aa;
+  --tffb4ab: #ffb4ab;
+  --tffb84d: #ffb84d;
+  --tffc766: #ffc766;
+  --tffd0ca: #ffd0ca;
+  --tffe2a8: #ffe2a8;
+  --tffffff: #ffffff;
+}
+:root.claro {
+  --b1f6fff: #0b5be0;
+  --b23446f: #afcdfb;
+  --b24508a: #afcdfb;
+  --b26262c: #d6d6dd;
+  --b2a2a30: #e0e0e6;
+  --b2f2f36: #e6e6eb;
+  --b2f7bff: #0b5be0;
+  --b34343c: #d6d6dd;
+  --b34363a: #d6d6dd;
+  --b37373e: #d6d6dd;
+  --b3c3c44: #cfcfd7;
+  --b3f6fae: #afcdfb;
+  --b46464e: #d6d6dd;
+  --b464a50: #d6d6dd;
+  --b59a0ff: #0b5be0;
+  --b5a3a35: #f0b9b5;
+  --b5a4a22: #ecca8a;
+  --b5a4a25: #ecca8a;
+  --b5aa2ff: #0b5be0;
+  --b6b5a2a: #ecca8a;
+  --b70707a: #d6d6dd;
+  --b7a4a44: #f0b9b5;
+  --b8a6412: #ecca8a;
+  --b8fc0ff: #0b5be0;
+  --b94949e: #8b8b96;
+  --ba9cfff: #0b5be0;
+  --bbcd9ff: #0b5be0;
+  --bf7f7f9: #8b8b96;
+  --bff6b6b: #d63a42;
+  --f040405: #ffffff;
+  --f070708: #f2f2f5;
+  --f0b1c3d: #e3eeff;
+  --f0c0c0e: #ffffff;
+  --f0f0f11: #ffffff;
+  --f0f55d6: #0f55d6;
+  --f101620: #ffffff;
+  --f10233f: #e3eeff;
+  --f12291c: #dcf5e6;
+  --f12294b: #e3eeff;
+  --f131316: #f1f1f4;
+  --f13213a: #e3eeff;
+  --f141516: #ffffff;
+  --f14202f: #e3eeff;
+  --f14294a: #e3eeff;
+  --f151518: #ffffff;
+  --f1558d6: #1558d6;
+  --f16161a: #ffffff;
+  --f16202e: #e3eeff;
+  --f1668ff: #1668ff;
+  --f181a1c: #ebebef;
+  --f19191d: #ffffff;
+  --f192435: #e3eeff;
+  --f1a1a1e: #f6f6f8;
+  --f1b1c1e: #ebebef;
+  --f1c1c21: #f1f1f4;
+  --f1d1a1c: #ebebef;
+  --f1f1f24: #ebebef;
+  --f1f6fff: #1f6fff;
+  --f202025: #ffffff;
+  --f232328: #ebebef;
+  --f232527: #ebebef;
+  --f241d0e: #fff0d4;
+  --f25272b: #ebebef;
+  --f26262c: #ebebef;
+  --f292c31: #ebebef;
+  --f2a1215: #ffe9e7;
+  --f2a2a30: #e4e4e9;
+  --f2b2b31: #ebebef;
+  --f2c2c32: #ffffff;
+  --f2d2411: #fff0d4;
+  --f2d2f32: #ebebef;
+  --f2d3444: #e3eeff;
+  --f2e1f1c: #ffe9e7;
+  --f2e2e35: #ebebef;
+  --f2f7bff: #2f7bff;
+  --f30250f: #fff0d4;
+  --f313138: #e3e3e9;
+  --f34343c: #e0e0e6;
+  --f35191a: #ffe9e7;
+  --f37373e: #dcdce2;
+  --f3a1f1c: #ffe9e7;
+  --f3a2622: #ffe9e7;
+  --f3a2f15: #fff0d4;
+  --f3a3a41: #dcdce2;
+  --f3a3a42: #ffffff;
+  --f3b2f14: #fff0d4;
+  --f3c3c44: #cfcfd7;
+  --f3f8cff: #3f8cff;
+  --f45454d: #dcdce2;
+  --f46464e: #ffffff;
+  --f4b4b54: #e3e3e9;
+  --f56e08d: #1fa95a;
+  --f58c4f5: #58c4f5;
+  --f5aa2ff: #0b5be0;
+  --f5aa5ff: #5aa5ff;
+  --f70707a: #dcdce2;
+  --f7ee0d0: #7ee0d0;
+  --f8fc0ff: #8fc0ff;
+  --f94949e: #dcdce2;
+  --f9fb7ff: #9fb7ff;
+  --fa6a6b0: #dcdce2;
+  --fa9cfff: #a9cfff;
+  --fa9d0ff: #a9d0ff;
+  --ff5b942: #f5b942;
+  --ff7f7f9: #131316;
+  --fff6b6b: #e0434b;
+  --fff8f7a: #ff8f7a;
+  --fff8fb8: #ff8fb8;
+  --fff9d6b: #ff9d6b;
+  --fffb84d: #eda12b;
+  --fffd05a: #ffd05a;
+  --fffffff: #131316;
+  --s04142e: #ffffff;
+  --s0b0b0d: #ffffff;
+  --s0c1119: #ffffff;
+  --s131316: #ffffff;
+  --t131316: #6d6d78;
+  --t2a2a30: #6d6d78;
+  --t37373e: #6d6d78;
+  --t46464e: #6d6d78;
+  --t56e08d: #0a7a3f;
+  --t59a0ff: #0b5be0;
+  --t5aa2ff: #0b5be0;
+  --t5fd98a: #0a7a3f;
+  --t70707a: #6d6d78;
+  --t7be2a1: #0a7a3f;
+  --t7f7f89: #6a6a75;
+  --t7fb8aa: #0a7a3f;
+  --t7fb8e6: #0b5be0;
+  --t8fa3ad: #0b5be0;
+  --t8fc0ff: #0b5be0;
+  --t94949e: #62626d;
+  --ta6a6b0: #5c5c67;
+  --ta9cfff: #0b5be0;
+  --tb4b4be: #3a3a43;
+  --tb9a4f0: #6a45c9;
+  --td0d0d8: #131316;
+  --td6d6dc: #131316;
+  --tdcebff: #0b5be0;
+  --tf7f7f9: #131316;
+  --tff6b6b: #c4262e;
+  --tff8a7d: #c4262e;
+  --tff8a8a: #c4262e;
+  --tff8f8f: #c4262e;
+  --tff9d90: #c4262e;
+  --tffb3aa: #c4262e;
+  --tffb4ab: #c4262e;
+  --tffb84d: #8a5200;
+  --tffc766: #8a5200;
+  --tffd0ca: #c4262e;
+  --tffe2a8: #8a5200;
+  --tffffff: #131316;
+}
+
+/* ---------- Solo en claro: lo que necesita algo distinto ---------- */
+:root.claro { color-scheme: light; --vidrio: linear-gradient(#e2e2e8, #e2e2e8); }
+.claro .en-w, .claro .af-b2 { color: #131316; }
+.claro .px-ico { color: #33333b; } .claro .px-ico.i-casa { color: #fff; } .claro .px-ico.i-luz { color: #2b1d00; } .claro .px-ico.i-net { color: #04212e; } .claro .px-ico:is(.i-tel, .i-entra) { color: #04260f; } .claro .px-ico.i-comida { color: #331400; } .claro .px-ico.i-viaje { color: #04302a; } .claro .px-ico.i-bebida { color: #3a0620; }
+.claro .px-rapidos span { background: linear-gradient(#fff, #fff) padding-box, var(--vidrio) border-box; }
+.claro .px-dia.falta b { background: #fff !important; color: #131316; text-shadow: none; }
+.claro .px-globo, .claro .px-globo::after { background: #f1f1f5; border-color: #dcdce3; }
+@media (max-width: 899px) { .claro body.con-nav .nav::before { background: linear-gradient(#fff, #fff) padding-box, var(--vidrio) border-box; } }
+.claro .badge, .claro .campana .badge { color: #fff; }
+.claro .menu-reg-op:is(.gasto, .deuda) span { color: #04142e; }
+.claro .af-fila input[role="switch"]::after, .claro .cu-inter i::after { background: #fff; }
+.claro .nav-registrar .nav-ico, .claro .nav-registrar .nav-ico * { color: #fff !important; }
+.claro .colchon-interruptor input[type="checkbox"]::after { background: #fff; }
+.claro .hoja-barra::before { background: #cfcfd7; }
+/* En las ventanas (fondo gris) lo que se toca va en blanco, como las tarjetas */
+.claro :is(.hoja, .menu-reg, #hoja-mas) :is(.chip:not([aria-pressed="true"]), .menu-reg-op, .menu-reg-atajo, .aviso-item, button:not(.guardar)) { --tarjeta: #fff; }
+.claro .ysi-lista button { background: #fff !important; }
+.claro body.con-nav :is(#pantalla-plan, #pantalla-consejero) .pestanas button.activo, .claro body.con-nav #pantalla-resumen .selector button.activo, .claro body.con-nav #mv-tipos .chip[aria-pressed="true"] { background: #fff; border-color: #dcdce2; }
+.claro .cu-chips .chip:not([aria-pressed="true"]), .claro .en-op button:not([aria-pressed="true"]), .claro .en-ca input { background: #fff; }
+/* La hora y la batería del iPhone salen en blanco: van sobre una franja negra */
+.claro body::before { content: ""; position: fixed; z-index: 10001; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #070708; pointer-events: none; }
+
+/* ---------- Apariencia (tema.js) ---------- */
+.apa-caja { margin: 14px 4px 0; } .apa-caja b, .apa-caja small { display: block; } .apa-caja b { font-size: 1rem; } .apa-caja small { margin: 2px 0 10px; color: var(--suave); font-size: .875rem; }
+.apa { display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--f131316); border: 1px solid var(--b2a2a30); }
+.apa button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; border: 1px solid transparent; border-radius: 22px; background: none; color: var(--ta6a6b0); font: inherit; font-size: .9375rem; font-weight: 600; }
+.apa button[aria-pressed="true"] { background: linear-gradient(180deg, var(--f46464e), var(--f2c2c32)); color: var(--tf7f7f9); }
+.claro .apa button[aria-pressed="true"] { border-color: #d6d6dd; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; }
+.apa button:active { transform: scale(.97); } .apa button:focus-visible { outline: 2px solid var(--b8fc0ff); outline-offset: 2px; }
+.apa-nav { display: none; }
+@media (min-width: 900px) { .apa-nav { display: block; margin-top: auto; padding: 16px 4px 4px; } .apa-nav b { display: block; margin: 0 8px 8px; font-size: .875rem; color: var(--suave); } .apa-nav .apa { gap: 0; } .apa-nav .apa button { font-size: .75rem; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
