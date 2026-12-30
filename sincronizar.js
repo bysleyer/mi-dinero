@@ -12,7 +12,7 @@
  */
 const Sync = {
   ARCHIVO: "datos.json",
-  LISTAS: ["movimientos", "jornadas", "planeados", "diasLibres", "cambiosDatos", "planesDeuda", "deudasPropias", "pagosPropios", "recibos", "simulaciones", "notasConsejero", "acuerdos", "mensajesRoberto", "consejeroDijo"],
+  LISTAS: ["movimientos", "jornadas", "planeados", "diasLibres", "cambiosDatos", "planesDeuda", "deudasPropias", "pagosPropios", "recibos", "simulaciones", "notasConsejero", "acuerdos", "mensajesRoberto", "consejeroDijo", "cuentas"],
   VALORES: ["datos", "plan", "revision", "lineaTiempo", "escenarios", "dineroInicial", "futuro", "rentaCargosDesde", "acuerdoSimulado", "prioridad", "estratega", "avisosTel"],
   MAPAS: ["pagosMovidos"], // { clave: { ..., modificado, borrado? } }
   // Valores que son una "foto" completa (no se mezclan campo por campo): gana el más reciente
@@ -183,7 +183,7 @@ const Sync = {
     Almacen.aplicandoSync = true;
     try {
       const meta = Almacen.leerMetaSync();
-      this.LISTAS.forEach(k => { if (JSON.stringify(Almacen.leer(k) || []) !== JSON.stringify(c.listas[k])) Almacen.guardar(k, c.listas[k]); });
+      this.LISTAS.forEach(k => { const v = c.listas[k] || []; if (JSON.stringify(Almacen.leer(k) || []) !== JSON.stringify(v)) Almacen.guardar(k, v); }); // un aparato sin actualizar puede subir sin alguna lista
       this.VALORES.forEach(k => {
         const v = c.valores[k];
         if (!v) return;

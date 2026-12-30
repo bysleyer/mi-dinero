@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="piel.css">
   <link rel="stylesheet" href="estratega.css">
   <link rel="stylesheet" href="avisosfono.css">
+  <link rel="stylesheet" href="cuentas.css">
   <link rel="stylesheet" href="barra.css">
   <script src="arranque.js"></script>
 </head>
@@ -46,6 +47,7 @@
     <button class="nav-item solo-pc" data-nav="pagosfijos"><span class="nav-ico" aria-hidden="true">🧾</span><span class="nav-txt">Pagos fijos</span></button>
     <button class="nav-item solo-pc" data-nav="planeados"><span class="nav-ico" aria-hidden="true">🛍️</span><span class="nav-txt">Metas</span></button>
     <button class="nav-item solo-pc" data-nav="calendario"><span class="nav-ico" aria-hidden="true">📅</span><span class="nav-txt">Calendario</span></button>
+    <button type="button" class="nav-item solo-pc" data-cu="cuentas"><span class="nav-ico" aria-hidden="true">🏦</span><span class="nav-txt">Cuentas y tarjetas</span></button>
     <button class="nav-item solo-pc" data-nav="resumen"><span class="nav-ico" aria-hidden="true">📊</span><span class="nav-txt">A dónde va · ¿Cuadra?</span></button>
     <button class="nav-item solo-pc" data-nav="movimientos"><span class="nav-ico" aria-hidden="true">🔎</span><span class="nav-txt">Movimientos</span></button>
     <button class="nav-item solo-pc" data-nav="datosfijos"><span class="nav-ico" aria-hidden="true">⚙️</span><span class="nav-txt">Datos fijos</span></button>
@@ -131,6 +133,7 @@
         <h2>Más</h2>
         <p class="mas-grupo">Mi dinero</p>
         <div class="hoja-lista hoja-tiles">
+          <button type="button" data-cu="cuentas"><span class="tile-ico" aria-hidden="true">🏦</span><b>Cuentas y tarjetas</b><small>Cuánto hay en cada una</small></button>
           <button data-nav="movimientos"><span class="tile-ico" aria-hidden="true">🔎</span><b>Movimientos</b><small>Todos, con búsqueda</small></button>
           <button data-nav="resumen"><span class="tile-ico" aria-hidden="true">📊</span><b>A dónde va</b><small>Gastos por categoría y ¿Cuadra?</small></button>
           <button data-nav="plan"><span class="tile-ico" aria-hidden="true">✉️</span><b>Plan y sobres</b><small>Semana, sobres y colchón</small></button>
@@ -1153,10 +1156,15 @@
   </div>
 
   <!-- Orden (el de arriba, comparten nombres globales: no lo cambies). Debe coincidir con ARCHIVOS de sw.js:
-       arranque, datos-ejemplo, almacen, campos, app, plan, proyeccion, jornadas, patrones, deudas, liberado, acuerdos, movimientos, resumen, calendario, planeados, ysigasto, metas, pagos, alcanza, escenarios, mover, futuro, colchon, datosfijos, pagosfijos, prestamo, acuerdo, papelera, respaldo, candado, sincronizar, nav, ordenhoy, explica, cubrir, avisos, consejero, mensajes, logros, xp, poses, piel, piel-debo, piel-futuro, piel-mas, motor, estratega, frases, avisosfono, barra -->
+       arranque, datos-ejemplo, almacen, cuentas, campos, app, plan, proyeccion, jornadas, patrones, deudas, liberado, acuerdos,
+         movimientos, resumen, calendario, planeados, ysigasto, metas, pagos, alcanza, escenarios, mover, futuro, colchon,
+         datosfijos, pagosfijos, prestamo, acuerdo, papelera, respaldo, candado, sincronizar, nav, ordenhoy, explica, cubrir,
+         avisos, consejero, mensajes, logros, xp, poses, piel, piel-debo, piel-futuro, piel-mas, motor, estratega, frases,
+         avisosfono, suave, cuentas-pantalla, barra -->
 
   <script src="datos-ejemplo.js"></script>
   <script src="almacen.js"></script>
+  <script src="cuentas.js"></script>
   <script src="campos.js"></script>
   <script src="app.js"></script>
   <script src="plan.js"></script>
@@ -1204,6 +1212,8 @@
   <script src="estratega.js"></script>
   <script src="frases.js"></script>
   <script src="avisosfono.js"></script>
+  <script src="suave.js"></script>
+  <script src="cuentas-pantalla.js"></script>
   <script src="barra.js"></script>
 </body>
 </html>

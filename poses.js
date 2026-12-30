@@ -21,7 +21,7 @@ const Poses = {
     if (meta) return ["meta", `¡Ya juntaste todo para ${meta.nombre}!`];
     const deuda = nuevos.find(m => m.tipo === "pagoDeuda");
     if (deuda) {
-      const d = Datos.deudas().find(x => x.id === deuda.deudaId), nombre = d ? d.nombre : "la deuda", debe = Datos.saldoReparto(deuda.deudaId);
+      const d = Datos.deudasDeAntes().find(x => x.id === deuda.deudaId), nombre = d ? d.nombre : "la deuda", debe = Datos.saldoReparto(deuda.deudaId);
       return debe < 0.005 ? ["libre-deuda", `¡Terminaste de pagar ${nombre}!`] : ["abono", `Abonaste ${dinero(deuda.monto)} a ${nombre}. Te quedan ${dinero(debe)}`];
     }
     if (nuevos.some(m => m.tipo === "gasto" && (m.rentaMes || /^renta/.test(m.vencimiento || "")))) return ["renta", "Renta pagada. Un peso menos"];

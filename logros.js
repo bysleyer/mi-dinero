@@ -205,7 +205,7 @@ const Logros = {
       }
     });
     // Libre de deudas: ya no debes nada de lo que se reparte y derrotaste al menos a un jefe pagando
-    if (Object.values(p.jefes).some(j => j.derrotado) && deudas.every(d => Datos.saldoReparto(d.id) <= this.CERO)) p.flags.libreDeDeudas = true;
+    if (Object.values(p.jefes).some(j => j.derrotado) && deudas.every(d => Datos.saldoReparto(d.id) <= this.CERO) && Cuentas.debo() <= this.CERO) p.flags.libreDeDeudas = true;
   },
 
   // Lo que se dibuja en el grupo "Jefes": en batalla primero, luego los demás en el orden de la app, al final lo derrotado o cerrado

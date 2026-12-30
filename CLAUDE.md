@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v139**. Esta parte explica qué se cambió de la v131 a la v139, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v140**. Esta parte explica qué se cambió de la v131 a la v140, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -69,7 +69,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 - Que "simplificar" quite funciones, o que una pregunta termine en un cambio.
 
 ### Errores de diseño que ya pasaron: que no se repitan
-Él los encontró en su iPhone y pidió que no vuelvan a pasar. Se vieron en Rinde, que comparte este diseño, y se corrigieron allá en su v3 (la ventana que no se cerraba al guardar, en su v7). Aquí no se han tocado: él pidió no arreglar nada en esta app sin estar seguro de que el error está. "Cerrar" sí sigue con otra forma. Lo nuevo que hagas aquí no debe traerlos.
+Él los encontró en su iPhone y pidió que no vuelvan a pasar. Se vieron en Rinde, que comparte este diseño, y se corrigieron allá en su v3 (la ventana que no se cerraba al guardar, en su v7). La v140 trajo aquí las ventanas suaves y el cierre al guardar. Los demás arreglos de iPhone (franja negra, fechas viejas, pantalla que se corre) y los tutoriales **no**: él dijo que en esta app no ve esos errores y que los tutoriales no le hacen falta. "Cerrar" sigue con otra forma. Lo nuevo que hagas aquí no debe traerlos.
 
 | Qué se vio | Por qué pasó | Cómo se evita |
 |---|---|---|
@@ -79,8 +79,9 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | La fecha vacía parecía una barra sin uso | El iPhone no muestra nada si no hay fecha | Un texto que diga qué hacer: "Elige el día" |
 | "Cerrar" era casi un rectángulo | Tenía un radio distinto a los demás | Todos los botones son píldoras y los campos de una pantalla tienen la misma altura |
 | El tutorial solo explicaba lo básico de Hoy | Se dio por hecho que lo demás se entendía | Se explica cada parte de cada pantalla, para alguien que nunca ha usado la app. Si cambias una parte, cambia su explicación |
-| Al guardar una cuenta o tarjeta, la ventana se quedaba abierta con el formulario, aunque ya había guardado | Después de guardar se intentaba volver a la vista de antes. La causa exacta no se sabe: no se pudo repetir en computadora | Al guardar: primero se cierra la ventana, después se actualiza la pantalla y al final sale el aviso, igual que al anotar un gasto. En Rinde lo hace `Cuentas.listo()`; úsalo en toda ventana nueva que guarde |
-| La ventana pegaba un brinco al subir y al cambiar de vista | Al abrir, empezaba a moverse mientras todavía se dibujaba y se perdían los primeros cuadros; además el borde del fondo se animaba y obligaba a redibujar toda la pantalla. Al cambiar de vista, el alto saltaba de golpe | Primero se dibuja fuera de la pantalla y después sube con un resorte sin rebote (`--resorte` en `estilos.css` de Rinde, 0.64 s contando lo que tarda en asentarse). Con 0.46 s y arranque brusco le pareció rápido; con 0.8 s, un poco lento. Al cambiar lo de adentro, se desliza del alto viejo al nuevo. Anima solo `transform` y opacidad; nunca alto, borde ni sombra. En Rinde lo hace `suave.js`: las ventanas `.hoja` y `.ventana` suben solas, y para cambiar lo de adentro se usa `Suave.cambia()`. Confirmado en su iPhone con la v10 de Rinde |
+| Al guardar una cuenta o tarjeta, la ventana se quedaba abierta con el formulario, aunque ya había guardado | Después de guardar se intentaba volver a la vista de antes. La causa exacta no se sabe: no se pudo repetir en computadora | Al guardar: primero se cierra la ventana, después se actualiza la pantalla y al final sale el aviso, igual que al anotar un gasto. Lo hace `Cuentas.listo()`; úsalo en toda ventana nueva que guarde. Falta que lo confirme en su iPhone |
+| La ventana pegaba un brinco al subir y al cambiar de vista | Al abrir, empezaba a moverse mientras todavía se dibujaba y se perdían los primeros cuadros; además el borde del fondo se animaba y obligaba a redibujar toda la pantalla. Al cambiar de vista, el alto saltaba de golpe | Primero se dibuja fuera de la pantalla y después sube con un resorte sin rebote (`--resorte` en `estilos.css`, 0.64 s contando lo que tarda en asentarse). Con 0.46 s y arranque brusco le pareció rápido; con 0.8 s, un poco lento. Al cambiar lo de adentro, se desliza del alto viejo al nuevo. Anima solo `transform` y opacidad; nunca alto, borde ni sombra. Lo hace `suave.js`, igual en las dos apps: las ventanas `.hoja` y `.ventana` suben solas, y para cambiar lo de adentro se usa `Suave.cambia()`. Confirmado en su iPhone con la v10 de Rinde |
+| El tutorial decía que los sobres evitan gastar de más y que la app aparta sola el dinero de una meta. No era cierto | Se escribió la explicación sin probar en la app qué cambiaba | **Ningún texto promete algo que no se haya probado antes en la app.** Antes de escribirlo, haz la acción y mira qué cambia en Tengo y en Puedes gastar. Si no cambia nada, el texto lo dice |
 
 **Antes de enseñar o publicar una pantalla:**
 1. Mírala tú, en captura, en 320, 390 y 1280 px. No basta con que el código corra.
@@ -112,6 +113,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v137** | Notificaciones en el teléfono, con la app cerrada. El consejero recuerda lo que te mandó | Quería avisos de su dinero, buenos días y buenas noches, y que el consejero le hable, todo con controles. (La v136 se deshizo; ese número no se usó) | `avisosfono.js`, `avisosfono.css`, `frases.js`, `sw.js`, `servidor/avisos.js` |
 | **v138** | Si no se pueden activar las notificaciones, la pantalla dice en qué paso falló y el detalle | En su iPhone no activaban y el mensaje no decía la causa | `avisosfono.js` |
 | **v139** | En el menú de abajo solo la pantalla abierta dice su nombre, al lado del ícono. Las demás quedan en ícono y más juntas. El fondo gris se desliza de una a otra | Pidió acercar los íconos y quitarles el nombre, y una animación mejor al cambiar | `barra.css`, `barra.js` |
+| **v140** | Cuentas y tarjetas de crédito: separar el dinero por cuenta, comprar con crédito, pagar o abonar, pasar dinero y corregir cuenta por cuenta. Las ventanas suben suaves | Lo pidió como en Rinde, sin los tutoriales ni los arreglos de iPhone | `cuentas.js` (cuentas), `cuentas-pantalla.js` y `cuentas.css` (pantalla), `suave.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -126,6 +128,13 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v140, cuentas y tarjetas:** `cuentas.js` y `suave.js` nacieron en Rinde; si cambias uno, revisa el otro.
+  - **Sin cuentas creadas, la app da los mismos números que la v139.** Con una sola cuenta, también. Compruébalo si tocas `Dinero`, `Proyeccion` o `Resumen`.
+  - Una compra con crédito no baja Tengo: queda como pago de la tarjeta en su fecha y Puedes gastar lo cuida. Pagar la tarjeta baja Tengo y no es otro gasto. Lo que se debía antes va aparte (`Cuentas.viejo`).
+  - Los ahorros no suman en Tengo salvo que se active; la suma de las cuentas que sí suman es siempre Tengo.
+  - Se sincroniza la lista `cuentas`; `cuentasUltima` es solo de cada aparato. La primera cuenta usa siempre el mismo id (`Cuentas.PRINCIPAL`) para que dos aparatos no la dupliquen. Un aparato sin actualizar cuenta mal las compras con crédito hasta que se actualiza, pero no daña los datos.
+  - Diferente de Rinde: la renta, el préstamo semanal y el orden de deudas siguen las reglas de esta app en `Proyeccion.planDeudas` y `estratega.js`.
+  - Falta: Futuro por cuenta, avisos propios de la tarjeta y anotar una devolución.
 
 ## Referencias de diseño
 El dueño mandó cinco imágenes de apps de finanzas y pidió usarlas **solo como inspiración, sin copiarlas**. De los estilos que traían (negro con personaje, claro con verde, claro con morado y claro con amarillo) eligió **negro con personaje**. De ellas se tomó:
@@ -159,6 +168,7 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 - **Hoy:** "Puedes gastar" va en el globo del personaje, con su motivo. "Para después" es un renglón aparte. Una tarjeta por movimiento. "Lo que viene" va encima de "Últimos movimientos" de entrada, y se puede mover.
 - **Futuro:** sin gráfica, porque no le aportaba nada. "Día por día" va justo debajo de la respuesta. El calendario sí le sirve.
 - **Movimientos:** agrupados por día, porque la lista es larga.
+- **Cuentas:** Tengo es un solo número. Comprar con crédito no lo baja. Los ahorros no suman; el colchón sí. Nunca se pide número de tarjeta, clave ni código.
 - **Menú de abajo:** nombre al lado del ícono, solo en la pantalla abierta. Comparó con el nombre debajo del ícono y lo descartó.
 - **Consejero:** una decisión a la vez. Sin oficina 3D ni muñecos que finjan trabajar.
 - **Notificaciones:** nada fijo en el código; nombre, horas, tono, frecuencia y motivos se configuran. Las malas palabras tienen su propio control y empiezan apagadas. Se regaña lo que se hizo, nunca lo que no se controla. Máximo 3 al día (los pagos no cuentan) y el consejero calla por gastos pequeños.

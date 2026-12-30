@@ -57,7 +57,7 @@ const Deudas = {
     const gastosBase = total - (lineaPrestamo ? lineaPrestamo.monto : 0);
     const cuotaPrestamo = Datos.actual.gastosFijos.find(g => g.id === Plan.ID_GASTO_PRESTAMO).monto;
 
-    const orden = this.prioritarias();
+    const orden = Plan.deudasEnOrden();
     const saldos = {};
     orden.forEach(d => { saldos[d.id] = Math.max(0, Datos.saldoReparto(d.id)); });
     let prestamo = Math.max(0, Datos.saldoDeuda(Plan.ID_DEUDA_PRESTAMO));
@@ -226,7 +226,7 @@ const Deudas = {
     const boton = (id, monto) =>
       `<button class="boton-chico lleno" data-pagar="${id}" data-monto="${redondear(monto)}">Ya lo pagué</button>`;
     const sug = Plan.sugerenciaLibre(sem.libre);
-    const orden = this.prioritarias();
+    const orden = Plan.deudasEnOrden();
     let html = `<h3 class="pc-sub">Lo que ya acordaste pagar esta semana</h3>` + (acordados.length
       ? `<ul class="resumen">${acordados.map(l => `<li><span>${escapar(l.nombre)}<span class="detalle">${Futuro.diaCorto(l.fecha)}</span></span><span>${dinero(-l.monto)}</span></li>`).join("")}</ul>`
       : `<p class="vacio">Nada esta semana.</p>`);
@@ -279,7 +279,7 @@ const Deudas = {
     $("d-ritmo").textContent = ritmo.length
       ? `Con ${Datos.actual.ingresos.horasPorSemana} horas, a deudas van ${ritmo.join(" y ")}.` : "";
 
-    const filas = [...this.prioritarias(), ...this.automaticas()].map(d => {
+    const filas = [...this.prioritarias(), ...this.automaticas(), ...Cuentas.tarjetas().filter(c => Cuentas.deuda(c) > this.CERO)].map(d => {
       const f = p.fechas[d.id];
       const texto = f === "pagada" ? "Pagada" : f ? fechaLarga(f) : "—";
       return `<li${d.id === "deudaAmigo" ? ' class="destacada"' : ""}><span>${escapar(d.nombre)}${d.id === "deudaAmigo" ? " queda en $0" : ""}</span><span>${texto}</span></li>`;
@@ -314,6 +314,11 @@ const Deudas = {
       original += Math.max(d.monto || 0, saldo);
       pagado += Math.max(0, (d.monto || 0) - saldo);
     });
+    // Tarjetas: solo lo que ya debías. Las compras de cada mes no son avance
+    Cuentas.tarjetas().forEach(c => {
+      const p = Math.max(0, redondear((Number(c.base) || 0) - Cuentas.viejo(c)));
+      original = redondear(original + Cuentas.viejo(c) + p); pagado = redondear(pagado + p);
+    });
     return { original, pagado, pct: original > 0 ? Math.round(pagado / original * 100) : 0 };
   },
 
@@ -326,7 +331,7 @@ const Deudas = {
       <div class="av" role="img" aria-label="Pagado ${av.pct} por ciento de lo que se debía"><i style="width:${Math.max(av.pct, av.pagado > 0 ? 3 : 0)}%"></i></div>
       <div class="avt"><span>Pagado ${dineroCorto(av.pagado)}</span><span>De ${dineroCorto(av.original)} · ${av.pct} %</span></div>` : "";
     if (p.libre === "ya") {
-      const fuera = (p.sinContar || []).map(id => (Datos.deudas().find(x => x.id === id) || {}).nombre || id);
+      const fuera = (p.sinContar || []).map(id => Datos.nombreDeuda(id));
       caja.innerHTML = `<p class="k">Tu día de libertad</p><p class="fecha fecha-chica">${fuera.length ? "Sin contar lo que no aportas" : "Ya no tienes deudas"}</p>
         ${fuera.length ? `<p class="sem">Faltaría: ${escapar(fuera.join(", "))}.</p>` : ""}`;
       return;
@@ -347,7 +352,7 @@ const Deudas = {
       linea = `<p class="mas">Con <b>${dineroCorto(this.EXTRA_SUGERIDO)} más por semana</b>, llegas el <b>${fechaLibertad(mas.libre)}</b>${antes}.</p>`;
     }
     const conExtra = extra > 0 ? ` Incluye tu extra de ${dineroCorto(extra)} por semana.` : "";
-    const nombres = ids => ids.map(id => (Datos.deudas().find(x => x.id === id) || {}).nombre || id).join(", ");
+    const nombres = ids => ids.map(id => Datos.nombreDeuda(id)).join(", ");
     const supone = `<p class="est">Supone que aportas <b>${Plan.textoAporte()}</b> (lo cambias en "Mi aporte").${p.sinContar && p.sinContar.length ? ` No cuenta: ${escapar(nombres(p.sinContar))}.` : ""}</p>`;
     caja.innerHTML += `${linea}${supone}<p class="est">Es un estimado: cambia si cambian tus horas, tus gastos o tus pagos.${conExtra}</p>`;
   },
@@ -372,7 +377,7 @@ const Deudas = {
     $("d-aporte-resumen").innerHTML = `Mi aporte: <b>${escapar(Plan.textoAporte(ap))}</b>`;
     if (!cuerpo) return;
     const modo = (id, txt) => `<button type="button" data-ap-modo="${id}" class="${ap.modo === id ? "activo" : ""}" aria-pressed="${ap.modo === id}">${txt}</button>`;
-    const nombre = id => (Datos.deudas().find(d => d.id === id) || {}).nombre || id;
+    const nombre = id => Datos.nombreDeuda(id);
     const ids = this.ordenAporte();
     const filas = ids.map((id, i) => {
       const saldo = Math.max(0, Datos.saldoReparto(id));

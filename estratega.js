@@ -64,9 +64,9 @@ const Estratega = {
   g() { return this.gasto == null ? Math.round(Motor.sinEsperar().semana) : this.gasto; },
   base() { const e = this.leer(), ops = Motor.decisiones(), o = ops.find(x => e.actual && x.id === e.actual.id) || this.camino(ops, e); return Motor.memo("base" + (o ? o.id : ""), () => Motor.calcular(o ? o.mod : {})); },
   lista(g) {
-    const pr = this.base(), limpio = n => n.replace(/\s*\(.*/, ""), planeadas = pr.lineas.filter(l => l.id === "plandeuda").map(l => l.deudaId);
+    const pr = this.base(), limpio = n => n.replace(/\s*\(.*/, ""), planeadas = pr.lineas.filter(l => l.id === "plandeuda" || (l.id === "tarjeta" && l.viejo > 0.005)).map(l => l.deudaId);
     const falta = redondear(Plan.metaColchon() - Proyeccion.colchon()), C = falta > 0.005 ? [{ id: "colchon", nombre: "Colchón", monto: falta }] : [];
-    const D = Datos.deudas().filter(d => Datos.saldoReparto(d.id) > 0.005 && !planeadas.includes(d.id)).sort((a, b) => (a.prioridad ?? 99) - (b.prioridad ?? 99)).map(d => ({ id: d.id, nombre: limpio(d.nombre), monto: Datos.saldoReparto(d.id), deuda: true, luz: d.id === "deudaLuz" }));
+    const D = Datos.todoLoQueDebes().filter(d => Datos.saldoReparto(d.id) > 0.005 && !planeadas.includes(d.id)).sort((a, b) => (a.prioridad ?? 99) - (b.prioridad ?? 99)).map(d => ({ id: d.id, nombre: limpio(d.nombre), monto: Datos.saldoReparto(d.id), deuda: true, luz: d.id === "deudaLuz" }));
     const hueco = Motor.hueco(), P = Almacen.leerPlaneados().filter(x => !Planeados.comprado(x) && !Planeados.repetido(x) && !(x.elegido && x.elegido.length)).map(x => ({ id: x.id, nombre: x.nombre, monto: x.monto, limite: x.fechaLimite, gusto: true }));
     const grande = P.filter(x => x.monto >= 500).sort((a, b) => b.monto - a.monto)[0], chicos = P.filter(x => x !== grande), G = grande ? [grande] : [], r = [];
     // Lo que se pasó al otro cheque ya está en la cuenta: aquí solo se dice cuándo queda pagado

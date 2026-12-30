@@ -8,7 +8,7 @@
  */
 const Respaldo = {
   DIAS_AVISO: 7,
-  TIPOS_MOVIMIENTO: ["ingreso", "gasto", "pagoDeuda", "ajuste"],
+  TIPOS_MOVIMIENTO: ["ingreso", "gasto", "pagoDeuda", "ajuste", "traspaso", "pagoTarjeta"],
   pendiente: null, // archivo ya revisado, esperando confirmación
 
   // ---------- Validación ----------
@@ -70,19 +70,26 @@ const Respaldo = {
     const esNum = v => typeof v === "number" && isFinite(v);
     const hay = k => r[k] !== undefined && r[k] !== null;
     const listas = ["jornadas", "planeados", "cambiosDatos", "simulaciones", "diasLibres", "deudasPropias",
-      "pagosPropios", "recibos", "notasConsejero", "mensajesRoberto", "acuerdos", "acuerdoRenta", "planesDeuda", "consejeroDijo"];
+      "pagosPropios", "recibos", "notasConsejero", "mensajesRoberto", "acuerdos", "acuerdoRenta", "planesDeuda", "consejeroDijo", "cuentas"];
     for (const k of listas) {
       if (!hay(k)) continue;
       if (!Array.isArray(r[k])) return `La clave "${k}" del respaldo debe ser una lista.`;
       if (r[k].some(x => !esObj(x))) return `La clave "${k}" del respaldo tiene elementos dañados (cada uno debe ser un registro).`;
     }
     const objetos = ["plan", "config", "futuro", "lineaTiempo", "escenarios", "dineroInicial", "revision",
-      "acuerdoSimulado", "prioridad", "estratega", "avisosTel", "progreso", "pagosMovidos", "liberado", "cierres", "avisosVistos", "dañados"];
+      "acuerdoSimulado", "prioridad", "estratega", "avisosTel", "cuentasUltima", "progreso", "pagosMovidos", "liberado", "cierres", "avisosVistos", "dañados"];
     for (const k of objetos) {
       if (hay(k) && !esObj(r[k])) return `La clave "${k}" del respaldo debe ser un registro, no ${Array.isArray(r[k]) ? "una lista" : "un valor suelto"}.`;
     }
     if (hay("pagosMovidos") && Object.values(r.pagosMovidos).some(v => !esObj(v))) {
       return 'La clave "pagosMovidos" del respaldo tiene entradas dañadas.';
+    }
+    if (hay("cuentas")) {
+      const dia = n => Number.isInteger(n) && n >= 1 && n <= 31;
+      const buena = c => typeof c.id === "string" && typeof c.nombre === "string" && ["efectivo", "banco", "ahorro", "credito"].includes(c.tipo) && esNum(c.base) && typeof c.momento === "string"
+        && /^\d{4}-\d{2}-\d{2}$/.test(c.desde || "") && (c.tipo !== "credito" || (dia(c.pago) && (c.corte == null || dia(c.corte)) && (c.saltos == null || Array.isArray(c.saltos))));
+      if (r.cuentas.some(c => !buena(c))) return 'La clave "cuentas" del respaldo tiene una cuenta dañada.';
+      if (r.cuentas.some(c => !c.borrado) && !r.cuentas.some(c => !c.borrado && c.tipo !== "credito")) return "El respaldo trae tarjetas sin ninguna cuenta para pagarlas.";
     }
     if (hay("dañados") && Object.values(r.dañados).some(v => typeof v !== "string")) return 'La clave "dañados" del respaldo debe traer textos.';
     if (hay("plan") && r.plan.sobres !== undefined && !esObj(r.plan.sobres)) return 'La clave "plan.sobres" del respaldo está dañada.';
@@ -199,7 +206,8 @@ const Respaldo = {
   //   · Montos siempre positivos y con punto decimal (el tipo dice si entra o sale). Una fila por movimiento, de la fecha más vieja a la más nueva.
   //   · "Pago de deuda" y "Ajuste de saldo" llevan el nombre de la deuda en "categoría" (el ajuste trae el saldo nuevo).
   //   · Comillas en lo que lleva coma, comilla o salto de línea; un texto que empieza con = + - @ lleva un apóstrofo para que la hoja no lo tome por fórmula.
-  CSV_COLUMNAS: ["fecha", "tipo", "categoría", "nota", "monto"],
+  // La columna "cuenta" solo sale si tienes cuentas
+  get CSV_COLUMNAS() { return ["fecha", "tipo", "categoría", "nota", "monto", ...(Cuentas.hay() ? ["cuenta"] : [])]; },
 
   celdaCsv(valor) {
     let t = String(valor == null ? "" : valor);
@@ -208,11 +216,11 @@ const Respaldo = {
   },
 
   filasCsv() {
-    const deuda = id => { const d = Datos.deudas().find(x => x.id === id); return d ? d.nombre : "Una deuda que ya no está"; };
+    const deuda = id => { const d = Datos.deudasDeAntes().find(x => x.id === id); return d ? d.nombre : "Una deuda que ya no está"; };
     return Almacen.leerMovimientos().slice().sort((a, b) => (a.fecha + (a.creado || "")).localeCompare(b.fecha + (b.creado || ""))).map(m => {
-      const tipo = m.tipo === "gasto" ? "Gasto" : m.tipo === "ingreso" ? (esCheque(m) ? "Cheque" : "Otro ingreso") : m.tipo === "pagoDeuda" ? "Pago de deuda" : m.tipo === "ajuste" ? "Ajuste de saldo" : (m.tipo || "");
+      const tipo = m.tipo === "gasto" ? "Gasto" : m.tipo === "ingreso" ? (esCheque(m) ? "Cheque" : "Otro ingreso") : m.tipo === "pagoDeuda" ? "Pago de deuda" : m.tipo === "ajuste" ? "Ajuste de saldo" : m.tipo === "pagoTarjeta" ? "Pago de tarjeta" : m.tipo === "traspaso" ? "Entre mis cuentas" : (m.tipo || "");
       const categoria = m.tipo === "gasto" ? (m.categoria || "") : (m.tipo === "pagoDeuda" || m.tipo === "ajuste") ? deuda(m.deudaId) : "";
-      return [m.fecha, tipo, categoria, m.nota || "", (Math.round(Number(m.monto) * 100) / 100).toFixed(2)];
+      return [m.fecha, tipo, categoria, m.nota || "", (Math.round(Number(m.monto) * 100) / 100).toFixed(2), ...(Cuentas.hay() ? [m.tipo === "ajuste" ? "" : Cuentas.nombreDe(Cuentas.cuentaDe(m))] : [])];
     });
   },
 

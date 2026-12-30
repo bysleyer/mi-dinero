@@ -97,7 +97,7 @@ const Patrones = {
         const promedio = antes.length ? redondear(antes.reduce((a, x) => a + x, 0) / antes.length) : null;
         const desde = s.lunes[i], hasta = Jornadas.sumarDias(desde, 6);
         const rs = Vigilante.comentables().filter(r => (r.periodo || "semana") === "semana").map(r => Vigilante.estado(r, desde));
-        const pagoDeudas = redondear(movs.filter(m => m.tipo === "pagoDeuda" && m.fecha >= desde && m.fecha <= hasta).reduce((a, m) => a + m.monto, 0));
+        const pagoDeudas = redondear(Resumen.calcularRango(desde, hasta).pagosDeudas);
         return { desde, hasta, gastado, promedio, reglas: { cumplidas: rs.filter(e => !e.pasado).length, rotas: rs.filter(e => e.pasado).length }, pagoDeudas };
       } catch (e) { return null; }
     });
@@ -139,7 +139,7 @@ const Patrones = {
       const local = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
       const desde = Jornadas.sumarDias(hoy(), -28);
       const primera = {};
-      movs.filter(m => m.creado && m.fecha >= desde && m.fecha < hoy() && ["gasto", "ingreso", "pagoDeuda"].includes(m.tipo)).forEach(m => {
+      movs.filter(m => m.creado && m.fecha >= desde && m.fecha < hoy() && ["gasto", "ingreso", "pagoDeuda", "pagoTarjeta"].includes(m.tipo)).forEach(m => {
         const d = new Date(m.creado);
         if (isNaN(d) || local(d) !== m.fecha) return;
         const h = d.getHours() + d.getMinutes() / 60;

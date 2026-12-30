@@ -16,14 +16,14 @@ const Movimientos = {
     return Almacen.leerMovimientos().slice().sort((a, b) => (b.fecha + b.creado).localeCompare(a.fecha + a.creado));
   },
 
-  esDeuda(m) { return m.tipo === "pagoDeuda" || m.tipo === "ajuste"; },
+  esDeuda(m) { return ["pagoDeuda", "ajuste", "pagoTarjeta"].includes(m.tipo); },
 
   // ¿El movimiento coincide con lo escrito? Cada palabra debe aparecer en el texto o ser el monto
   coincide(m, q) {
     const palabras = this.normal(q).split(/\s+/).filter(Boolean);
     if (!palabras.length) return true;
     const esOtro = m.tipo === "ingreso" && !esCheque(m);
-    const texto = this.normal([m.nota, m.categoria, NOMBRES_TIPO[m.tipo], m.tipo === "ingreso" ? (esOtro ? "otro ingreso" : "cheque") : ""].join(" "));
+    const texto = this.normal([m.nota, m.categoria, NOMBRES_TIPO[m.tipo], Cuentas.hay() ? Cuentas.nombreDe(Cuentas.cuentaDe(m)) : "", m.tipo === "ingreso" ? (esOtro ? "otro ingreso" : "cheque") : ""].join(" "));
     const monto = redondear(m.monto);
     const montoSimple = String(monto), montoFijo = monto.toFixed(2);
     return palabras.every(w => {

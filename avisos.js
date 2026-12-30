@@ -57,7 +57,7 @@ const Avisos = {
 
     // v113 · Hace una semana o más que no comparas tu dinero con el banco (la última vez que lo contaste, o la última corrección)
     try {
-      const rev = Almacen.leerRevision(), ini = Almacen.leerDineroInicial();
+      const rev = Almacen.leerRevision(), ini = Cuentas.hay() ? { momento: Cuentas.dinero().map(c => c.momento).sort().pop() } : Almacen.leerDineroInicial();
       const desde = (rev && rev.momento) || (ini && ini.momento) || null;
       if (desde) {
         const dias = Math.round((Jornadas.aFecha(hoyClave) - Jornadas.aFecha(String(desde).slice(0, 10))) / 86400000);
