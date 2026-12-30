@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v147**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v148**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **Orden para leer:** 1) Empieza aquí. 2) Reglas para trabajar con el dueño y Cómo trabajamos. 3) Lo de la parte que vas a tocar, en "Cómo se hizo". 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
@@ -47,7 +47,7 @@ La app publicada es la **v147**. Esta parte explica qué se cambió desde la v13
 1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
 2. Que en Hoy salga una vez "Mi dinero se actualizó".
 3. Que las partes de Notificaciones se abran suaves aquí. En Rinde ya lo confirmó.
-4. Modo claro (v147): cómo se ve la franja negra de la hora y la batería, y que cambie sola con el iPhone.
+4. Modo claro (v148): que arriba y abajo sea un solo tono, y que cambie sola con el iPhone.
 
 *Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:*
 1. Traer de Rinde el respaldo con contraseña y el botón único de guardar por el menú de compartir. Hoy el archivo de respaldo de aquí sale sin contraseña.
@@ -151,6 +151,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | En un teléfono de 320 px, en Tu consejero el personaje tapaba la cifra que falta | El personaje tenía ancho fijo y la cifra en pesos es más larga | Debajo de 350 px se achican los dos. Pasó en Rinde. Revisa siempre 320 px con montos largos |
 | Al abrir "Cambiar aporte", no salía marcado para qué era | Se buscaba el destino como objeto, y la lista se vuelve a crear cada vez: nunca es el mismo | Compara por tipo e id, nunca el objeto. Abre cada ventana también en modo "cambiar" y mira que lo elegido esté marcado |
 | "Ver Pagos y emergencias" salía aplastado en "¿De dónde sale Para después?" | Su clase (`cu-sec`) solo tenía estilo dentro de `.cu`, y esa ventana no lo es: salía con la forma del navegador | El estilo vale también en `#hoja-explica`. Si usas una clase fuera de donde nació, mide el botón: ninguno baja de 44 px |
+| En claro, arriba salía una franja gris y entre el menú de abajo y "Anotar" una mancha gris | Se puso una franja negra detrás de la hora suponiendo que el iPhone la escribe en blanco; la escribe en negro y además aclara lo que haya detrás. La mancha era un desenfoque viejo del menú, que en oscuro casi no se nota | No pongas nada detrás de la hora y no supongas cómo pinta el iPhone: pide una captura. En claro, el menú va sin desenfoque (`tema.css`). Falta que lo confirme en su iPhone |
 
 ### Errores de cuentas y de datos que ya pasaron
 | Qué se vio | Por qué pasó | Cómo se evita |
@@ -210,6 +211,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v145** | Programar aportes a Emergencias, una meta o una cuenta de ahorros: cada cobro, cada semana, cada 2 semanas, cada mes o cuando quiera. Se restan en Futuro y en Puedes gastar solo si caben. "Pagos y emergencias" abre con "Para después" y su motivo; "Proteger" y "Poner dinero" están en Emergencias | Pidió configurar un aporte a ahorro, como en Rinde (v15 y v17) | `aportes.js`, `proyeccion.js`, `piel-mas.js` |
 | **v146** | Notificaciones en cinco renglones que se abren deslizando: Pagos y dinero, Saludos, Tu consejero, Cómo te habla, Horas y límites. Cada uno dice cómo está. Mismos controles y mismos avisos | La pantalla era larga; pidió el orden de Rinde (v13) | `avisosfono.js`, `avisosfono.css` |
 | **v147** | Modo claro y oscuro: cambia solo con el teléfono, o se deja fijo en Más, Apariencia. El oscuro no cambió | Lo pidió para las dos apps | `tema.css`, `tema.js`, `arranque.js` |
+| **v148** | En claro, sin la franja de arriba ni la mancha gris junto al menú de abajo. El oscuro no cambió | Mandó una captura: eran tonos diferentes | `tema.css` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -224,7 +226,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
-- **v147, claro y oscuro:** los colores están todos en `tema.css`, cada uno en una variable con su valor oscuro y su valor claro. La letra dice para qué es: `--f` fondo, `--t` texto, `--b` borde, `--s` letra sobre un botón de color. **No escribas colores fijos en otro archivo:** en el otro modo no se leerían. `arranque.js` pone la clase `claro` antes de dibujar, para que no haya destello; `tema.js` la cambia. La elección es de cada aparato (`apariencia`): no se sincroniza ni va en el respaldo. En claro, la hora del iPhone va sobre una franja negra, porque iOS la escribe siempre en blanco con la barra que usa la app; cambiar ese tipo de barra mueve toda la pantalla. **Toda pantalla nueva se mira en los dos modos**, también con dinero faltando. `tema.js` es idéntico en las dos apps.
+- **v147, claro y oscuro:** los colores están todos en `tema.css`, cada uno en una variable con su valor oscuro y su valor claro. La letra dice para qué es: `--f` fondo, `--t` texto, `--b` borde, `--s` letra sobre un botón de color. **No escribas colores fijos en otro archivo:** en el otro modo no se leerían. `arranque.js` pone la clase `claro` antes de dibujar, para que no haya destello; `tema.js` la cambia. La elección es de cada aparato (`apariencia`): no se sincroniza ni va en el respaldo. En claro, el iPhone escribe solo la hora y la batería en negro (visto en una captura suya): no pongas nada detrás. No cambies el tipo de barra de estado: mueve toda la pantalla. **Toda pantalla nueva se mira en los dos modos**, también con dinero faltando. `tema.js` es idéntico en las dos apps.
 - **v146, Notificaciones:** `avisosfono.js` y `avisosfono.css` son casi los de Rinde; aquí va `rinde: false`, el texto dice Mi dinero y la base es `midinero-avisos`. Si agregas un control, va dentro del renglón que le toca. `desliza()` abre y cierra solo con `transform` y `clip-path`.
 - **v145, aportes:** `aportes.js` nació en Rinde; si cambias uno, revisa el otro. Se guardan en `plan.aportes`, que ya se sincroniza y va en el respaldo.
   - La app no mueve dinero: ese día pregunta en Hoy y no guarda nada hasta que él dice que sí.
