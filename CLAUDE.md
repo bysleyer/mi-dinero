@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v140**. Esta parte explica qué se cambió de la v131 a la v140, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v141**. Esta parte explica qué se cambió de la v131 a la v141, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -80,6 +80,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | "Cerrar" era casi un rectángulo | Tenía un radio distinto a los demás | Todos los botones son píldoras y los campos de una pantalla tienen la misma altura |
 | El tutorial solo explicaba lo básico de Hoy | Se dio por hecho que lo demás se entendía | Se explica cada parte de cada pantalla, para alguien que nunca ha usado la app. Si cambias una parte, cambia su explicación |
 | Al guardar una cuenta o tarjeta, la ventana se quedaba abierta con el formulario, aunque ya había guardado | Después de guardar se intentaba volver a la vista de antes. La causa exacta no se sabe: no se pudo repetir en computadora | Al guardar: primero se cierra la ventana, después se actualiza la pantalla y al final sale el aviso, igual que al anotar un gasto. Lo hace `Cuentas.listo()`; úsalo en toda ventana nueva que guarde. Falta que lo confirme en su iPhone |
+| Al tocar un espacio vacío en una ventana de cuentas se borraba lo escrito y salía "Atrás" | La ventana entera lleva `data-cu` con el nombre de la vista, y el código de los botones la tomaba por un botón: volvía a dibujar la misma vista | El que escucha los toques descarta la ventana misma (`x.id === "hoja-explica"`). Si una caja y sus botones usan el mismo `data-`, comprueba que tocar la caja no haga nada |
 | La ventana pegaba un brinco al subir y al cambiar de vista | Al abrir, empezaba a moverse mientras todavía se dibujaba y se perdían los primeros cuadros; además el borde del fondo se animaba y obligaba a redibujar toda la pantalla. Al cambiar de vista, el alto saltaba de golpe | Primero se dibuja fuera de la pantalla y después sube con un resorte sin rebote (`--resorte` en `estilos.css`, 0.64 s contando lo que tarda en asentarse). Con 0.46 s y arranque brusco le pareció rápido; con 0.8 s, un poco lento. Al cambiar lo de adentro, se desliza del alto viejo al nuevo. Anima solo `transform` y opacidad; nunca alto, borde ni sombra. Lo hace `suave.js`, igual en las dos apps: las ventanas `.hoja` y `.ventana` suben solas, y para cambiar lo de adentro se usa `Suave.cambia()`. Confirmado en su iPhone con la v10 de Rinde |
 | El tutorial decía que los sobres evitan gastar de más y que la app aparta sola el dinero de una meta. No era cierto | Se escribió la explicación sin probar en la app qué cambiaba | **Ningún texto promete algo que no se haya probado antes en la app.** Antes de escribirlo, haz la acción y mira qué cambia en Tengo y en Puedes gastar. Si no cambia nada, el texto lo dice |
 
@@ -114,6 +115,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v138** | Si no se pueden activar las notificaciones, la pantalla dice en qué paso falló y el detalle | En su iPhone no activaban y el mensaje no decía la causa | `avisosfono.js` |
 | **v139** | En el menú de abajo solo la pantalla abierta dice su nombre, al lado del ícono. Las demás quedan en ícono y más juntas. El fondo gris se desliza de una a otra | Pidió acercar los íconos y quitarles el nombre, y una animación mejor al cambiar | `barra.css`, `barra.js` |
 | **v140** | Cuentas y tarjetas de crédito: separar el dinero por cuenta, comprar con crédito, pagar o abonar, pasar dinero y corregir cuenta por cuenta. Las ventanas suben suaves | Lo pidió como en Rinde, sin los tutoriales ni los arreglos de iPhone | `cuentas.js` (cuentas), `cuentas-pantalla.js` y `cuentas.css` (pantalla), `suave.js` |
+| **v141** | Tocar un espacio vacío en una ventana de cuentas ya no borra lo escrito | Era un error de la v140, corregido antes en Rinde | `cuentas-pantalla.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
