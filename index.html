@@ -209,6 +209,7 @@
       <button id="dinero-tengo" class="dinero-tengo" aria-label="Dinero que tengo. Toca para corregirlo"></button>
     </div>
     <p id="estado-carga" class="estado"></p>
+    <section id="novedades" class="novedades" role="status" hidden></section>
     <!-- Fuente de los avisos: no se ven en el inicio; avisos.js los lee y los muestra en la campana -->
     <div hidden>
     <button id="aviso-ejemplo" class="aviso-hoy aviso-boton" hidden>Estás viendo datos de ejemplo. Toca aquí para cargar mis-datos.json.</button>
@@ -828,6 +829,13 @@
       <textarea id="csv-copia" class="texto-respaldo" aria-label="Movimientos en formato CSV para copiar" rows="4" readonly hidden></textarea>
     </section>
 
+    <details class="papelera" id="copias">
+      <summary><span>Copias automáticas</span><b id="copias-cuenta"></b></summary>
+      <p class="nota-sobre">Antes de cada actualización, la app guarda aquí tus datos como estaban. Quedan las 3 últimas. Viven solo en este aparato; no van a GitHub.</p>
+      <div id="copias-lista"></div>
+      <p id="copias-error" class="error" role="alert"></p>
+    </details>
+
     <details class="tarjeta mas-opciones">
       <summary>Más opciones</summary>
       <h3>Copiar respaldo</h3>
@@ -1163,6 +1171,7 @@
          avisosfono, suave, cuentas-pantalla, barra -->
 
   <script src="datos-ejemplo.js"></script>
+  <script src="version.js"></script>
   <script src="almacen.js"></script>
   <script src="cuentas.js"></script>
   <script src="campos.js"></script>

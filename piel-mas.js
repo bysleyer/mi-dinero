@@ -152,7 +152,7 @@ const MasPiel = {
     sy.prepend($("sy-estado"), $("sy-detalle")); sy.classList.add("mx-sync"); sy.querySelector("h2").after(...[]);
     const filas = this.el('<section class="tarjeta dx-filas mx-resp"></section>'); re.after(filas);
     const mete = (s, id, t) => { s.querySelector("h2").remove(); const d = this.fila(id, t, "", ...s.childNodes); s.className = ""; s.append(d); return s; };
-    filas.append(mete(ca, "mx-candado", "Candado"), pa, mete(csv, "mx-csv", "Para una hoja de cálculo"), mas);
+    filas.append(mete(ca, "mx-candado", "Candado"), pa, $("copias"), mete(csv, "mx-csv", "Para una hoja de cálculo"), mas);
     pa.className = "papelera"; mas.className = "mas-opciones";
     pa.querySelector("summary").innerHTML = '<span>Borrados recientes</span><b id="papelera-cuenta"></b>'; mas.querySelector("summary").innerHTML = "<span>Copiar o cargar un respaldo</span><b></b>";
   },
