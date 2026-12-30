@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v145**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v146**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -120,6 +120,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v143** | Copia automática de los datos antes de cada actualización (quedan 3, en Más, Respaldo) y aviso en Hoy de qué cambió, una sola vez | Es lo mismo que pidió para Rinde (v22) | `version.js`, `almacen.js` |
 | **v144** | Nombres que dicen qué hay adentro, los mismos de Rinde: "Plan y sobres" es **Pagos y emergencias**, "Datos fijos" es **Cobro y presupuesto**, "Oficina" es **Sobre ti**, "Registrar" es **Anotar**, "Colchón" es **Emergencias**, "Mi futuro" y "Mis deudas" son **Futuro** y **Debo** | Pidió los nombres claros de Rinde también aquí | Textos de casi todos los archivos |
 | **v145** | Programar aportes a Emergencias, una meta o una cuenta de ahorros: cada cobro, cada semana, cada 2 semanas, cada mes o cuando quiera. Se restan en Futuro y en Puedes gastar solo si caben. "Pagos y emergencias" abre con "Para después" y su motivo; "Proteger" y "Poner dinero" están en Emergencias | Pidió configurar un aporte a ahorro, como en Rinde (v15 y v17) | `aportes.js`, `proyeccion.js`, `piel-mas.js` |
+| **v146** | Notificaciones en cinco renglones que se abren deslizando: Pagos y dinero, Saludos, Tu consejero, Cómo te habla, Horas y límites. Cada uno dice cómo está. Mismos controles y mismos avisos | La pantalla era larga; pidió el orden de Rinde (v13) | `avisosfono.js`, `avisosfono.css` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -134,6 +135,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v146, Notificaciones:** `avisosfono.js` y `avisosfono.css` son casi los de Rinde; aquí va `rinde: false`, el texto dice Mi dinero y la base es `midinero-avisos`. Si agregas un control, va dentro del renglón que le toca. `desliza()` abre y cierra solo con `transform` y `clip-path`.
 - **v145, aportes:** `aportes.js` nació en Rinde; si cambias uno, revisa el otro. Se guardan en `plan.aportes`, que ya se sincroniza y va en el respaldo.
   - La app no mueve dinero: ese día pregunta en Hoy y no guarda nada hasta que él dice que sí.
   - **Sin aportes, los números son los mismos que en la v144.** Un aporte que no cabe no se resta y lo dice; nunca deja corto un pago (`Aportes.proyecta`).

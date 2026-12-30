@@ -168,7 +168,7 @@ const Almacen = {
     const v = this.leerMapa("versionApp"); if (v.n === n) return;
     if (this.leer("datos") === null) { this.guardar("versionApp", { n }); return; } // primera vez: no hay nada que copiar ni que avisar
     const copia = this.hacerCopia(n);
-    this.guardar("versionApp", { n, desde: v.desde !== undefined ? v.desde : v.n !== undefined ? v.n : n - 1, copia }); // antes de la v143 no se anotaba: se avisa solo de esta
+    this.guardar("versionApp", { n, desde: v.desde !== undefined ? v.desde : v.n !== undefined ? v.n : 142, copia }); // antes de la v143 no se anotaba: se avisa de todo lo que vino después
   },
   // Vuelve por el mismo camino que cargar un respaldo: así lo restaurado también gana en los otros aparatos al sincronizar
   volverACopia(c) {
