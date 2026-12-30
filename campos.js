@@ -108,13 +108,13 @@ const CAMPOS_DATOS = (() => {
     // ----- Colchón -----
     { id: "colchonMeta", seccion: "colchon", etiqueta: "Meta", tipo: "dinero",
       leer: d => (d.colchon || {}).meta ?? null, escribir: (d, v) => { d.colchon = { ...(d.colchon || {}), meta: v }; } },
-    { id: "colchonPorcentaje", seccion: "colchon", etiqueta: "Porcentaje del sobrante al colchón", tipo: "porcentaje", destino: "plan",
+    { id: "colchonPorcentaje", seccion: "colchon", etiqueta: "Porcentaje de lo que sobra para emergencias", tipo: "porcentaje", destino: "plan",
       leer: () => Almacen.leerPlan().porcentajeColchon,
       escribir: v => { const p = Almacen.leerPlan(); p.porcentajeColchon = v; Almacen.guardarPlan(p); } },
     { id: "colchonSaldo", seccion: "colchon", etiqueta: "Saldo actual", tipo: "dinero", destino: "plan",
       leer: () => Almacen.leerPlan().sobres.colchon,
       escribir: v => { const p = Almacen.leerPlan(); p.sobres.colchon = v; Almacen.guardarPlan(p); } },
-    { id: "colchonProteger", seccion: "colchon", etiqueta: "Proteger el colchón", tipo: "sino", destino: "plan",
+    { id: "colchonProteger", seccion: "colchon", etiqueta: "Proteger tus emergencias", tipo: "sino", destino: "plan",
       leer: () => Proyeccion.protegerColchon(),
       escribir: v => { Almacen.guardarFuturo({ protegerColchon: v }); } },
 

@@ -8,7 +8,7 @@ const DatosFijos = {
   SECCIONES: [
     { id: "ingresos", titulo: "Ingresos" },
     { id: "prestamos", titulo: "Préstamos" },
-    { id: "colchon", titulo: "Colchón" },
+    { id: "colchon", titulo: "Emergencias" },
     { id: "comida", titulo: "Súper y transporte" }
   ],
 
@@ -98,7 +98,7 @@ const DatosFijos = {
                 </div>
               </div>`;
           }).join("")}
-          ${s.id === "renta" ? `<p class="df-original">El acuerdo de pago de la renta atrasada ahora está en Mis deudas → Renta → "Planear pagos".</p>` : ""}
+          ${s.id === "renta" ? `<p class="df-original">El acuerdo de pago de la renta atrasada ahora está en Debo → Renta → "Planear pagos".</p>` : ""}
           <div class="df-aplica">
             <label for="df-aplica-${s.id}">¿Desde cuándo aplica?</label>
             <select id="df-aplica-${s.id}" data-df-aplica="${s.id}">
@@ -216,7 +216,7 @@ const DatosFijos = {
       <ul class="resumen">
         ${fila("Saldo más bajo del mes", `${Futuro.plata(antes.bajo.saldo)} (${Futuro.diaCorto(antes.bajo.fecha)})`, `${Futuro.plata(despues.bajo.saldo)} (${Futuro.diaCorto(despues.bajo.fecha)})`)}
         ${fila("Renta atrasada en cero", f(antes.renta), f(despues.renta))}
-        ${fila(`Colchón en ${dinero(Plan.metaColchon())}`, f(antes.colchon), f(despues.colchon))}
+        ${fila(`Emergencias en ${dinero(Plan.metaColchon())}`, f(antes.colchon), f(despues.colchon))}
         ${fila("Préstamo del amigo en cero", f(antes.amigo), f(despues.amigo))}
       </ul>`;
     this.mostrar();

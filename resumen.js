@@ -186,10 +186,10 @@ const Resumen = {
     const nombre = m => escapar(m.nota || m.categoria || (m.tipo === "ingreso" ? "Ingreso" : "Pago de deuda"));
     $("r-detalle").innerHTML = `<ul class="resumen">
       ${p.inicial ? fila("Corregiste tu dinero", this.momentoTexto(p.inicial.momento), dinero(p.inicial.monto)) : fila("Empieza en", "", dinero(0))}
-      ${p.movs.map(m => fila(nombre(m), `${fechaCorta(m.fecha)} · registrado ${this.momentoTexto(m.creado)}`,
+      ${p.movs.map(m => fila(nombre(m), `${fechaCorta(m.fecha)} · anotado ${this.momentoTexto(m.creado)}`,
         m.tipo === "ingreso" ? `+${dinero(m.monto)}` : `−${dinero(m.monto)}`, m.tipo === "ingreso" ? "ok" : "")).join("")}
       <li class="total"><span>La app calcula</span><span>${Futuro.plata(p.total)}</span></li></ul>
-      <p class="estado">Solo cuenta lo registrado después de tu última corrección. Lo marcado como "ya estaba incluido" no se cuenta otra vez.</p>`;
+      <p class="estado">Solo cuenta lo anotado después de tu última corrección. Lo marcado como "ya estaba incluido" no se cuenta otra vez.</p>`;
   },
 
   revisar() {
@@ -209,19 +209,19 @@ const Resumen = {
       res.textContent = `✓ Cuadra: tienes ${dinero(monto)} y la app calcula ${Futuro.plata(app)}.`;
     } else if (diferencia < 0) {
       res.className = "mensaje-sobrante negativo";
-      res.textContent = `Faltan ${dinero(-diferencia)} por registrar: la app calcula ${Futuro.plata(app)} y tú tienes ${dinero(monto)}.`;
+      res.textContent = `Faltan ${dinero(-diferencia)} por anotar: la app calcula ${Futuro.plata(app)} y tú tienes ${dinero(monto)}.`;
       const chica = -diferencia <= this.DIF_CHICA;
       $("r-acciones").innerHTML = `
         ${chica ? `<button class="boton-chico lleno" data-r-fee="${-diferencia}">Anotar ${dinero(-diferencia)} como fee / tax sin apuntar</button>` : ""}
-        <button class="boton-chico ${chica ? "" : "lleno"}" data-r-gasto="${-diferencia}">Registrar el gasto que falta (${dinero(-diferencia)})</button>
+        <button class="boton-chico ${chica ? "" : "lleno"}" data-r-gasto="${-diferencia}">Anotar el gasto que falta (${dinero(-diferencia)})</button>
         <button class="boton-chico" data-r-corregir="${monto}">Corregir mi dinero a ${dinero(monto)}</button>`;
     } else {
       res.className = "mensaje-sobrante aviso";
-      res.textContent = `Tienes ${dinero(diferencia)} más de lo que calcula la app (${Futuro.plata(app)}). ¿Falta registrar un ingreso?`;
+      res.textContent = `Tienes ${dinero(diferencia)} más de lo que calcula la app (${Futuro.plata(app)}). ¿Falta anotar un ingreso?`;
       const chica = diferencia <= this.DIF_CHICA;
       $("r-acciones").innerHTML = `
         ${chica ? `<button class="boton-chico lleno" data-r-sobra="${diferencia}">Anotar ${dinero(diferencia)} como dinero sin apuntar</button>` : ""}
-        <button class="boton-chico ${chica ? "" : "lleno"}" data-r-ingreso="${diferencia}">Registrar el ingreso que falta (${dinero(diferencia)})</button>
+        <button class="boton-chico ${chica ? "" : "lleno"}" data-r-ingreso="${diferencia}">Anotar el ingreso que falta (${dinero(diferencia)})</button>
         <button class="boton-chico" data-r-corregir="${monto}">Corregir mi dinero a ${dinero(monto)}</button>`;
     }
     // Se guarda lo que contaste (historial)
@@ -416,7 +416,7 @@ const Cierre = {
     const entroSalio = `<section class="tarjeta"><h2>Entró y salió${tramo}</h2>
       <div class="cm-dos"><div><small>Entró</small><b class="cm-pos">${$$(d.entro)}</b><small>${d.entro > 0 ? `Cheques ${$$(d.cheques)} · otros ${$$(d.otros)}` : "Nada anotado"}</small></div>
         <div><small>Salió</small><b>${$$(d.salio)}</b><small>Gastos ${$$(d.actual.totalGastado)} · deudas ${$$(d.actual.pagosDeudas)}</small></div></div>
-      <div class="cm-f"><span>${d.quedo >= 0 ? "Quedó" : "Faltó"} (lo registrado)</span><b class="${d.quedo >= 0 ? "cm-pos" : "cm-neg"}">${d.quedo >= 0 ? "+" : "−"}${$$(Math.abs(d.quedo))}</b></div>
+      <div class="cm-f"><span>${d.quedo >= 0 ? "Quedó" : "Faltó"} (lo anotado)</span><b class="${d.quedo >= 0 ? "cm-pos" : "cm-neg"}">${d.quedo >= 0 ? "+" : "−"}${$$(Math.abs(d.quedo))}</b></div>
       <p class="cm-nota">Solo cuenta lo que anotaste en la app.${d.enCurso && d.conPrevio ? ` Se compara con ${escapar(contra)}, no con el mes entero: así la comparación es justa.` : ""}</p></section>`;
 
     const linea = c => {
@@ -444,9 +444,9 @@ const Cierre = {
     const de = d.deudas;
     const deudas = `<section class="tarjeta"><h2>Deudas</h2>
       ${de.total > 0 ? `<p class="cm-grande"><b class="cm-pos">${$$(de.total)}</b> en pagos a tus deudas</p>${de.lista.map(x => `<div class="cm-f"><span>${escapar(x.nombre)}</span><b>${$$(x.monto)}</b></div>`).join("")}`
-        : `<p class="vacio">No registraste pagos a deudas este mes.</p>`}
+        : `<p class="vacio">No anotaste pagos a deudas este mes.</p>`}
       <div class="cm-f"><span>Hoy debes (lo atrasado)</span><b>${$$(de.hoyDebes)}</b></div>
-      <p class="cm-nota">Los pagos son lo registrado en el mes; "Hoy debes" es la cuenta de hoy.</p></section>`;
+      <p class="cm-nota">Los pagos son lo anotado en el mes; "Hoy debes" es la cuenta de hoy.</p></section>`;
     return entroSalio + categorias + pagos + deudas;
   },
 

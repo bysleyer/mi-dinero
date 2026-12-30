@@ -169,7 +169,7 @@ const Jornadas = {
     const existente = Almacen.leerJornadas().find(j => j.fecha === fecha && j.id !== idEditando);
     if (existente) {
       const ok = await preguntar(
-        `Ya registraste el ${fechaCorta(fecha)} con ${existente.horas === 0 ? "0 horas (no trabajé)" : this.textoHoras(existente.horas)}.\n` +
+        `Ya anotaste el ${fechaCorta(fecha)} con ${existente.horas === 0 ? "0 horas (no trabajé)" : this.textoHoras(existente.horas)}.\n` +
         "¿Quieres reemplazarla?", "Sí, reemplazar"
       );
       if (!ok) return false;
@@ -222,11 +222,11 @@ const Jornadas = {
       <p class="cheque-fecha">${this.textoDia(p.cobro)}</p>
       <p class="cheque-cubre">Cubre del ${this.textoDia(p.inicio).toLowerCase()} al ${this.textoDia(p.fin).toLowerCase()}</p>`;
     if (!p.hayJornadas) {
-      html += `<p class="vacio">Registra tus días trabajados para ver cuánto te llega</p>`;
+      html += `<p class="vacio">Anota tus días trabajados para ver cuánto te llega</p>`;
     } else {
       html += `
         <ul class="resumen">
-          <li><span>Horas registradas</span><span>${this.textoHoras(p.horas)} (${p.diasTrabajados} ${p.diasTrabajados === 1 ? "día" : "días"})</span></li>
+          <li><span>Horas anotadas</span><span>${this.textoHoras(p.horas)} (${p.diasTrabajados} ${p.diasTrabajados === 1 ? "día" : "días"})</span></li>
           <li><span>Bruto</span><span>${dinero(p.bruto)}</span></li>
           <li class="total"><span>Neto estimado</span><span>${dinero(p.neto)}</span></li>
         </ul>`;

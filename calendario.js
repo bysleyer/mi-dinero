@@ -121,7 +121,7 @@ const Calendario = {
 
     const descripcion = [
       Jornadas.textoDia(fecha),
-      j ? (j.horas > 0 ? `${redondear(j.horas)} horas` : "No trabajé") : Proyeccion.esLibre(fecha) ? "día libre planeado" : (fecha < hoyClave ? "sin registrar" : ""),
+      j ? (j.horas > 0 ? `${redondear(j.horas)} horas` : "No trabajé") : Proyeccion.esLibre(fecha) ? "día libre planeado" : (fecha < hoyClave ? "sin anotar" : ""),
       f.getDay() === this.diaDeCobro() ? "día de cobro" : "",
       es15 ? this.PISTA_15 : "",
       ...(this._vencimientos[fecha] || []).map(v => `vence ${v.nombre}${v.movido ? " (movido)" : ""}`)
@@ -171,7 +171,7 @@ const Calendario = {
         ? ` <span class="cal-cobro">· cheque proyectado ${redondear(proy.horas)} h · ${dinero(Jornadas.netoDeHoras(proy.horas))}${libres}</span>` : "";
       const resumen = delaSemana.length
         ? `${redondear(horas)} h · ${dinero(Jornadas.netoDeHoras(horas))}${proyectado} <span class="cal-cobro">→ se cobra el ${Jornadas.textoDia(cobro).toLowerCase()} ($↑)</span>`
-        : `<span class="cal-cobro">Sin días registrados${proyectado} · se cobra el ${Jornadas.textoDia(cobro).toLowerCase()}</span>`;
+        : `<span class="cal-cobro">Sin días anotados${proyectado} · se cobra el ${Jornadas.textoDia(cobro).toLowerCase()}</span>`;
       return `
         <div class="cal-semana">
           <div class="cal-dias">${semana.map(f => this.celda(f, jornadas, hoyClave)).join("")}</div>
@@ -219,7 +219,7 @@ const Calendario = {
 
     const jornada = j ? (j.horas > 0 ? `✓ Trabajé ${redondear(j.horas)} h` : "✕ No trabajé")
       : libre ? `◇ Día libre planeado (${escapar(libre.motivo)})`
-      : f < hoyC ? `<span class="cd-neg">• Falta anotar</span>` : f === hoyC ? "Sin registrar todavía" : "Todavía no";
+      : f < hoyC ? `<span class="cd-neg">• Falta anotar</span>` : f === hoyC ? "Sin anotar todavía" : "Todavía no";
 
     // Lo que entra y el saldo: la cuenta de Libre (hoy y los próximos 3 meses)
     let entra = [], saldo = null, fuera = false;
@@ -247,7 +247,7 @@ const Calendario = {
       ${seccion("Jornada", `<div class="cd-f"><span>${jornada}</span></div>`)}
       ${seccion("Entra", entra.map(l => fila(escapar(l.nombre), `+${dinero(l.monto)}`, "cd-pos")).join(""))}
       ${seccion("Vence este día", vence.map(p => fila(`${p.pagado ? "✓ " : ""}${escapar(p.nombre)}${p.pagado ? " (pagado)" : ""}`, dinero(p.monto))).join(""))}
-      ${seccion("Registrado este día", movs.map(lineaMov).join(""))}
+      ${seccion("Anotado este día", movs.map(lineaMov).join(""))}
       ${saldo !== null ? `<div class="cd-tot"><span>Saldo al final del día</span><span class="${saldo < -0.005 ? "cd-neg" : "cd-pos"}">${dinero(saldo)}</span></div>
         <p class="cd-nota">${saldo < -0.005 ? `Ese día te faltan ${dineroCorto(-saldo)}. ` : ""}Según tu cuenta de los próximos 3 meses; es un estimado.</p>`
         : `<p class="cd-nota">${fuera ? "Ese día queda fuera de los próximos 3 meses, que es lo que calcula la cuenta." : "El saldo de los días que ya pasaron no se guarda."}</p>`}

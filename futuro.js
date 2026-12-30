@@ -283,7 +283,7 @@ const Futuro = {
       <ul class="resumen"><li><span>Saldo antes</span><span>${this.plata(antes)}</span></li></ul>
       ${filas ? `<ul class="movimientos fu-dia-lista">${filas}</ul>` : '<p class="vacio">Nada este día.</p>'}
       <ul class="resumen"><li class="total"><span>Saldo después</span><span class="${d.saldoFin < 0 ? "error" : "ok"}">${this.plata(d.saldoFin)}</span></li></ul>
-      <p class="estado">Escenario: ${this.ESCENARIOS.find(e => e.id === est.escenario).titulo}. Solo muestra: no registra nada.</p>`;
+      <p class="estado">Escenario: ${this.ESCENARIOS.find(e => e.id === est.escenario).titulo}. Solo muestra: no anota nada.</p>`;
     $("fu-dia").hidden = false;
     $("fu-dia-cerrar").focus();
   },

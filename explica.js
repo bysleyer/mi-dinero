@@ -44,7 +44,7 @@ const Explica = {
           <div><span>Lo que salió (${r.movs.filter(m => m.tipo !== "ingreso").length} gastos y pagos)</span><b class="ex-sale">−${dinero(sale)}</b></div>
           <div class="ex-total"><span>Tengo</span><b>${this.signo(r.total)}</b></div>
         </div>
-        <p class="ex-ayuda">Solo cuentan los movimientos que registraste después de esa corrección. Si tu banco dice otra cosa, corrígelo y la cuenta empieza de nuevo desde ahí.</p>
+        <p class="ex-ayuda">Solo cuentan los movimientos que anotaste después de esa corrección. Si tu banco dice otra cosa, corrígelo y la cuenta empieza de nuevo desde ahí.</p>
         ${html || '<p class="vacio">Todavía no hay movimientos desde la corrección.</p>'}
         <button type="button" class="boton-grande ex-corregir" data-explica-accion="cuadrar">Cuadrar con mi banco</button>
         <button type="button" class="enlace ex-corregir" data-explica-accion="corregir">Corregir mi dinero sin buscar la diferencia</button>`
@@ -67,7 +67,7 @@ const Explica = {
   _tienes(pr) {
     return pr.protegido && pr.colchon > 0.005
       ? `<div><span>Tienes hoy</span><b>${this.signo(redondear(pr.inicial + pr.colchon))}</b></div>
-         <div><span>Menos tu colchón (está protegido)</span><b class="ex-sale">−${dinero(pr.colchon)}</b></div>
+         <div><span>Menos tus emergencias (protegidas)</span><b class="ex-sale">−${dinero(pr.colchon)}</b></div>
          <div><span>Para la cuenta</span><b>${this.signo(pr.inicial)}</b></div>`
       : `<div><span>Tienes hoy</span><b>${this.signo(pr.inicial)}</b></div>`;
   },
@@ -118,7 +118,7 @@ const Explica = {
       html: `<p class="ex-ayuda">Es lo que puedes gastar hoy <b>sin quedarte corto ningún día</b> de los próximos 3 meses, contando tus pagos y los cheques que esperas.</p>
         <div class="ex-formula">
           ${pr.protegido && pr.colchon > 0.005 ? `<div><span>Tienes hoy</span><b>${this.signo(redondear(sem.inicial + pr.colchon))}</b></div>
-          <div><span>Menos tu colchón (está protegido: no se usa en la cuenta)</span><b class="ex-sale">−${dinero(pr.colchon)}</b></div>
+          <div><span>Menos tus emergencias (protegidas)</span><b class="ex-sale">−${dinero(pr.colchon)}</b></div>
           <div><span>Para la cuenta</span><b>${this.signo(sem.inicial)}</b></div>` : `<div><span>Tienes hoy</span><b>${this.signo(sem.inicial)}</b></div>`}
           ${ap ? `<div><span>Tu día más apretado: ${escapar(this.dia(ap.fecha).toLowerCase())}${pagosDelDia.length ? ` (${escapar(pagosDelDia.map(l => l.nombre).join(", "))})` : ""}</span><b>te quedan ${this.signo(redondear(ap.saldo))}</b></div>` : ""}
           <div class="ex-total"><span>Puedes gastar</span><b>${dinero(sem.libre)}</b></div>
@@ -143,7 +143,7 @@ const Explica = {
         </div>
         <p class="ex-ayuda">Es dinero que ya tienes o que llega esta semana, pero que vas a necesitar para pagos que tus próximos cheques no alcanzan a cubrir solos.</p>
         ${filas ? `<h3 class="ex-sub">Está guardado para</h3><ul class="resumen ex-lista">${filas}<li class="total"><span>Total</span><span>${dinero(sem.guardar)}</span></li></ul>`
-          : '<p class="vacio">No hace falta para ningún pago: puedes dejarlo como colchón.</p>'}`
+          : '<p class="vacio">No hace falta para ningún pago: puedes dejarlo para emergencias.</p>'}`
     };
   }
 };

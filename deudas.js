@@ -202,7 +202,7 @@ const Deudas = {
   },
 
   async quitarPlan(id) {
-    if (!(await preguntar("¿Quitar este plan de pagos?\nLos pagos que ya registraste se quedan.", "Sí, quitar"))) return;
+    if (!(await preguntar("¿Quitar este plan de pagos?\nLos pagos que ya anotaste se quedan.", "Sí, quitar"))) return;
     Almacen.borrarPlanDeuda(id);
     Pantalla.aviso("Plan quitado");
     window.dispatchEvent(new Event("movimientos-cambiaron"));
@@ -285,18 +285,18 @@ const Deudas = {
       return `<li${d.id === "deudaAmigo" ? ' class="destacada"' : ""}><span>${escapar(d.nombre)}${d.id === "deudaAmigo" ? " queda en $0" : ""}</span><span>${texto}</span></li>`;
     });
     const fc = p.fechaColchon;
-    filas.unshift(`<li class="destacada"><span>Colchón llega a ${dinero(Plan.metaColchon())}</span>
+    filas.unshift(`<li class="destacada"><span>Emergencias llega a ${dinero(Plan.metaColchon())}</span>
       <span>${fc === "ya" ? "Ya está lleno" : fc ? fechaLarga(fc) : "—"}</span></li>`);
     $("d-fechas").innerHTML = filas.join("");
 
     const actual = plan.porcentajeColchon;
     let comp = [50, 25, 0].map(pct => `
       <li class="${pct === actual ? "actual" : ""}">
-        <span>${pct}% al colchón${pct === actual ? " (actual)" : ""}</span>
+        <span>${pct}% a emergencias${pct === actual ? " (actual)" : ""}</span>
         <span>${this.textoLibre(this.fechasReales(pct, extra, pr))}</span>
       </li>`).join("");
     if (![50, 25, 0].includes(actual)) {
-      comp += `<li class="actual"><span>${actual}% al colchón (actual)</span>
+      comp += `<li class="actual"><span>${actual}% a emergencias (actual)</span>
         <span>${this.textoLibre(p)}</span></li>`;
     }
     $("d-comparador").innerHTML = comp;

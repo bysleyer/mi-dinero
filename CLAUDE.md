@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v143**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v144**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 Donde esta parte y las reglas generales de arriba no coincidan, para esta app manda esta parte (por ejemplo, la letra es la del sistema).
 
@@ -118,6 +118,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v141** | Tocar un espacio vacío en una ventana de cuentas ya no borra lo escrito | Era un error de la v140, corregido antes en Rinde | `cuentas-pantalla.js` |
 | **v142** | El promedio de "lo que gastas de más" no cuenta las compras de una sola vez. Se ven aparte y cada una se puede pasar de un lado a otro | Compras como la ropa de Navidad lo subían y alejaban la fecha de quedar sin deudas | `sinEsperar()` en `motor.js`, `estratega.js` |
 | **v143** | Copia automática de los datos antes de cada actualización (quedan 3, en Más, Respaldo) y aviso en Hoy de qué cambió, una sola vez | Es lo mismo que pidió para Rinde (v22) | `version.js`, `almacen.js` |
+| **v144** | Nombres que dicen qué hay adentro, los mismos de Rinde: "Plan y sobres" es **Pagos y emergencias**, "Datos fijos" es **Cobro y presupuesto**, "Oficina" es **Sobre ti**, "Registrar" es **Anotar**, "Colchón" es **Emergencias**, "Mi futuro" y "Mis deudas" son **Futuro** y **Debo** | Pidió los nombres claros de Rinde también aquí | Textos de casi todos los archivos |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -132,6 +133,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v144, nombres:** solo cambió lo que se lee. Los identificadores (`colchon`, `sobres`, `datosfijos`, `oficina`, `registrar`) y las claves guardadas siguen igual: no los cambies. Un texto nuevo usa siempre los nombres nuevos.
 - **v143, copias automáticas:** la copia se hace en `Almacen.alActualizar`, antes de `migrar()`. No lleva la llave de GitHub ni nada de la sincronización (`APARTE`): no lo cambies. Para volver a una se usa `reemplazarTodo`, el mismo camino de cargar un respaldo; si se escribiera directo, la sincronización la desharía.
 - **v142, compras únicas:** se aparta sola una compra desde $25 que no se repite en otra semana (ese monto se cambia en la misma pantalla, `unicaDesde`). La comida a domicilio y las bebidas nunca se apartan solas. Lo que él marca (`unicas`) manda sobre la regla. Todo va en `estratega`, que ya se sincroniza.
 - **v140, cuentas y tarjetas:** `cuentas.js` y `suave.js` nacieron en Rinde; si cambias uno, revisa el otro.
@@ -174,7 +176,7 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 - **Hoy:** "Puedes gastar" va en el globo del personaje, con su motivo. "Para después" es un renglón aparte. Una tarjeta por movimiento. "Lo que viene" va encima de "Últimos movimientos" de entrada, y se puede mover.
 - **Futuro:** sin gráfica, porque no le aportaba nada. "Día por día" va justo debajo de la respuesta. El calendario sí le sirve.
 - **Movimientos:** agrupados por día, porque la lista es larga.
-- **Cuentas:** Tengo es un solo número. Comprar con crédito no lo baja. Los ahorros no suman; el colchón sí. Nunca se pide número de tarjeta, clave ni código.
+- **Cuentas:** Tengo es un solo número. Comprar con crédito no lo baja. Los ahorros no suman; lo de emergencias sí. Nunca se pide número de tarjeta, clave ni código.
 - **Menú de abajo:** nombre al lado del ícono, solo en la pantalla abierta. Comparó con el nombre debajo del ícono y lo descartó.
 - **Consejero:** una decisión a la vez. Sin oficina 3D ni muñecos que finjan trabajar.
 - **Notificaciones:** nada fijo en el código; nombre, horas, tono, frecuencia y motivos se configuran. Las malas palabras tienen su propio control y empiezan apagadas. Se regaña lo que se hizo, nunca lo que no se controla. Máximo 3 al día (los pagos no cuentan) y el consejero calla por gastos pequeños.

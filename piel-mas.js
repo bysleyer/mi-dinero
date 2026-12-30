@@ -70,7 +70,7 @@ const MasPiel = {
   // ---------- Cierre del mes ----------
   cierre() {
     const c = $("cm-contenido"), s1 = c.querySelector(".tarjeta"), f = s1 && s1.querySelector(":scope > .cm-f"); if (!f) return;
-    const b = f.querySelector("b"), t = f.querySelector("span").textContent.replace(" (lo registrado)", ""), tramo = s1.querySelector("h2 .opcional");
+    const b = f.querySelector("b"), t = f.querySelector("span").textContent.replace(" (lo anotado)", ""), tramo = s1.querySelector("h2 .opcional");
     f.remove(); s1.querySelector("h2").replaceWith(this.el(`<h2 class="dx-k">${t}${tramo ? " " + tramo.textContent : ""}</h2>`));
     b.classList.add("dx-cifra"); s1.querySelector("h2").after(b);
     c.querySelectorAll(".cm-cat").forEach(x => {
