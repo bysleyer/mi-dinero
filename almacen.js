@@ -38,6 +38,7 @@
  *   avisosTel      tus ajustes de Notificaciones (avisosfono.js; se sincroniza)
  *   consejeroDijo  lo que el consejero te mandó y qué contestaste: { id, dia, texto, resp... } (se sincroniza)
  *   avisosAqui     avisos de ESTE aparato: { id secreto, on, enviado } (no se sincroniza ni va en el respaldo)
+ *   apariencia     "auto", "claro" u "oscuro" (tema.js). Solo en este aparato; no va en el respaldo
  *   planeados      gastos planeados: { id, nombre, monto, fechaLimite, categoria, nota, tipo,
  *                  enPartes, partes, elegido: [{ fecha, monto, saltada?, retirada? }] | null,
  *                  repite?: { cada: "semana" | "mes", desde, hasta | null } }   (planeados.js: Gastos que se repiten)
@@ -102,7 +103,7 @@ const Almacen = {
 
   // ---------- Sincronización (sincronizar.js) ----------
   // Se anota cuándo cambió cada dato (para que gane lo más reciente) y se avisa para subirlo.
-  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "roberto", "avisosAqui", "cuentasUltima", "versionApp", "copias"],
+  CLAVES_SIN_SYNC: ["sync", "metaSync", "baseSync", "reemplazoSync", "config", "formato", "consejero", "roberto", "avisosAqui", "cuentasUltima", "versionApp", "copias", "apariencia"],
   version: 0, // sube con cada cambio guardado: sirve para saber si una cuenta ya hecha sigue valiendo
   aplicandoSync: false,
 
@@ -145,7 +146,7 @@ const Almacen = {
   // ---------- Copias automáticas (version.js) ----------
   COPIAS: 3, // cuántas se guardan
   // Son de este aparato: no se copian. "sync" lleva la llave de GitHub: NUNCA debe salir de su lugar
-  APARTE: ["copias", "versionApp", "candado", "avisosAqui", "sync", "metaSync", "baseSync", "reemplazoSync", "consejero", "roberto"],
+  APARTE: ["copias", "versionApp", "candado", "avisosAqui", "apariencia", "sync", "metaSync", "baseSync", "reemplazoSync", "consejero", "roberto"],
   crudo() { // todo lo guardado, tal cual está escrito
     const c = {};
     Object.keys(localStorage).filter(k => k.startsWith(this.prefijo)).forEach(k => { const n = k.slice(this.prefijo.length); if (!this.APARTE.includes(n)) c[n] = localStorage.getItem(k); });
