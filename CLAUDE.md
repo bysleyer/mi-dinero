@@ -23,6 +23,8 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 La app publicada es la **v150**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
+**¿Te mandó capturas de su banco?** Lee solo "Cuando mande capturas del banco". No hace falta leer el código.
+
 **Orden para leer:** 1) Empieza aquí. 2) Reglas para trabajar con el dueño y Cómo trabajamos. 3) Lo de la parte que vas a tocar, en "Cómo se hizo". 4) Cómo probar y Cómo sacar una versión, antes de publicar.
 
 ## Empieza aquí
@@ -32,7 +34,7 @@ La app publicada es la **v150**. Esta parte explica qué se cambió desde la v13
 | Repositorio | Visible | Qué tiene |
 |---|---|---|
 | `bysleyer/mi-dinero` | Público | Esta app. Solo código |
-| `bysleyer/mi-dinero-datos` | **Privado** | Sus datos (`datos.json`, que la app sube sola), las imágenes del personaje, el consejero automático y las pruebas. Nada de ahí se copia aquí. No edites `datos.json` |
+| `bysleyer/mi-dinero-datos` | **Privado** | Sus datos (`datos.json`, que la app sube sola), las imágenes del personaje, el consejero automático y las pruebas. Nada de ahí se copia aquí. No edites `datos.json` a mano: solo se le agrega con `capturas/anotar.js` y con su sí |
 | `bysleyer/tu-dinero` | Público | **Rinde**, la versión para otras personas. Tiene su propio `CLAUDE.md` |
 
 **Rinde y Mi dinero son dos apps.** Rinde nació de una copia de esta y ya la usan sus amigos.
@@ -133,6 +135,64 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 - Nombres que se entienden mal, vistas confusas y botones difíciles de encontrar.
 - Que "simplificar" quite funciones, o que una pregunta termine en un cambio.
 
+## Cuando mande capturas del banco
+Las manda cuando su dinero en la app no es igual al de sus cuentas. Quiere saber **qué falta por anotar**. No abras ni cambies el código de la app: todo se hace con dos programas del repositorio privado, `mi-dinero-datos/capturas/`. Si no tienes ese repositorio en la sesión, agrégalo.
+
+**Las tres reglas**
+1. **Primero dile qué falta y pregunta. No anotes nada hasta que diga que sí.** Mandar capturas no es pedir que se anoten.
+2. **La fecha es la de la compra, no la de cuando se reflejó.** La de la compra viene en la descripción de la transacción. La que sale arriba es la de cuando se reflejó. Una de sus tarjetas solo enseña esa, y a veces llega días tarde: propón el día y pregúntaselo.
+3. **Nada de lo suyo va en este repositorio:** ni montos, ni bancos, ni nombres.
+
+**Paso 1. Lee las capturas.** Antes abre `capturas/LEEME.md`: dice cómo se ve cada banco y qué es cada nombre. Pasa cada renglón a `capturas.json`, en tu carpeta temporal:
+
+```json
+[{ "fecha": "2027-01-05", "monto": -10.50, "texto": "TAXI", "cuenta": "banco", "exacta": true }]
+```
+
+- `monto` negativo si sale y positivo si entra. `exacta: true` solo si la fecha es la de la compra.
+- Las capturas se enciman: el último renglón de una suele ser el primero de otra. Cuéntalo una vez. Pero dos compras iguales el mismo día pueden ser de verdad: guíate por el saldo y por los renglones de al lado.
+- Lo que no es un gasto normal lleva `"aparte": "motivo"`: pasar dinero entre sus cuentas, sacar o meter efectivo, una retención, algo pendiente.
+- Si un renglón está tapado o cortado, no lo adivines: pídelo.
+
+**Paso 2. Compara.** Solo lee, y baja lo último que subió el teléfono:
+
+```bash
+cd /home/user/mi-dinero-datos && NODE_PATH=$(npm root -g) node capturas/comparar.js RUTA/capturas.json
+```
+
+Busca el mismo monto, con 1 centavo de diferencia como mucho, desde 5 días antes de que se reflejara. Revisa tú cada parte de lo que sale:
+- **No están en la app:** lo que falta. Debajo de cada una dice qué ha sido ese mismo monto en su historial, y cuántas veces. Úsalo para proponer qué fue y la categoría:
+  - Mira primero el nombre que pone el banco y después el historial. Si los dos dicen lo mismo, propónlo sin preguntar qué fue.
+  - Si ese monto ha sido cosas distintas, si no coincide con el nombre o si dice "monto nuevo", pregunta.
+  - El monto **no dice el día** ni si ya está anotada. Eso se revisa y se pregunta igual.
+- **Puede que ya estén, pero sumadas o en partes:** un cobro puede estar anotado en dos, o dos compras en una. No lo des por faltante.
+- **En la app y no en las capturas:** casi siempre es efectivo, otra cuenta o días que no salen en las capturas. No digas que sobra ni lo borres; pregunta solo si parece repetido.
+- **Con fecha corrida:** pudo emparejar dos compras distintas del mismo monto. Míralas.
+- **Saldos:** pídele también una captura de los saldos y compáralos, cuenta por cuenta. **Solo lo que pasó después de la última corrección explica la diferencia;** lo de antes ya estaba en ese saldo. Los pendientes y las retenciones ya bajaron el saldo del banco: cuéntalos ahí, aunque no se anoten todavía. Pregunta por el efectivo que sacó.
+- **Si aún no cuadra, camina hacia atrás:** parte del saldo real de hoy, deshaz cada movimiento del banco y llega al día de la última corrección. Si ese saldo no es el que se puso, el error está en la corrección, no en lo anotado. Cuenta también las compras repetidas (trenes, bebidas): cuántas dice el banco y cuántas la app; una pendiente puede ser la que ya anotó. No le digas "no lo encuentro" sin haber hecho esto, y no inventes un ajuste.
+
+**Paso 3. Dile qué falta y espera.** Primero cuántas faltan y cuánto suman. Después una tabla numerada: día, monto, qué es, cuenta y categoría que propones. Aparte, lo pendiente y lo que no cuadra. Pregunta por número lo que no sepas: el día, qué fue, si ya estaba en el saldo.
+
+**Paso 4. Anota solo lo que aprobó.** Pon esas en `nuevos.json` y córrelo sin guardar. Enseña cómo quedan los saldos:
+
+```bash
+cd /home/user/mi-dinero-datos && NODE_PATH=$(npm root -g) node capturas/anotar.js RUTA/nuevos.json
+```
+
+```json
+[{ "tipo": "gasto", "monto": 10.50, "fecha": "2027-01-04", "categoria": "Transporte", "nota": "Taxi", "cuenta": "ID", "incluido": false }]
+```
+
+- El `ID` de cada cuenta sale al final del paso 2. `tipo` es `gasto`, `ingreso` o `traspaso` (este lleva además `"a": "ID"`, la cuenta que recibe).
+- **`incluido` es lo que más descuadra.** Cada cuenta tiene una hora de última corrección, y la app resta lo que se anota después de esa hora **aunque la compra sea vieja**. Si la compra es de ese día o de antes, pregúntale si ya estaba en el saldo que corrigió. Si ya estaba, `true`: queda en su historial y no se resta otra vez.
+- Pasar dinero entre sus cuentas es `traspaso`, no gasto ni ingreso. Si el cajero cobró comisión, la comisión es un gasto aparte.
+- La categoría Súper baja el presupuesto de la semana. Si no sabes si fue la compra de la semana, pregunta.
+- **Cheques, renta, deudas, recibos, pagos fijos y pagos de tarjeta los anota él en la app.** Ahí se marcan como pagados; desde aquí quedarían como gasto suelto y la app los seguiría pidiendo. El programa rechaza cheques y deudas, pero no puede reconocer un pago fijo: eso lo cuidas tú.
+
+Si los saldos quedan como deben, repite el mismo comando con `--guardar` al final. Eso guarda en la rama `main` de sus datos: su sí a la lista es el permiso, solo para esa lista. Si dice que el teléfono guardó a la vez, repite la prueba y guarda otra vez. Nunca uses `--force`.
+
+**Paso 5. Termina.** Dile cuántas anotaste y cómo quedó cada cuenta. Que abra la app con internet para verlas. Si algo quedó mal, lo borra él en Movimientos; no lo quites tú del archivo.
+
 ### Errores de diseño que ya pasaron: que no se repitan
 Él los encontró en su iPhone y pidió que no vuelvan a pasar. Se vieron en Rinde, que comparte este diseño, y se corrigieron allá en su v3 (la ventana que no se cerraba al guardar, en su v7). La v140 trajo aquí las ventanas suaves y el cierre al guardar. Los demás arreglos de iPhone (franja negra, fechas viejas, pantalla que se corre) y los tutoriales **no**: él dijo que en esta app no ve esos errores y que los tutoriales no le hacen falta. "Cerrar" sigue con otra forma. Lo nuevo que hagas aquí no debe traerlos.
 
@@ -163,6 +223,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 | Un aporte podía restarse dos veces | El consejero, "¿Cómo lo cubro?" y las metas ya reparten ese dinero | Esas cuentas se piden con `sinAportes` (v145) |
 | Las notificaciones no se activaban y el mensaje no decía por qué | Todas las fallas daban el mismo mensaje. La causa de aquella vez no se supo; después se activaron | La pantalla dice en qué paso falló (v138). Todo mensaje de error dice qué pasó y qué hacer |
 | Pareció que el aviso de prueba no había llegado | Un modo de concentración del iPhone lo guardó sin sonar | Antes de buscar una falla, pregunta si está en el centro de notificaciones y si tiene un modo puesto |
+| Al anotar compras viejas desde capturas, el saldo podía bajar dos veces | La app decide qué resta por la hora en que se anotó, no por el día de la compra. Se vio al preparar la guía, antes de que pasara | `anotar.js` no guarda una compra anterior a la última corrección si no se dice si ya estaba incluida |
 | Al saltar varias versiones, el aviso de Hoy iba a contar solo la última | Antes de la v143 no se guardaba desde qué versión venía. Se vio al probar, antes de publicar | Prueba la actualización desde la versión que él tiene, no solo desde la anterior |
 
 **De antes de la v131** (el detalle está en el historial, versiones 121 a 126). Si tocas esto, vuelve a probarlo:
