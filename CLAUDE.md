@@ -165,7 +165,8 @@ Busca el mismo monto, con 1 centavo de diferencia como mucho, desde 5 días ante
 - **Puede que ya estén, pero sumadas o en partes:** un cobro puede estar anotado en dos, o dos compras en una. No lo des por faltante.
 - **En la app y no en las capturas:** casi siempre es efectivo, otra cuenta o días que no salen en las capturas. No digas que sobra ni lo borres; pregunta solo si parece repetido.
 - **Con fecha corrida:** pudo emparejar dos compras distintas del mismo monto. Míralas.
-- **Saldos:** pídele también una captura de los saldos y compáralos, cuenta por cuenta. **Solo lo que pasó después de la última corrección explica la diferencia;** lo de antes ya estaba en ese saldo. Los pendientes y las retenciones ya bajaron el saldo del banco: cuéntalos ahí, aunque no se anoten todavía. Pregunta por el efectivo que sacó. Si aún no cuadra, dilo con el número; no inventes un ajuste.
+- **Saldos:** pídele también una captura de los saldos y compáralos, cuenta por cuenta. **Solo lo que pasó después de la última corrección explica la diferencia;** lo de antes ya estaba en ese saldo. Los pendientes y las retenciones ya bajaron el saldo del banco: cuéntalos ahí, aunque no se anoten todavía. Pregunta por el efectivo que sacó.
+- **Si aún no cuadra, camina hacia atrás:** parte del saldo real de hoy, deshaz cada movimiento del banco y llega al día de la última corrección. Si ese saldo no es el que se puso, el error está en la corrección, no en lo anotado. Cuenta también las compras repetidas (trenes, bebidas): cuántas dice el banco y cuántas la app; una pendiente puede ser la que ya anotó. No le digas "no lo encuentro" sin haber hecho esto, y no inventes un ajuste.
 
 **Paso 3. Dile qué falta y espera.** Primero cuántas faltan y cuánto suman. Después una tabla numerada: día, monto, qué es, cuenta y categoría que propones. Aparte, lo pendiente y lo que no cuadra. Pregunta por número lo que no sepas: el día, qué fue, si ya estaba en el saldo.
 
