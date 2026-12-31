@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v150**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v151**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **¿Te mandó capturas de su banco?** Lee solo "Cuando mande capturas del banco". No hace falta leer el código.
 
@@ -43,13 +43,14 @@ La app publicada es la **v150**. Esta parte explica qué se cambió desde la v13
 - Cuando él reporte un error, revisa también la otra app y díselo. Él decide si se arregla en las dos.
 - `suave.js`, `barra.js` y `barra.css` son idénticos en las dos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, porque cada una tiene lo suyo (moneda, renta, sincronizar). No copies el archivo entero.
 
-**En qué punto estamos (30 dic 2026).** Se terminaron los cinco puntos que pidió traer de Rinde o arreglar aquí (v142 a v146). No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (31 dic 2026).** Se terminaron los cinco puntos que pidió traer de Rinde o arreglar aquí (v142 a v146). No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en su iPhone:*
 1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
 2. Que en Hoy salga una vez "Mi dinero se actualizó".
 3. Que las partes de Notificaciones se abran suaves aquí. En Rinde ya lo confirmó.
 4. Modo claro: que cambie sola con el teléfono y que la hora se lea si la app queda fija en un modo y el iPhone en el otro.
+5. Que las ventanas que suben lleguen hasta el borde de abajo y que al escribir un monto no se corran (v151). El mismo arreglo ya lo confirmó en Rinde.
 
 *Se le propuso y no ha contestado. No lo hagas hasta que diga que sí:*
 1. Traer de Rinde el respaldo con contraseña y el botón único de guardar por el menú de compartir. Hoy el archivo de respaldo de aquí sale sin contraseña.
@@ -195,13 +196,15 @@ Si los saldos quedan como deben, repite el mismo comando con `--guardar` al fina
 **Paso 5. Termina.** Dile cuántas anotaste y cómo quedó cada cuenta. Que abra la app con internet para verlas. Si algo quedó mal, lo borra él en Movimientos; no lo quites tú del archivo.
 
 ### Errores de diseño que ya pasaron: que no se repitan
-Él los encontró en su iPhone y pidió que no vuelvan a pasar. Se vieron en Rinde, que comparte este diseño, y se corrigieron allá en su v3 (la ventana que no se cerraba al guardar, en su v7). La v140 trajo aquí las ventanas suaves y el cierre al guardar. Los demás arreglos de iPhone (franja negra, fechas viejas, pantalla que se corre) y los tutoriales **no**: él dijo que en esta app no ve esos errores y que los tutoriales no le hacen falta. "Cerrar" sigue con otra forma. Lo nuevo que hagas aquí no debe traerlos.
+Él los encontró en su iPhone y pidió que no vuelvan a pasar. Se vieron en Rinde, que comparte este diseño, y se corrigieron allá en su v3 (la ventana que no se cerraba al guardar, en su v7). La v140 trajo aquí las ventanas suaves y el cierre al guardar. La franja de abajo se arregló en la v151, cuando la vio aquí. Los demás arreglos de iPhone (fechas viejas, pantalla que se corre) y los tutoriales **no**: él dijo que en esta app no ve esos errores y que los tutoriales no le hacen falta. "Cerrar" sigue con otra forma. Lo nuevo que hagas aquí no debe traerlos.
 
 | Qué se vio | Por qué pasó | Cómo se evita |
 |---|---|---|
 | El campo de la fecha se salía por la derecha | El iPhone le pone su propio ancho a `input type="date"` y no respeta el margen | Una caja propia dibuja el borde y recorta lo que sobre; el campo va adentro, sin borde ni relleno que lo ensanche |
 | Toda la pantalla se corría de lado | Algo se salía del ancho, en ese caso la fecha | Nada pasa del ancho de la pantalla. Arregla lo que se sale; no lo escondas solamente |
 | Franja negra debajo de las ventanas que suben | En iOS 26, con la app instalada, `100dvh` y `bottom: 0` se quedan cortos | Las ventanas miden `100lvh`. No muevas el menú de abajo por esto sin ver una captura suya |
+| Debajo de una ventana quedaba un espacio vacío grande (Mi dinero, en claro) | Es la misma franja negra de la fila de arriba. En claro, el fondo y la ventana son casi del mismo gris y no parece una franja | Se arregló en la v151 al final de `cuentas.css`, sin mover el menú de abajo. Para verlo en computadora hay que imitarlo: un `body` más corto que la pantalla, con `transform`. Falta que lo confirme en su iPhone |
+| "Entendido" casi no se leía en claro | El botón gris (`.es-bot.sec`) heredaba la letra blanca del botón azul | Todo botón que cambie de fondo lleva también su color de letra. Rinde tiene el mismo estilo: falta arreglarlo allá si él lo pide |
 | La fecha vacía parecía una barra sin uso | El iPhone no muestra nada si no hay fecha | Un texto que diga qué hacer: "Elige el día" |
 | "Cerrar" era casi un rectángulo | Tenía un radio distinto a los demás | Todos los botones son píldoras y los campos de una pantalla tienen la misma altura |
 | El tutorial solo explicaba lo básico de Hoy | Se dio por hecho que lo demás se entendía | Se explica cada parte de cada pantalla, para alguien que nunca ha usado la app. Si cambias una parte, cambia su explicación |
@@ -276,6 +279,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v148** | En claro, sin la franja de arriba ni la mancha gris junto al menú de abajo. El oscuro no cambió | Mandó una captura: eran tonos diferentes | `tema.css` |
 | **v149** | La mancha gris junto al menú de abajo, quitada también en oscuro | La vio en una captura | `tema.css` |
 | **v150** | Logo nuevo: una M azul con una palomita blanca adentro. Quiere decir "puedes gastar, tus pagos están cubiertos" | El de antes (signo de $ en verde) le parecía muy simple | `iconos/` (el dibujo está en `logo.svg`; de ahí salen los tres PNG) |
+| **v151** | Las ventanas que suben llegan hasta el borde de abajo del iPhone. El botón "Entendido" del aviso de novedades se lee en claro | Mandó una captura: debajo de la ventana quedaba mucho espacio vacío | Al final de `cuentas.css`; `estratega.css` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
