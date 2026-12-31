@@ -55,3 +55,13 @@
 .fs-no { color: var(--ta6a6b0); } #hoja-explica .cu-inter[data-ap-fuera] { margin-top: 20px; }
 .resumen.ex-lista li > span:first-child > .detalle { text-align: left; }
 #hoja-explica .ex-lista li { flex-wrap: nowrap; } #hoja-explica .ex-lista li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; } #hoja-explica .ex-lista li > span:last-child { flex: none; }
+/* iOS 26: en la app instalada, bottom: 0 y 100dvh se quedan cortos (unos 59 px) y debajo de las ventanas se ve el fondo. 100lvh sí llega al final.
+   Es el arreglo de Rinde (entrada.css), sin mover el menú de abajo. Si el teléfono no tiene el fallo, --corto vale 0 y nada cambia. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (max-width: 899px) {
+    :root { --corto: calc(100lvh - 100dvh); }
+    html { min-height: 100lvh; }
+    .hoja, .ventana, .menu-reg, .xp-subida, .lg-aviso, #af-capa, html.bloqueado .candado { bottom: auto; height: 100lvh; }
+    .menu-reg-lista { bottom: calc(112px + env(safe-area-inset-bottom) + var(--corto)); } /* sigue pegada al menú, que no se mueve */
+  }
+}
