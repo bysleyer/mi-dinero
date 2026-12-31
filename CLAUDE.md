@@ -185,6 +185,7 @@ cd /home/user/mi-dinero-datos && NODE_PATH=$(npm root -g) node capturas/anotar.j
 
 - El `ID` de cada cuenta sale al final del paso 2. `tipo` es `gasto`, `ingreso` o `traspaso` (este lleva además `"a": "ID"`, la cuenta que recibe).
 - **`incluido` es lo que más descuadra.** Cada cuenta tiene una hora de última corrección, y la app resta lo que se anota después de esa hora **aunque la compra sea vieja**. Si la compra es de ese día o de antes, pregúntale si ya estaba en el saldo que corrigió. Si ya estaba, `true`: queda en su historial y no se resta otra vez.
+- **Antes de anotar, confirma qué cuenta del banco es cada cuenta de la app.** La que la app crea sola puede guardar lo que sobró al separar las otras, y su saldo no es el de ningún banco. Enseña cada saldo que queda junto al de su banco; si uno no va a ser igual, dilo antes de anotar. Ya pasó: se supuso, se anotó y quedó un número que él no tenía.
 - Pasar dinero entre sus cuentas es `traspaso`, no gasto ni ingreso. Si el cajero cobró comisión, la comisión es un gasto aparte.
 - La categoría Súper baja el presupuesto de la semana. Si no sabes si fue la compra de la semana, pregunta.
 - **Cheques, renta, deudas, recibos, pagos fijos y pagos de tarjeta los anota él en la app.** Ahí se marcan como pagados; desde aquí quedarían como gasto suelto y la app los seguiría pidiendo. El programa rechaza cheques y deudas, pero no puede reconocer un pago fijo: eso lo cuidas tú.
