@@ -424,7 +424,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 
 ## Cómo sacar una versión
 1. Trabaja en tu rama, creada desde `origin/main`.
-2. Sube el número en `VERSION_APP` (`version.js`) y en `CACHE` (`sw.js`): debe ser el mismo, o el teléfono se queda con archivos viejos. En `NOVEDADES` (`version.js`) escribe de 1 a 3 renglones cortos de lo que él va a notar. Hoy enseña hasta 4 renglones, los más nuevos primero.
+2. Sube el número en `VERSION_APP` (`version.js`) y en `CACHE` (`sw.js`): debe ser el mismo, o el teléfono se queda con archivos viejos. En `NOVEDADES` (`version.js`) escribe de 1 a 3 renglones cortos de lo que él va a notar. **Un arreglo se dice en una frase, sin detalle:** "Se corrigió un error visual." Lo pidió el dueño: explicar qué se movió y por qué es demasiado para quien usa la app. El detalle va aquí, no en el aviso. Hoy enseña hasta 4 renglones, los más nuevos primero.
 3. Si agregas un archivo, ponlo en `index.html` y en `ARCHIVOS` de `sw.js`. Respeta el orden de los `<script>`, porque comparten nombres globales.
 4. Prueba (ver "Cómo probar") y mira tú las capturas.
 5. Agrega tu resumen a este archivo (ver "Cada sesión continúa este archivo").
