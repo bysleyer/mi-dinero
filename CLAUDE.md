@@ -160,12 +160,12 @@ Las manda cuando su dinero en la app no es igual al de sus cuentas. Quiere saber
 cd /home/user/mi-dinero-datos && NODE_PATH=$(npm root -g) node capturas/comparar.js RUTA/capturas.json
 ```
 
-Busca el mismo monto, con hasta 5 centavos de diferencia, desde 5 días antes de que se reflejara. Revisa tú cada parte de lo que sale:
+Busca el mismo monto, con 1 centavo de diferencia como mucho, desde 5 días antes de que se reflejara. Revisa tú cada parte de lo que sale:
 - **No están en la app:** lo que falta.
 - **Puede que ya estén, pero sumadas o en partes:** un cobro puede estar anotado en dos, o dos compras en una. No lo des por faltante.
 - **En la app y no en las capturas:** casi siempre es efectivo, otra cuenta o días que no salen en las capturas. No digas que sobra ni lo borres; pregunta solo si parece repetido.
 - **Con fecha corrida:** pudo emparejar dos compras distintas del mismo monto. Míralas.
-- **Saldos:** ponlos junto a los de sus capturas. Lo que falta debe explicar la diferencia. Si no la explica, dilo con el número; no inventes un ajuste para que cuadre.
+- **Saldos:** pídele también una captura de los saldos y compáralos, cuenta por cuenta. **Solo lo que pasó después de la última corrección explica la diferencia;** lo de antes ya estaba en ese saldo. Los pendientes y las retenciones ya bajaron el saldo del banco: cuéntalos ahí, aunque no se anoten todavía. Pregunta por el efectivo que sacó. Si aún no cuadra, dilo con el número; no inventes un ajuste.
 
 **Paso 3. Dile qué falta y espera.** Primero cuántas faltan y cuánto suman. Después una tabla numerada: día, monto, qué es, cuenta y categoría que propones. Aparte, lo pendiente y lo que no cuadra. Pregunta por número lo que no sepas: el día, qué fue, si ya estaba en el saldo.
 
