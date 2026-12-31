@@ -161,7 +161,10 @@ cd /home/user/mi-dinero-datos && NODE_PATH=$(npm root -g) node capturas/comparar
 ```
 
 Busca el mismo monto, con 1 centavo de diferencia como mucho, desde 5 días antes de que se reflejara. Revisa tú cada parte de lo que sale:
-- **No están en la app:** lo que falta.
+- **No están en la app:** lo que falta. Debajo de cada una dice qué ha sido ese mismo monto en su historial, y cuántas veces. Úsalo para proponer qué fue y la categoría:
+  - Mira primero el nombre que pone el banco y después el historial. Si los dos dicen lo mismo, propónlo sin preguntar qué fue.
+  - Si ese monto ha sido cosas distintas, si no coincide con el nombre o si dice "monto nuevo", pregunta.
+  - El monto **no dice el día** ni si ya está anotada. Eso se revisa y se pregunta igual.
 - **Puede que ya estén, pero sumadas o en partes:** un cobro puede estar anotado en dos, o dos compras en una. No lo des por faltante.
 - **En la app y no en las capturas:** casi siempre es efectivo, otra cuenta o días que no salen en las capturas. No digas que sobra ni lo borres; pregunta solo si parece repetido.
 - **Con fecha corrida:** pudo emparejar dos compras distintas del mismo monto. Míralas.
