@@ -318,7 +318,7 @@ const PagosFijos = {
         <span class="pf-orden-num" aria-hidden="true">${n}</span>
         <span class="pf-info">
           <span class="pf-nombre">${escapar(this.nombreDe(id))}${apagado ? ' <span class="pf-marca">Pausada</span>' : ""}</span>
-          ${fija ? `<span class="pf-sub">Siempre primero</span>` : aviso}
+          ${fija ? `<span class="pf-sub">Siempre primero</span>` : id === Prioridad.DEUDAS ? `<span class="pf-sub">Lo que planeas pagar en Debo</span>` : aviso}
         </span>
         ${fija ? `<svg class="pf-candado" viewBox="0 0 24 24" aria-label="No se mueve" role="img"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>` : `
         <span class="pf-orden-botones">

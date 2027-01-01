@@ -202,7 +202,7 @@ const ReglasPago = {
 /*
  * ORDEN DE PRIORIDAD (Más → Pagos fijos → Orden): qué se cubre primero cuando el dinero no alcanza.
  *   Nivel 1  no se atrasa: la RENTA siempre primero (fija), y lo que pongas aquí.
- *   Nivel 2  se puede mover o dividir: luz, internet, teléfono y los esenciales que agregues.
+ *   Nivel 2  se puede mover o dividir: luz, internet, teléfono, los esenciales que agregues y las DEUDAS (lo que planeas pagar en Debo).
  *   Nivel 3  suscripciones: siempre al final (solo se cambia el orden entre ellas).
  * Se guarda en "prioridad" { n1, n2, n3 } (sin la renta). Sin nada guardado, es el orden de siempre.
  * La cuenta día por día usa este orden dentro de cada día; ¿Y si cobro...? usa los niveles.
@@ -214,8 +214,13 @@ const Prioridad = {
   get DEFECTO_N2() {
     return typeof Vencimientos !== "undefined" && Datos.actual ? Vencimientos.facturasDeDatos().map(g => g.id) : ["luz", "internet", "telefono"];
   },
+  // Deudas: una sola fila para todas; van después de la comida, el transporte y las facturas, salvo que las subas
+  DEUDAS: "deudas",
+  idDe(linea) { return linea.id === "plandeuda" || linea.inmediato ? this.DEUDAS : linea.id; },
+  deudasDespuesDe(id) { return this.orden(this.DEUDAS) > (this.orden(id) ?? 0);
+  },
   NOMBRES: { renta: "Renta", prestamo: "Préstamo semanal", transporte: "Transporte", comida: "Súper",
-             luz: "Luz", internet: "Internet", telefono: "Teléfono" },
+             luz: "Luz", internet: "Internet", telefono: "Teléfono", deudas: "Deudas" },
   // Lo que pasa si bajas algo importante al nivel 2 (se muestra como aviso, no se prohíbe)
   AVISOS: {
     transporte: "El transporte te lleva al trabajo: si no lo pagas, no cobras.",
@@ -242,11 +247,11 @@ const Prioridad = {
     const propios = Almacen.leerPagosPropios();
     const es = propios.filter(p => p.grupo !== "suscripcion").map(p => p.id);
     const su = propios.filter(p => p.grupo === "suscripcion").map(p => p.id);
-    const validos = new Set([...this.DEFECTO_N1, ...this.DEFECTO_N2, ...es]);
+    const validos = new Set([...this.DEFECTO_N1, ...this.DEFECTO_N2, ...es, this.DEUDAS]);
     const n1 = (g.n1 || this.DEFECTO_N1).filter(id => validos.has(id));
     const n2 = (g.n2 || this.DEFECTO_N2).filter(id => validos.has(id) && !n1.includes(id));
     // Lo que no está en ningún lado (ej.: un esencial nuevo) va al final de su nivel normal
-    [...this.DEFECTO_N1, ...this.DEFECTO_N2, ...es].forEach(id => {
+    [...this.DEFECTO_N1, ...this.DEFECTO_N2, ...es, this.DEUDAS].forEach(id => {
       if (!n1.includes(id) && !n2.includes(id)) (this.DEFECTO_N1.includes(id) ? n1 : n2).push(id);
     });
     const n3 = [...(g.n3 || []).filter(id => su.includes(id)), ...su.filter(id => !(g.n3 || []).includes(id))];
@@ -266,7 +271,7 @@ const Prioridad = {
     return n.n1.includes(id) ? 1 : n.n2.includes(id) ? 2 : n.n3.includes(id) ? 3 : 0;
   },
 
-  // Orden dentro de un día en la cuenta (cheque 0 · nivel 1: 1 a 4.9 · deudas inmediatas 5 · nivel 2: 10 · nivel 3: 11 · planeados 15).
+  // Orden dentro de un día en la cuenta (cheque 0 · nivel 1: 1 a 4.9 · nivel 2: 10, con las deudas · nivel 3: 11 · planeados 15).
   // Con el orden de siempre da lo mismo que antes (renta, préstamo, transporte, comida, luz, internet, teléfono).
   orden(id) {
     const n = this.niveles();

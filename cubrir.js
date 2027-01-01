@@ -71,6 +71,15 @@ const Cubrir = {
         costoTxt: `Ahorras ${dinero(total)}`, accion: "pausar", pagoId: p.id, fecha: cobros[0].fecha, nombre: p.nombre,
         mod: { excluir: cobros.map(l => l.claveMov) } });
     });
+    // 2c) Pasar el pago que planeaste a una deuda: antes que recortar la comida, si las deudas van después en tu orden
+    if (dest) pr.lineas.filter(l => l.id === "plandeuda" && l.fecha <= f.fin).forEach(l => {
+      const monto = -l.monto, pl = Almacen.leerPlanesDeuda().find(x => x.deudaId === l.deudaId && x.frecuencia === "una" && x.desde === l.fecha);
+      const nombre = l.nombre.replace(/\s*\(.*/, ""), pasa = (m, a) => [{ fecha: l.fecha, monto: m, nombre: `${nombre} (se pasa)` }, { fecha: a, monto: -m, nombre: `${nombre} (pago movido)` }];
+      // El primer cheque donde cabe sin dejar otro día corto; si en ninguno cabe, el primero
+      const cabe = pr.cheques.filter(c => c > f.fin).slice(0, 8).find(c => { const q = this.calcular({ extras: pasa(monto, c) }); return Object.keys(q.porDia).every(d => d <= f.fin || q.porDia[d].saldoFin >= Math.min(0, pr.porDia[d].saldoFin) - 0.005); }) || dest;
+      ops.push({ id: `deuda-${l.deudaId}-${l.fecha}`, costo: Prioridad.deudasDespuesDe("comida") ? 0.6 : 1.5, titulo: `Pagar ${nombre.toLowerCase()} después`, detalle: `Los ${dinero(monto)} del ${Futuro.diaCorto(l.fecha)} pasan al ${Futuro.diaCorto(cabe)}.`,
+        costoTxt: "Avisar antes a quien le debes", accion: "deuda", planId: pl ? pl.id : null, nombre, monto, fecha: l.fecha, dest: cabe, pasa, mod: { extras: pasa(monto, cabe) } });
+    });
     // 3) Comida en modo extremo
     const min = Proyeccion.comidaMinima(), comida = Vencimientos.gasto("comida");
     if (min != null && comida && !Proyeccion.comidaExtrema()) ops.push({ id: "comida", costo: 1, titulo: "Súper en modo extremo",
@@ -123,6 +132,11 @@ const Cubrir = {
                 detalle: `Dividirlo: ${dinero(o.monto - mover)} en su fecha (${Futuro.diaCorto(o.fecha)}) y ${dinero(mover)} el ${Futuro.diaCorto(o.dest)}.`,
                 mod: { excluir: [o.clave], extras: [{ fecha: o.fecha, monto: -redondear(o.monto - mover), nombre: `${o.nombre} (parte 1)` },
                                                     { fecha: o.dest, monto: -mover, nombre: `${o.nombre} (parte 2)` }] } };
+        }
+        // De una deuda, lo que sí alcanza se paga en su fecha y solo lo demás pasa (de $5 en $5; menos de $20 no vale la pena dividirlo)
+        if (o.accion === "deuda" && prueba <= 0.005) {
+          const ahora = Math.floor((o.monto - queda) / 5) * 5, resto = redondear(o.monto - ahora);
+          if (ahora >= 20) o = { ...o, titulo: `Pagar ${o.nombre.toLowerCase()} en dos partes`, ahora, detalle: `${dinero(ahora)} el ${Futuro.diaCorto(o.fecha)} y ${dinero(resto)} el ${Futuro.diaCorto(o.dest)}.`, mod: { extras: o.pasa(resto, o.dest) } };
         }
         o.aporta = aporta;
         elegidas.push(o); queda = prueba;
@@ -180,7 +194,7 @@ const Cubrir = {
     $("cb-objetivo").innerHTML = `<p class="cb-faltante">${escapar(Proyeccion.textoFaltante(f))}</p>
       <p class="estado">Escenario: ${escapar(esc.titulo)}. Para cubrirlo, el dinero tiene que estar antes de esa fecha.</p>`;
     // En "Te recomiendo" el botón usa la opción tal como quedó en el plan (ej.: el teléfono dividido)
-    const boton = (o, i, delPlan = null) => o.accion ? `<button class="boton-chico lleno" data-cb-op="${i}" ${delPlan ? "data-cb-plan" : ""}>${{ colchon: "Usar", planeado: "Elegir otra fecha", comida: "Aplicar", mover: "Mover", pausar: "Pausar" }[o.accion]}</button>` : "";
+    const boton = (o, i, delPlan = null) => o.accion ? `<button class="boton-chico lleno" data-cb-op="${i}" ${delPlan ? "data-cb-plan" : ""}>${{ colchon: "Usar", planeado: "Elegir otra fecha", comida: "Aplicar", mover: "Mover", pausar: "Pausar", deuda: o.planId ? "Cambiar" : "Ver en Debo" }[o.accion]}</button>` : "";
     const filas = p.elegidas.map(o => `<li><div class="mov-info"><div class="mov-tipo">${escapar(o.titulo)}</div>
         <div class="mov-detalle">${escapar(o.detalle)}</div><div class="cb-costo">Costo: ${escapar(o.costoTxt.replace(/^./, c => c.toLowerCase()))}</div></div>
         <div class="pago-lado"><span class="mov-monto ok">cubre ${dinero(o.aporta)}</span>${boton(o, p.ops.findIndex(x => x.id === o.id), o)}</div></li>`);
@@ -224,6 +238,19 @@ const Cubrir = {
         window.dispatchEvent(new Event("movimientos-cambiaron"));
       }
       this.mostrar();
+    }
+    if (o.accion === "deuda") {
+      const pl = Almacen.leerPlanesDeuda().find(x => x.id === o.planId);
+      if (!pl) { this.cerrar(); return Nav.ir("deudas"); } // uno que se repite se cambia en Debo
+      const antes = { ...pl }, cambio = () => { window.dispatchEvent(new Event("movimientos-cambiaron")); this.mostrar(); };
+      let otro = null;
+      if (o.ahora) {
+        Almacen.guardarPlanDeuda({ ...pl, monto: o.ahora });
+        Almacen.guardarPlanDeuda({ deudaId: pl.deudaId, monto: redondear(o.monto - o.ahora), frecuencia: "una", desde: o.dest, hasta: o.dest });
+        otro = Almacen.leerPlanesDeuda().slice(-1)[0];
+      } else Almacen.guardarPlanDeuda({ ...pl, monto: o.monto, desde: o.dest, hasta: o.dest });
+      cambio();
+      Pantalla.aviso(`${o.nombre}: cambiado`, 7000, { texto: "Deshacer", fn: () => { Almacen.guardarPlanDeuda(antes); if (otro) Almacen.borrarPlanDeuda(otro.id); cambio(); } });
     }
     if (o.accion === "planeado") { $("pantalla-cubrir").hidden = true; Planeados.abrirCuando(o.planeadoId); }
     if (o.accion === "mover") Mover.abrir(o.clave, "pantalla-cubrir", { monto: esc.monto, titulo: esc.titulo },

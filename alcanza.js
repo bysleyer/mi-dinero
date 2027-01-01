@@ -13,12 +13,11 @@ const Alcanza = {
     return { monto: c.monto, horas: c.horas, libres: c.libres, detalle: `${redondear(c.horas)} h` };
   },
 
-  // Prioridad para la sugerencia: renta, luego deudas en su orden, luego lo demás por fecha
+  // Prioridad para la sugerencia: renta, luego lo demás en tu orden (Pagos fijos, Orden), con las deudas donde las pusiste
   prioridad(linea) {
     if (linea.id === "renta") return 1;
-    if (linea.inmediato) return 1 + (linea.orden || 5);
     if (linea.id === "prestamo") return 30;
-    return 20;
+    return linea.orden || 20;
   },
 
   // Las líneas salen del cálculo único (proyeccion.js), con el dinero de hoy de esta pantalla
