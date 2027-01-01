@@ -41,7 +41,7 @@ const RentaUI = {
       }
     }
     const atrasada = Proyeccion.rentaAtrasada();
-    const cuando = r ? `para el ${Futuro.dia(r.fecha)}${r.vence ? ` (vence el ${Futuro.diaCorto(r.vence)})` : ""}` : "";
+    const cuando = r ? `para el ${Futuro.dia(r.fecha)}${r.vence ? ` (${r.vence < hoy() ? "venció" : "vence"} el ${Futuro.diaCorto(r.vence)})` : ""}` : "";
     const tarjeta = (clase, estado) => `<div class="renta-linea ${clase}"><p class="mini-titulo">${escapar(r.nombre)}</p>
       <div class="mini-fila"><span><strong>${dineroCorto(r.monto)}</strong><small>${estado}</small></span>${this.boton(r)}</div></div>`;
     const dia = r ? Futuro.diaCorto(r.fecha).toLowerCase() : "";

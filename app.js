@@ -415,7 +415,7 @@ const Formularios = {
   pagoDeuda: {
     titulo: "Pagué una deuda",
     campos: () => `
-      <p class="ayuda">Aquí va lo que debes de <strong>meses anteriores</strong>.
+      <p class="ayuda">Aquí va la <strong>renta</strong> y lo que debes de <strong>meses anteriores</strong>.
         Las facturas de este mes (teléfono, luz, internet) van en "Gasté".</p>
       ` + campoMonto() + `
       <div class="campo">
@@ -423,7 +423,7 @@ const Formularios = {
         <select id="f-deuda">
           <option value="">Elige una…</option>
           ${Datos.deudas().map(d =>
-            `<option value="${d.id}">${escapar(d.nombre)} (debes ${dinero(Datos.saldoDeuda(d.id))})</option>`
+            `<option value="${d.id}">${escapar(d.nombre)} (debes ${dinero(Datos.saldoDeudaVista(d.id))})</option>`
           ).join("")}
         </select>
       </div>
@@ -431,10 +431,7 @@ const Formularios = {
         <label for="f-renta-para">¿Para qué es?</label>
         <select id="f-renta-para">
           <option value="">Elige…</option>
-          ${Proyeccion.rentaMeses(hoy(), Jornadas.sumarDias(hoy(), 62)).filter(c => c.pendiente > 0.005).slice(0, 2).map(c => {
-            const mes = Jornadas.aFecha(c.fecha).toLocaleDateString("es", { month: "long" });
-            return `<option value="${c.fecha}">Renta de ${mes} (vence el ${fechaCorta(c.fecha)})</option>`;
-          }).join("")}
+          ${opcionesDeRenta()}
           <option value="atrasada">Renta atrasada (lo que ya debías)</option>
         </select>
       </div>` + campoFecha(),
@@ -449,7 +446,7 @@ const Formularios = {
         if (!$("f-renta-para").value) return { error: "Elige para qué es: la renta del mes que viene o la renta atrasada." };
         base.rentaMes = $("f-renta-para").value;
       }
-      const saldo = Datos.saldoDeuda(deudaId);
+      const saldo = deudaId === Plan.ID_DEUDA_RENTA ? Proyeccion.topeRenta(base.rentaMes || ((formularioExtra || {}).vencimiento || "").replace(/^renta[^@]*@/, "")) : Datos.saldoDeuda(deudaId);
       if (base.monto > saldo) {
         return { error: `El monto es mayor que lo que debes en esa deuda (${dinero(saldo)}).` };
       }
@@ -536,20 +533,34 @@ const Formularios = {
         <label for="f-deuda">Deuda</label>
         <select id="f-deuda">
           ${Datos.deudas().map(d =>
-            `<option value="${d.id}">${escapar(d.nombre)} (ahora ${dinero(Datos.saldoDeuda(d.id))})</option>`
+            `<option value="${d.id}">${escapar(d.nombre)} (ahora ${dinero(d.id === Plan.ID_DEUDA_RENTA ? Proyeccion.rentaVencida() : Datos.saldoDeuda(d.id))})</option>`
           ).join("")}
         </select>
       </div>
       <div class="campo">
-        <label for="f-monto">Saldo real</label>
+        <label for="f-monto" id="aj-etiqueta">Saldo real</label>
         <input id="f-monto" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0.00">
-      </div>` + campoFecha(),
+      </div>
+      <p class="ayuda" id="aj-renta" aria-live="polite" hidden></p>` + campoFecha(),
+    // v155 · La renta se ajusta sin la del mes que aún no vence: la app ya la cuenta aparte. Se dice el total para compararlo con el portal.
+    delMes() {
+      const l = Proyeccion.rentaMeses(hoy(), Jornadas.sumarDias(hoy(), 62));
+      return { lista: l.filter(c => c.cargada && !c.vencida && c.pendiente > 0.005), suma: redondear(l.filter(c => c.cargada && !c.vencida).reduce((s, c) => s + c.pendiente, 0)),
+               adelanto: redondear(l.filter(c => !c.cargada).reduce((s, c) => s + c.pagado, 0)) };
+    },
+    alCambiar() {
+      const renta = $("f-deuda").value === Plan.ID_DEUDA_RENTA, x = renta ? this.delMes() : null, hay = renta && x.lista.length > 0;
+      $("aj-etiqueta").textContent = renta ? "¿Cuánto debes de renta que ya venció?" : "Saldo real";
+      $("aj-renta").hidden = !hay;
+      if (hay) $("aj-renta").textContent = `No sumes la renta de ${x.lista.map(c => `${nombreMesRenta(c.fecha)} (${dinero(c.pendiente)})`).join(" ni la de ")}: la app ya la cuenta aparte.` +
+        ($("f-monto").value !== "" ? ` En total debes ${dinero(redondear(Number($("f-monto").value) + x.suma))}; compáralo con lo que te cobran.` : "");
+    },
     leer(base) {
-      const deudaId = $("f-deuda").value;
-      const diferencia = redondear(base.monto - Datos.saldoDeuda(deudaId));
+      const deudaId = $("f-deuda").value, x = deudaId === Plan.ID_DEUDA_RENTA ? this.delMes() : { suma: 0, adelanto: 0 };
+      const nuevo = redondear(base.monto + x.suma - x.adelanto), diferencia = redondear(nuevo - Datos.saldoDeuda(deudaId));
       if (diferencia === 0) return { error: "Ese ya es el saldo que tienes anotado." };
       base.deudaId = deudaId;
-      base.saldoNuevo = base.monto;
+      base.saldoNuevo = nuevo;
       base.diferencia = diferencia;
       base.nota = Datos.deudas().find(d => d.id === deudaId).nombre;
       return base;
@@ -562,9 +573,16 @@ let formularioExtra = null; // datos extra para el movimiento (ej.: qué vencimi
 
 // "valores" (opcional) rellena el formulario, ej.: { deudaId: "deudaLuz", monto: 100 }
 // "renta-0@2026-12-01" -> "diciembre" (null si el vencimiento no es de la renta)
+// Las rentas que se pueden pagar: las vencidas sin pagar y las dos que siguen (la usan "Pagué una deuda" y la hoja del +)
+function opcionesDeRenta() {
+  const l = Proyeccion.rentaMeses(hoy(), Jornadas.sumarDias(hoy(), 62)).filter(c => c.pendiente > 0.005);
+  return [...l.filter(c => c.vencida), ...l.filter(c => !c.vencida).slice(0, 2)].map(c => `<option value="${c.fecha}">Renta de ${nombreMesRenta(c.fecha)} (${c.vencida ? "venció" : "vence"} el ${fechaCorta(c.fecha)})</option>`).join("");
+}
+// Cómo se llama un movimiento: la renta de un mes es "Renta", no "Pago de deuda"
+function nombreTipo(m) { return m.tipo === "pagoDeuda" && /^Renta de /.test(m.nota || "") ? "Renta" : NOMBRES_TIPO[m.tipo]; }
 function nombreMesRenta(fecha) { return Jornadas.aFecha(fecha).toLocaleDateString("es", { month: "long" }); }
 function mesDeRentaVencimiento(extra) {
-  const m = extra && extra.vencimiento && /^renta-\d+@(\d{4}-\d{2}-\d{2})$/.exec(extra.vencimiento);
+  const m = extra && extra.vencimiento && /^renta(?:-\d+)?@(\d{4}-\d{2}-\d{2})(?:#\d+)?$/.exec(extra.vencimiento);
   return m ? nombreMesRenta(m[1]) : null;
 }
 
@@ -605,7 +623,7 @@ function abrirFormulario(tipo, valores = {}) {
     const ayuda = $("form-campos").querySelector(".ayuda");
     if (ayuda) ayuda.textContent = `Este pago cuenta para la renta de ${mesRenta}, no para lo que debes de meses anteriores.`;
     const op = $("f-deuda") && $("f-deuda").querySelector(`option[value="${Plan.ID_DEUDA_RENTA}"]`);
-    if (op) op.textContent = `Renta de ${mesRenta} (vence el ${fechaCorta(formularioExtra.vencimiento.split("@")[1])})`;
+    if (op) op.textContent = `Renta de ${mesRenta} (${formularioExtra.vencimiento.split("@")[1].slice(0, 10) < hoy() ? "venció" : "vence"} el ${fechaCorta(formularioExtra.vencimiento.split("@")[1].slice(0, 10))})`;
   }
   $("form-error").textContent = "";
   ponerTextoGuardar();
@@ -969,7 +987,7 @@ function filaMovimiento(m) {
   const esIngreso = m.tipo === "ingreso";
   const esAjuste = m.tipo === "ajuste";
   const esOtro = esIngreso && !esCheque(m);
-  const titulo = m.tipo === "gasto" ? `Gasto · ${m.categoria}` : esOtro ? "Otro ingreso" : NOMBRES_TIPO[m.tipo];
+  const titulo = m.tipo === "gasto" ? `Gasto · ${m.categoria}` : esOtro ? "Otro ingreso" : nombreTipo(m);
   const editable = esEditable(m);
   const detalle = [fechaCorta(m.fecha), m.nota, m.pendiente ? "en proceso" : "",
     m.efectivoRecibido ? `te dieron ${dinero(m.efectivoRecibido)} en efectivo (total ${dinero(m.montoTotal)})` : "",
@@ -1039,7 +1057,7 @@ const Pantalla = {
 async function borrarMovimiento(id) {
   const mov = Almacen.leerMovimientos().find(m => m.id === id);
   if (!mov) return;
-  const texto = `¿Borrar este movimiento?\n${NOMBRES_TIPO[mov.tipo]} de ${dinero(mov.monto)} (${fechaCorta(mov.fecha)})`;
+  const texto = `¿Borrar este movimiento?\n${nombreTipo(mov)} de ${dinero(mov.monto)} (${fechaCorta(mov.fecha)})`;
   if (!(await preguntar(texto, "Sí, borrar"))) return;
   Almacen.borrarMovimiento(id);
   // Si ese pago había salido del sobre de Renta, vuelve al sobre

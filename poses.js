@@ -20,11 +20,14 @@ const Poses = {
     const meta = Almacen.leerPlaneados().find(g => Metas.esMeta(g) && this.reciente(g.modificado) && Metas.falta(g) < 0.005);
     if (meta) return ["meta", `¡Ya juntaste todo para ${meta.nombre}!`];
     const deuda = nuevos.find(m => m.tipo === "pagoDeuda");
+    if (deuda && nombreTipo(deuda) === "Renta") {
+      const mes = deuda.nota.replace(/^Renta de /, ""), c = Proyeccion.rentaMeses(hoy(), Jornadas.sumarDias(hoy(), 62)).find(x => Proyeccion.esPagoDeMes(deuda, x.fecha) && x.pendiente > 0.005);
+      return ["renta", c ? `Pagaste ${dinero(deuda.monto)} de la renta de ${mes}. Faltan ${dinero(c.pendiente)}` : `Pagaste la renta de ${mes}`];
+    }
     if (deuda) {
       const d = Datos.deudasDeAntes().find(x => x.id === deuda.deudaId), nombre = d ? d.nombre : "la deuda", debe = Datos.saldoReparto(deuda.deudaId);
       return debe < 0.005 ? ["libre-deuda", `¡Terminaste de pagar ${nombre}!`] : ["abono", `Abonaste ${dinero(deuda.monto)} a ${nombre}. Te quedan ${dinero(debe)}`];
     }
-    if (nuevos.some(m => m.tipo === "gasto" && (m.rentaMes || /^renta/.test(m.vencimiento || "")))) return ["renta", "Renta pagada. Un peso menos"];
     if (nuevos.some(esCheque)) return ["cobro", "¡Ya cobraste!"];
     const roto = nuevos.find(m => (m.reglasFueraPlan || []).length); if (roto) return this.regla(roto);
     const n = nuevos.length ? this.racha() : 0;
@@ -41,7 +44,7 @@ const Poses = {
     const h = hoy(), man = Jornadas.sumarDias(h, 1);
     const debe = i => redondear(i.partes.filter(p => !p.pagado).reduce((s, p) => s + p.monto, 0));
     const vivos = (a, b) => Vencimientos.entre(a, b).filter(i => !i.alerta && !i.inmediato && debe(i) > 0.005);
-    const venc = vivos(Vencimientos.desdeVencidos(h), Jornadas.sumarDias(h, -1)).filter(i => !i.planeado && !["renta", "recargo", "plandeuda"].includes(i.id))[0];
+    const venc = vivos(Vencimientos.desdeVencidos(h), Jornadas.sumarDias(h, -1)).filter(i => !i.planeado && !["recargo", "plandeuda"].includes(i.id))[0];
     if (venc) return ["vencido", `Venció ${this.limpio(venc.nombre)} y no está pagado: ${dinero(debe(venc))}`];
     const motivo = Plan.motivoLibre(sem);
     if (Proyeccion.faltante(sem.pr) && !(sem.libre > 0.005)) return ["falta", motivo];

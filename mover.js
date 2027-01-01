@@ -67,9 +67,10 @@ const Mover = {
     }
     if (id === "renta") {
       // La renta del mes: vence el día 1 (fecha de la clave); su meta es el último viernes antes
-      const l = Proyeccion.rentaLineas(hoy(), fecha, { sinMover: true }).find(x => x.claveMov === clave);
+      const l = Proyeccion.rentaLineas(hoy(), fecha > hoy() ? fecha : hoy(), { sinMover: true }).find(x => x.claveMov === clave);
       if (!l) return null;
-      return { id, fecha, meta: l.fecha, nombre: l.nombre, monto: redondear(-l.monto), item: { id, nombre: l.nombre } };
+      const nombre = l.nombre.replace(" (vencida)", ""); // si ya venció no hay meta: toca hoy
+      return { id, fecha, meta: fecha < hoy() ? null : l.fecha, nombre, monto: redondear(-l.monto), item: { id, nombre } };
     }
     const item = Vencimientos.entreBase(fecha, fecha).find(i => i.id === id);
     if (!item) return null;
