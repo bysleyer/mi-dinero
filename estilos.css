@@ -1535,6 +1535,7 @@ details.mas-detalles > summary .opcional { display: none; }
   background: var(--f2a2a30); color: var(--suave); font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pf-orden-aviso { font-size: .8125rem; color: var(--aviso); }
 .pf-orden-botones { display: flex; gap: 6px; flex: none; }
+.pf-orden-fila .pf-info { flex: 1 1 0; min-width: 0; } /* las flechas se quedan al lado aunque el texto de la fila sea largo */
 .pf-orden-boton { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0;
   border: 1px solid var(--borde-fuerte); border-radius: 12px; background: transparent; color: var(--texto); cursor: pointer; touch-action: manipulation; }
 .pf-orden-boton svg, .pf-candado { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

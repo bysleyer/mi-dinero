@@ -279,7 +279,7 @@ const Proyeccion = {
       const pendiente = pendientes.reduce((s, p) => s + p.monto, 0);
       if (pendiente <= 0) return;
       // Orden dentro del día: el de Más → Pagos fijos → Orden (renta, nivel 1, nivel 2, suscripciones)
-      const orden = (!item.inmediato && !item.planeado && Prioridad.orden(item.id)) || (item.inmediato ? 5 : item.planeado ? 15 : 10);
+      const orden = (!item.planeado && Prioridad.orden(Prioridad.idDe(item))) || (item.planeado ? 15 : 10);
       lineas.push({ fecha: vencido ? hoyClave : item.fecha, orden, tipo: "pago", id: item.id, letra: item.letra,
         vencidoDesde: vencido ? item.fecha : null,
         nombre: item.planeado ? `${item.nombre} (planeado)` : vencido ? `${item.nombre} (vencido)` : item.nombre,
@@ -437,6 +437,7 @@ const Proyeccion = {
   },
 
   // Qué pagos de ese día no alcanzan (los que dejan el saldo bajo cero) y si la renta sí se cubre
+  // Sale del orden de cada línea (Prioridad): lo último de la fila es lo que no alcanza. No lo adivines de otra forma.
   quienFalta(pr, fecha) {
     const limpio = n => n.replace(/\s*\(.*\)\s*$/, "").trim();
     const lineas = pr.porDia[fecha].lineas.filter(l => l.monto < 0 && l.tipo !== "simulado");

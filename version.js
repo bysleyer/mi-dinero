@@ -3,12 +3,13 @@
  * Va antes de almacen.js: al llegar una versión nueva, la copia se hace antes de que nada toque los datos.
  *
  * Al sacar una versión: sube "numero" (y CACHE en sw.js, el mismo) y escribe en NOVEDADES de 1 a 3 renglones cortos,
- * en palabras sencillas. Si no hay nada que el dueño vaya a notar, no pongas nada: no sale el aviso.
+ * en palabras sencillas. Si solo se arregló cómo se ve algo: "Se corrigió un error visual.", sin explicar cuál. Si no hay nada que el dueño vaya a notar, no pongas nada: no sale el aviso.
  */
-const VERSION_APP = { numero: 151, fecha: "31 dic 2026" };
+const VERSION_APP = { numero: 152, fecha: "1 ene 2027" };
 
 const NOVEDADES = {
-  151: ["Las ventanas que suben ya llegan hasta el borde de abajo. Tapan menos pantalla y dejan menos espacio vacío."],
+  152: ["Diseño nuevo de vidrio en toda la app.", "Toca un pago en Lo que viene para moverlo de día, saltarlo o pagarlo. Las ventanas se cierran deslizando hacia abajo.", "Las deudas ya tienen su lugar en Pagos fijos, Orden."],
+  151: ["Se corrigió un error visual."],
   147: ["Ahora hay modo claro y oscuro. Cambia solo, según el modo de tu teléfono. Si prefieres uno fijo, está en Más, Apariencia."],
   146: ["Notificaciones está ordenado en cinco partes que se abren al tocarlas. Lo que tenías elegido sigue igual."],
   145: ["Puedes programar aportes: cuánto guardar y cada cuándo. Está en Más, Pagos y emergencias, Emergencias."],
