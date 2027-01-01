@@ -103,6 +103,10 @@ const Planeados = {
     const vivas = new Set();
     partes.forEach((p, i) => {
       if (p.saltada || p.retirada || this.parteComprada(g, i) || p.fecha < hoyC) return;
+      if (p.movida) { // se movió a mano: no se quita porque ese día no sea el de siempre, mientras siga la vez de donde salió
+        const de = partes.find(x => x.saltada && x.movidaA === p.fecha);
+        if (de && (de.fecha < hoyC || sched.includes(de.fecha))) { p.monto = g.monto; if (sched.includes(p.fecha)) vivas.add(p.fecha); return; }
+      }
       if (sched.includes(p.fecha) && Math.abs(p.monto - g.monto) < 0.005) vivas.add(p.fecha); else p.retirada = true;
     });
     const cubiertas = new Set(partes.filter((p, i) => p.saltada || (!p.retirada && this.parteComprada(g, i))).map(p => p.fecha));
