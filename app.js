@@ -277,7 +277,7 @@ function montoQueSeGuarda() {
 const campoMonto = () => `
   <div class="campo campo-monto">
     <label for="f-monto">Monto</label>
-    <div class="monto-caja"><span class="monto-signo" aria-hidden="true">$</span><input id="f-monto" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+    <div class="monto-caja"><span class="monto-signo" aria-hidden="true">$</span><input id="f-monto" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0.00"></div>
   </div>`;
 
 const campoFecha = () => `
@@ -347,7 +347,7 @@ const Formularios = {
       </div>
       <div class="campo">
         <label for="f-efectivo">Me dieron en efectivo <span class="opcional">(opcional)</span></label>
-        <div class="monto-caja"><span class="monto-signo" aria-hidden="true">$</span><input id="f-efectivo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+        <div class="monto-caja"><span class="monto-signo" aria-hidden="true">$</span><input id="f-efectivo" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0.00"></div>
         <p class="ayuda">Si te devolvieron o te dieron parte en efectivo, solo se anota tu parte.</p>
       </div>
       <div class="campo pf-sino">
@@ -542,7 +542,7 @@ const Formularios = {
       </div>
       <div class="campo">
         <label for="f-monto">Saldo real</label>
-        <input id="f-monto" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+        <input id="f-monto" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0.00">
       </div>` + campoFecha(),
     leer(base) {
       const deudaId = $("f-deuda").value;
@@ -940,7 +940,7 @@ Formularios.corregirDinero = {
     <p class="ayuda">Escribe cuánto tienes realmente hoy (efectivo + cuenta). Desde ahora se cuenta a partir de ese número.</p>
     <div class="campo">
       <label for="f-monto">Dinero que tengo hoy</label>
-      <input id="f-monto" type="number" inputmode="decimal" step="0.01" placeholder="0.00">
+      <input id="f-monto" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0.00">
     </div>`,
   async guardar(mostrarError) {
     const txt = $("f-monto").value.trim();

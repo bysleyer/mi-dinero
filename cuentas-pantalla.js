@@ -28,7 +28,7 @@ Object.assign(Cuentas, {
   grupo(t, l) { return l.length ? `<h3 class="cu-h">${t}</h3><div class="hoja-lista mx-lista cu-lista">${l.map(c => this.fila(c)).join("")}</div>` : ""; },
   boton(que, texto, clase = "", extra = "") { return `<button type="button" class="${clase || "boton-grande guardar"}" data-cu="${que}" ${extra}>${texto}</button>`; },
   campo(id, etq, val = "", o = {}) {
-    return `<label class="cu-campo${o.plata ? " plata" : ""}" for="${id}"><span>${etq}</span><i>${o.plata ? `<u>$</u>` : ""}<input id="${id}" type="text" ${o.texto ? 'maxlength="24" autocapitalize="sentences"' : `inputmode="${o.plata ? "decimal" : "numeric"}"`} autocomplete="off" value="${escapar(String(val))}" placeholder="${o.ph || (o.plata ? "0.00" : "")}"></i></label>`;
+    return `<label class="cu-campo${o.plata ? " plata" : ""}" for="${id}"><span>${etq}</span><i>${o.plata ? `<u>$</u>` : ""}<input id="${id}" type="text" ${o.texto ? 'maxlength="24" autocapitalize="sentences"' : `${o.plata ? "data-plata " : ""}inputmode="numeric"`} autocomplete="off" value="${escapar(String(val))}" placeholder="${o.ph || (o.plata ? "0.00" : "")}"></i></label>`;
   },
   num(id) { const el = $(id); if (!el) return 0; const t = el.value.trim().replace(/[\s,]/g, ""); return t === "" ? 0 : /^\d+(\.\d+)?$/.test(t) ? redondear(Number(t)) : NaN; },
   chips(l, sel, attr) { return l.map(c => `<button type="button" class="chip" ${attr}="${escapar(c.id)}" aria-pressed="${c.id === sel}">${escapar(c.nombre)}</button>`).join(""); },

@@ -60,6 +60,7 @@ const DatosFijos = {
     if (c.tipo === "dias") return `<div class="df-dias" id="${id}" role="group" aria-label="${c.etiqueta}">${DIAS_SEMANA.map(dia =>
       `<label><input type="checkbox" value="${dia}" ${(v || []).includes(dia) ? "checked" : ""}> ${dia.slice(0, 3)}</label>`).join("")}</div>`;
     if (c.tipo === "fecha") return `<input id="${id}" type="date" value="${v || ""}">`;
+    if (c.tipo === "dinero") return `<input id="${id}" data-plata type="text" inputmode="numeric" autocomplete="off" value="${v == null || v === "" ? "" : redondear(Number(v)).toFixed(2)}">`;
     return `<input id="${id}" type="number" inputmode="decimal" step="${c.tipo === "proporcion" ? "0.001" : "0.01"}" min="0" value="${v ?? ""}">`;
   },
 

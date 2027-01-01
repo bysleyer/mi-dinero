@@ -154,7 +154,7 @@ const Mover = {
     $("mv-partes").innerHTML = this.ajuste.map((p, i) => `
       <div class="df-acuerdo-fila">
         <input type="date" data-mv-parte-fecha="${i}" value="${p.fecha}" min="${hoy()}" aria-label="Fecha ${i + 1}">
-        <input type="number" inputmode="decimal" step="0.01" min="0" data-mv-parte-monto="${i}" value="${p.monto}" aria-label="Monto ${i + 1}">
+        <input data-plata type="text" inputmode="numeric" autocomplete="off" data-mv-parte-monto="${i}" value="${p.monto}" aria-label="Monto ${i + 1}">
         ${this.ajuste.length > 1 ? `<button class="borrar" data-mv-quitar-parte="${i}" aria-label="Quitar">✕</button>` : "<span></span>"}
       </div>`).join("");
     this.mostrarEfectoAjuste(pago);
