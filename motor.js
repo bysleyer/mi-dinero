@@ -18,7 +18,7 @@ const Motor = {
       const { pr, f } = h, sig = pr.cheques.find(c => c > f.fecha), r = [], hasta = sig ? Jornadas.sumarDias(sig, 6) : f.fin;
       const prueba = (id, x, mod) => { const q = this.calcular(mod); r.push({ id, ...x, mod, el: redondear(this.fin(q, f.fecha)), sig, luego: sig ? redondear(this.fin(q, sig) - (x.debe || 0)) : null, cierra: this.minimo(q, hoy(), hasta) >= -0.005 }); };
       // Pasar al próximo cheque lo que queda corto y ya está planeado a una deuda
-      pr.lineas.filter(l => l.id === "plandeuda" && l.fecha <= f.fecha && f.cortos.some(n => l.nombre.startsWith(n))).slice(0, 1).forEach(l => {
+      pr.lineas.filter(l => l.id === "plandeuda" && l.fecha <= f.fecha && f.enFila.some(n => l.nombre.startsWith(n))).slice(0, 1).forEach(l => {
         const m = -l.monto, parte = redondear(m - f.falta), al = (monto, fecha, n) => ({ fecha, monto: -monto, nombre: n });
         const quita = al(-m, l.fecha, "Se mueve");
         if (parte > 20) { const a = Math.floor(parte / 5) * 5; prueba("partir", { titulo: `Paga ${dinero(a)} ahora y ${dinero(redondear(m - a))} con el otro cheque`, que: `Pide por escrito que te acepten ${dinero(a)} el ${Futuro.diaCorto(l.fecha)} y ${dinero(redondear(m - a))} el ${Futuro.diaCorto(sig)}.`, costo: "Necesita que te digan que sí", deudaId: l.deudaId }, { extras: [quita, al(a, l.fecha, "Primera parte"), al(redondear(m - a), sig, "Segunda parte")] }); }

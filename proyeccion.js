@@ -432,18 +432,27 @@ const Proyeccion = {
       fin = fechas[i];
       if (pr.porDia[fechas[i]].saldoFin < pr.porDia[peor].saldoFin) peor = fechas[i];
     }
-    const quien = this.quienFalta(pr, fechas[i0]);
+    const quien = this.quienFalta(pr, fechas[i0], fin);
     return { fecha: fechas[i0], peor, fin, falta: redondear(-pr.porDia[peor].saldoFin), ...quien };
   },
 
   // Qué pagos de ese día no alcanzan (los que dejan el saldo bajo cero) y si la renta sí se cubre
-  quienFalta(pr, fecha) {
+  // cortos: para qué falta, tal como se dice. Si el dinero sí alcanza para los pagos y lo que no se completa es la comida o el
+  // transporte de la semana, se dice eso y no el último pago de la lista. enFila: los pagos que quedan bajo cero en su orden (para mover uno).
+  quienFalta(pr, fecha, fin = fecha) {
     const limpio = n => n.replace(/\s*\(.*\)\s*$/, "").trim();
     const lineas = pr.porDia[fecha].lineas.filter(l => l.monto < 0 && l.tipo !== "simulado");
-    const cortos = [...new Set(lineas.filter(l => l.saldo < -0.005).map(l => limpio(l.nombre)))];
+    const enFila = [...new Set(lineas.filter(l => l.saldo < -0.005).map(l => limpio(l.nombre)))];
+    const tramo = Object.keys(pr.porDia).filter(f => f >= fecha && f <= fin).sort(), semana = [];
+    let sinSemana = 0;
+    const pagosCubiertos = tramo.every(f => {
+      pr.porDia[f].lineas.filter(l => l.tipo === "semanal" && l.monto < 0).forEach(l => { sinSemana -= l.monto; semana.push(limpio(l.nombre)); });
+      return pr.porDia[f].saldoFin + sinSemana >= -0.005;
+    });
+    const cortos = semana.length && pagosCubiertos ? [...new Set(semana)] : enFila;
     const renta = lineas.filter(l => l.id === "renta");
     const rentaCubierta = renta.length > 0 && renta.every(l => l.saldo >= -0.005);
-    return { cortos, rentaCubierta, rentaNombre: renta.length ? limpio(renta[0].nombre) : null };
+    return { cortos, enFila, rentaCubierta, rentaNombre: renta.length ? limpio(renta[0].nombre) : null };
   },
 
   // "préstamo semanal, transporte y comida"
