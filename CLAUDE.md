@@ -110,6 +110,7 @@ Esto lo pidió el dueño para que cualquier sesión se entienda con él igual de
 - Pide opiniones de verdad: "no tienes por qué estar de acuerdo conmigo". Di lo que ves mal y por qué; él decide.
 - Si duda de un número, no lo defiendas. Revísalo desde el principio y enséñale de dónde sale.
 - Si manda capturas y dice "antes de hacer nada", solo di lo que ves. Espera su sí para arreglar.
+- **Ataca tu solución antes de enseñarla.** Vale para todo cambio y arreglo. Piensa qué es lo mejor para el usuario, busca dónde falla lo que planteaste, corrígelo y vuelve a buscar hasta que no quede nada. Al presentarla, dile qué puntos débiles encontraste y cómo quedó cada uno. Lo pidió el dueño.
 - Separa lo que probaste de lo que no. Lo que solo se ve en su iPhone, dilo.
 - Si en medio del trabajo cambia de tema, contesta eso y luego retoma.
 - **Cada error corregido se anota aquí.** Cuando ya se probó que el arreglo funciona, su solución va a la tabla de errores: qué se vio, por qué pasó y cómo se evita. Lo pidió el dueño y no hace falta que lo repita. Si falta que lo confirme en su iPhone, dilo en la fila y quítalo cuando confirme.
