@@ -261,8 +261,11 @@ const Xp = {
   },
 
   // ---------- Hoja al subir de nivel ----------
+  // Con otra ventana abierta espera a que la cierres: dos encimadas no se entienden
+  hayVentana() { return [...document.querySelectorAll(".hoja, .ventana")].some(v => !v.hidden); },
   mostrarSubida(e) {
     if (!$("xp-subida").hidden) return;
+    if (this.hayVentana()) { clearTimeout(this._luego); this._luego = setTimeout(() => this.actualizar(), 700); return; }
     const nuevoTitulo = this.titulo(e.nivel) !== this.titulo(e.p.nivelVisto);
     $("xp-su-nivel").textContent = e.nivel;
     $("xp-su-h").textContent = `Subiste al nivel ${e.nivel}`;

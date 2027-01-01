@@ -7,10 +7,10 @@
   .vidrio .nav-gota { background: rgba(255,255,255,.17); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); } .vidrio.claro .nav-gota { background: rgba(20,20,40,.09); box-shadow: none; }
   .vidrio body.con-nav .nav .nav-item:not(.nav-registrar) { color: #f7f7f9; } .vidrio.claro body.con-nav .nav .nav-item:not(.nav-registrar) { color: #131316; }
   .vidrio .nav-registrar { background: rgba(16,92,240,.9) !important; border: 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.16), var(--vd-s) !important; -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%); }
-  .vidrio .hoja { background: rgba(0,0,0,.3); padding: 0 8px calc(8px + env(safe-area-inset-bottom) * .3); } .vidrio .hoja[hidden] { background: rgba(0,0,0,0); }
-  .vidrio .hoja-caja { border-radius: 38px; padding-bottom: 18px; background: var(--vd-h); box-shadow: var(--vd-luz), 0 10px 40px rgba(0,0,0,.25); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); } .vidrio .hoja[hidden] .hoja-caja { transform: translateY(calc(100% + 40px)); }
-  .vidrio .ventana { background: rgba(0,0,0,.3); padding: 0 8px calc(8px + env(safe-area-inset-bottom) * .3); } .vidrio .ventana[hidden] { background: rgba(0,0,0,0); }
-  .vidrio body.con-nav .ventana-caja { border: 0 !important; border-radius: 38px; background: var(--vd-h) !important; box-shadow: var(--vd-luz), 0 10px 40px rgba(0,0,0,.25) !important; -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); } .vidrio .ventana[hidden] .ventana-caja { transform: translateY(calc(100% + 40px)); }
+  .vidrio .hoja { background: rgba(0,0,0,.3); padding: 0; } .vidrio .hoja[hidden] { background: rgba(0,0,0,0); }
+  .vidrio .hoja-caja { border-radius: 38px 38px 0 0; background: var(--vd-h); box-shadow: var(--vd-luz), 0 10px 40px rgba(0,0,0,.25); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); } .vidrio .hoja[hidden] .hoja-caja { transform: translateY(calc(100% + 40px)); }
+  .vidrio .ventana { background: rgba(0,0,0,.3); padding: 0; } .vidrio .ventana[hidden] { background: rgba(0,0,0,0); }
+  .vidrio body.con-nav .ventana-caja { border: 0 !important; border-radius: 38px 38px 0 0; background: var(--vd-h) !important; box-shadow: var(--vd-luz), 0 10px 40px rgba(0,0,0,.25) !important; -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); } .vidrio .ventana[hidden] .ventana-caja { transform: translateY(calc(100% + 40px)); }
   .vidrio #hoja { --vn-g: rgba(58,58,68,.55); --vn-l: rgba(255,255,255,.1); --vn-c: rgba(255,255,255,.1); } .vidrio.claro #hoja { --vn-g: rgba(255,255,255,.78); --vn-l: rgba(0,0,0,.08); --vn-c: rgba(20,20,40,.07); } .vidrio #hoja :is(.vn-txt small, .vn-h, .vn-det p, .vn-cuenta li, .vn-pago p, .vn-int, .vn-av2:not(.mal), .vn-ley, .vn-dos small, .vn-vistos) { color: #c2c2cc; } .vidrio.claro #hoja :is(.vn-txt small, .vn-h, .vn-det p, .vn-cuenta li, .vn-pago p, .vn-int, .vn-av2:not(.mal), .vn-ley, .vn-dos small, .vn-vistos) { color: #4c4c57; }
   .vidrio .hoja-barra { background: none !important; position: relative; top: 0; }
 }
@@ -52,3 +52,14 @@
 .vidrio.claro { --t56e08d:#08602f;--t5fd98a:#08602f;--t7be2a1:#08602f;--t7fb8aa:#08602f;--t59a0ff:#0a48b8;--t5aa2ff:#0a48b8;--t7fb8e6:#0a48b8;--t8fc0ff:#0a48b8;--ta9cfff:#0a48b8;--tff6b6b:#a81a24;--tff8a7d:#a81a24;--tff8a8a:#a81a24;--tff8f8f:#a81a24;--tff9d90:#a81a24;--tffb3aa:#a81a24;--tffb4ab:#a81a24;--tffd0ca:#a81a24; }
 .vidrio { --t59a0ff:#8cbcff; --t5aa2ff:#6fb0ff; --tff8f8f:#ffabab; }
 .vidrio .px-dia.es-hoy b { background: #1668ff !important; } .vidrio .badge, .vidrio .campana .badge { background: #d93640; color: #fff; }
+/* Las ventanas que suben van pegadas a los lados y al borde de abajo: no flotan. El borde de luz va solo arriba */
+@media (max-width: 899px) {
+  .vidrio :is(.hoja-caja, body.con-nav .ventana-caja) { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 -8px 40px rgba(0,0,0,.2) !important; }
+  .vidrio.claro :is(.hoja-caja, body.con-nav .ventana-caja) { box-shadow: inset 0 1px 0 #fff, 0 -8px 40px rgba(20,26,54,.16) !important; }
+  .vidrio #hoja #hoja-continuar { bottom: -10px; } /* el relleno de la ventana ya lo levanta */
+}
+/* Lo que sale encima de otra ventana (subir de nivel, ganar un logro) lleva fondo casi sólido: con el translúcido se leía lo de atrás */
+.vidrio { --encima: rgba(28,28,34,.97); } .vidrio.claro { --encima: rgba(246,248,253,.98); }
+.vidrio :is(.xp-hoja, .lg-caja) { background: var(--encima); } .vidrio .xp-hoja { border-top: 0; border-radius: 38px 38px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 -8px 40px rgba(0,0,0,.2); }
+.vidrio .xp-seguir { border-radius: 28px; min-height: 52px; background: #1668ff; color: #fff; font-weight: 600; }
+.vidrio .xp-centro h2 { color: var(--tf7f7f9); } .vidrio .xp-agarre { background: color-mix(in srgb, var(--tf7f7f9) 32%, transparent); }
