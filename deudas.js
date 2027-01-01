@@ -158,7 +158,7 @@ const Deudas = {
             const delMes = Proyeccion.rentaMeses().filter(c => c.cargada && c.pendiente > 0.005);
             if (sinAvance && !delMes.length) return ""; // solo lo atrasado: ya lo dice el monto de arriba
             return `<p class="deuda-sub">Atrasada: <strong>${dinero(Proyeccion.rentaAtrasada())}</strong>` +
-              delMes.map(c => ` · de este mes: <strong>${dinero(c.pendiente)}</strong> (vence el ${fechaCorta(c.limite)})`).join("") + `</p>`;
+              delMes.map(c => ` · de este mes: <strong>${dinero(c.pendiente)}</strong> (${c.vencida ? "venció" : "vence"} el ${fechaCorta(c.limite)})`).join("") + `</p>`;
           })() : ""}
         ${this.htmlPlanes(d)}
         <div class="pl-botones">
@@ -176,7 +176,7 @@ const Deudas = {
     const caja = $("alerta-15");
     const dia = Datos.actual.fechasImportantes.find(f => f.id === "accionLegal").diaDelMes;
     const dias = this.diasParaDia(dia);
-    const saldoRenta = Datos.saldoDeuda(Plan.ID_DEUDA_RENTA);
+    const saldoRenta = Proyeccion.rentaVencida();
     if (!(saldoRenta > this.CERO && dias <= 7)) { caja.hidden = true; return; }
     const cuando = dias === 0 ? "es hoy" : `es en ${dias} ${dias === 1 ? "día" : "días"}`;
     const c = Datos.actual.contactos.administradora;
@@ -427,8 +427,10 @@ const Deudas = {
       // "Ya lo pagué" de la renta atrasada: el pago de deuda con lo que se debe (editable) y ya marcado como "atrasada"
       const pd = e.target.closest("[data-pagar-deuda]");
       if (pd) {
-        abrirFormulario("pagoDeuda", { deudaId: pd.dataset.pagarDeuda, monto: Math.max(0, Proyeccion.rentaAtrasada()) });
-        if ($("f-renta-para")) { $("f-renta-para").value = "atrasada"; $("f-renta-para").dispatchEvent(new Event("change", { bubbles: true })); }
+        // Sin nada atrasado de antes, es la del mes que toca
+        const atr = Proyeccion.rentaAtrasada(), c = atr > 0.005 ? null : Proyeccion.rentaMeses().find(x => x.pendiente > 0.005);
+        abrirFormulario("pagoDeuda", { deudaId: pd.dataset.pagarDeuda, monto: c ? c.pendiente : atr });
+        if ($("f-renta-para")) { $("f-renta-para").value = c ? c.fecha : "atrasada"; $("f-renta-para").dispatchEvent(new Event("change", { bubbles: true })); }
       }
       const planear = e.target.closest("[data-planear]");
       if (planear) abrirFormulario("planDeuda", { deudaId: planear.dataset.planear });

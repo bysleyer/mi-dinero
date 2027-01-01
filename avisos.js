@@ -25,13 +25,13 @@ const Avisos = {
     const r = Proyeccion.estadoRenta(pr);
     if (r && r.falta > 0.005) {
       if (!f || f.fecha !== r.fecha) afuera.push({ id: "renta", clase: "rojo", t: `Te faltan ${dinero(r.falta)} para la renta`, s: this.cuando(r.fecha),
-        texto: `${r.nombre}: faltan ${dinero(r.falta)} para el ${dia(r.fecha)}${r.vence ? ` (vence el ${Futuro.diaCorto(r.vence)})` : ""}.`,
+        texto: `${r.nombre}: faltan ${dinero(r.falta)} para el ${dia(r.fecha)}${r.vence ? ` (${r.vence < hoyClave ? "venció" : "vence"} el ${Futuro.diaCorto(r.vence)})` : ""}.`,
         porque: "renta", acciones: [["¿Cómo lo cubro?", "cubrir"], ["Mover", "renta"]], clave: r.claveMov });
-    } else if (r) campana.push({ id: "renta-ok", t: `${r.nombre}: ${dinero(r.monto)}`, s: `${this.cuando(r.fecha)}. Cubierta`, firma: `${r.fecha}|${r.monto}|${r.faltaDia}`,
+    } else if (r && !(r.vence < hoyClave && r.fecha === hoyClave)) campana.push({ id: "renta-ok", t: `${r.nombre}: ${dinero(r.monto)}`, s: `${this.cuando(r.fecha)}. Cubierta`, firma: `${r.fecha}|${r.monto}|${r.faltaDia}`,
       texto: `${r.nombre}: ${dinero(r.monto)} para el ${dia(r.fecha)} — queda cubierta` +
         (r.faltaDia > 0.005 ? `, pero ese día faltan ${dinero(r.faltaDia)} para ${Proyeccion.lista(r.cortosDia)}.` : "."), acciones: [["Ver en Futuro", "futuro"]] });
     const atr = Proyeccion.rentaAtrasada();
-    const diaLegal = Calendario.diaDelMes("accionLegal", 15);
+    const diaLegal = Calendario.diaDelMes("accionLegal", 15), vencida = Proyeccion.rentaVencida(); // vencida: con la del mes que no se pagó el día 1
     const faltan = Deudas.diasParaDia(diaLegal);
     if (atr > 0.005 && faltan > 7) campana.push({ id: "renta-atrasada", t: `Renta atrasada: ${dinero(atr)}`, s: "Aparte de la del mes", firma: String(atr), texto: `Renta atrasada (aparte de la del mes): ${dinero(atr)}. Se paga con lo que sobra o con un plan de pagos.`, acciones: [["Debo", "deudas"]] });
 
@@ -93,7 +93,7 @@ const Avisos = {
 
     // 3a) Lo que venció hace poco y sigue sin pagarse: la cuenta lo cuenta como pago de hoy (Proyeccion)
     const vencidos = Vencimientos.entre(Vencimientos.desdeVencidos(hoyClave), Jornadas.sumarDias(hoyClave, -1))
-      .filter(i => !i.alerta && !i.inmediato && !i.planeado && !["renta", "recargo", "plandeuda"].includes(i.id))
+      .filter(i => !i.alerta && !i.inmediato && !i.planeado && i.id !== "recargo")
       .map(i => ({ nombre: i.nombre.replace(/\s*\(.*\)\s*$/, "").trim(), dias: -Vencimientos.diasHasta(i.fecha),
                    monto: redondear(i.partes.filter(p => !p.pagado).reduce((x, p) => x + p.monto, 0)), clave: i.claveMov, id: i.id }))
       .filter(v => v.monto > 0.005);
@@ -123,11 +123,11 @@ const Avisos = {
     }
 
     // 4) Acción legal del día 15 (ya dice cuánto es la renta atrasada)
-    if (atr > 0.005 && faltan <= 7) {
+    if (vencida > 0.005 && faltan <= 7) {
       const cuando = faltan === 0 ? "hoy" : faltan === 1 ? "mañana" : `en ${faltan} días`;
-      const a = { id: "dia15", t: `Renta atrasada: ${dinero(atr)}`, s: `Día ${diaLegal}, ${cuando}: posible acción legal`, firma: `${faltan}|${atr}`, clase: faltan <= 3 ? "rojo" : "amarillo", gravedad: 0,
+      const a = { id: "dia15", t: `Renta atrasada: ${dinero(vencida)}`, s: `Día ${diaLegal}, ${cuando}: posible acción legal`, firma: `${faltan}|${vencida}`, clase: faltan <= 3 ? "rojo" : "amarillo", gravedad: 0,
         negrita: `Día ${diaLegal}, ${cuando}:`,
-        texto: `Día ${diaLegal}, ${cuando}: puede haber acción legal. Debes ${dineroCorto(atr)} de renta atrasada. Pide un acuerdo de pago por escrito y guarda tus comprobantes.`,
+        texto: `Día ${diaLegal}, ${cuando}: puede haber acción legal. Debes ${dineroCorto(vencida)} de renta atrasada. Pide un acuerdo de pago por escrito y guarda tus comprobantes.`,
         acciones: [["Debo", "deudas"]] };
       (faltan <= 3 ? afuera : campana).push(a);
     }

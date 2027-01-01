@@ -73,7 +73,7 @@ const Cubrir = {
     });
     // 2c) Pasar el pago que planeaste a una deuda: antes que recortar la comida, si las deudas van después en tu orden
     if (dest) pr.lineas.filter(l => l.id === "plandeuda" && l.fecha <= f.fin).forEach(l => {
-      const monto = -l.monto, pl = Almacen.leerPlanesDeuda().find(x => x.deudaId === l.deudaId && x.frecuencia === "una" && x.desde === l.fecha);
+      const monto = -l.monto, pl = Almacen.leerPlanesDeuda().find(x => x.deudaId === l.deudaId && x.frecuencia === "una" && x.desde === (l.vencidoDesde || l.fecha));
       const nombre = l.nombre.replace(/\s*\(.*/, ""), pasa = (m, a) => [{ fecha: l.fecha, monto: m, nombre: `${nombre} (se pasa)` }, { fecha: a, monto: -m, nombre: `${nombre} (pago movido)` }];
       // El primer cheque donde cabe sin dejar otro día corto; si en ninguno cabe, el primero
       const cabe = pr.cheques.filter(c => c > f.fin).slice(0, 8).find(c => { const q = this.calcular({ extras: pasa(monto, c) }); return Object.keys(q.porDia).every(d => d <= f.fin || q.porDia[d].saldoFin >= Math.min(0, pr.porDia[d].saldoFin) - 0.005); }) || dest;

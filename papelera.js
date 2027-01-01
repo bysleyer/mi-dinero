@@ -21,7 +21,7 @@ const Papelera = {
   etiqueta(clave, x) {
     if (clave === "movimientos") {
       const nota = x.nota ? ` · ${x.nota}` : "";
-      return `${NOMBRES_TIPO[x.tipo] || "Movimiento"} de ${dinero(x.monto)} (${fechaCorta(x.fecha)})${nota}`;
+      return `${nombreTipo(x) || "Movimiento"} de ${dinero(x.monto)} (${fechaCorta(x.fecha)})${nota}`;
     }
     if (clave === "cuentas") return `${x.nombre}${x.tipo === "credito" ? " (tarjeta de crédito)" : ""}`;
     if (clave === "jornadas") return `Jornada del ${fechaCorta(x.fecha)}${x.horas ? ` · ${x.horas} h` : ""}`;

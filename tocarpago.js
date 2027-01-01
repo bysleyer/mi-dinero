@@ -65,7 +65,7 @@ document.addEventListener("click", e => {
   if (r) { const x = P.reales[+r.dataset.vnReal]; Nav.cerrarHoja(); setTimeout(() => x.click(), 60); }
 });
 // Los demás pagos (renta, luz, metas, aportes): las mismas acciones que ya tienen, en la misma ventana
-const SUB = { "Ya lo pagué": ["paga", "Se anota como pagado"], "Mover": ["mueve", "Ves qué días te alcanza"], "Llegó el recibo": ["factura", "Pones el monto y la fecha"], "Cambiar recibo": ["factura", "Corriges el monto o la fecha"], "Ya lo compré": ["paga", "Se anota como gasto"] };
+const SUB = { "Ya lo pagué": ["paga", "Se anota como pagado"], "Cambiarlo o quitarlo": ["edita", "Abre esa deuda en Debo"], "Mover": ["mueve", "Ves qué días te alcanza"], "Llegó el recibo": ["factura", "Pones el monto y la fecha"], "Cambiar recibo": ["factura", "Corriges el monto o la fecha"], "Ya lo compré": ["paga", "Se anota como gasto"] };
 $("proximos-pagos").addEventListener("click", e => {
   const li = e.target.closest("li.pago-fila"); if (!li || (e.target.closest("button") && e.isTrusted)) return; if (!e.isTrusted && e.target !== li) return;
   e.stopImmediatePropagation(); e.preventDefault();

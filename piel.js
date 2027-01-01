@@ -40,7 +40,7 @@ const Piel = {
     document.querySelectorAll("#movimientos > li:not(.px-ok), #pantalla-movimientos ul.movimientos > li:not(.px-ok)").forEach(li => {
       const n = li.querySelector(".mov-tipo"), d = li.querySelector(".mov-detalle"); if (!n || !li.querySelector("[data-borrar]")) return;
       li.classList.add("px-ok");
-      const m = n.textContent.trim().match(/^Gasto · (.+)$/), cat = m && m[1];
+      const m = n.textContent.trim().match(/^Gasto · (.+)$/), cat = m ? m[1] : n.textContent.trim() === "Renta" ? "Casa" : null;
       if (m && n.children.length === 0) n.textContent = cat;
       const k = { Comida: "comida", "Súper": "comida", "Comida a domicilio": "comida", Transporte: "viaje", Bebidas: "bebida", "Snacks y bebidas": "bebida", Luz: "luz", Internet: "net", "Teléfono": "tel", Casa: "casa" }[cat] || (cat || !/ingreso/i.test(n.textContent) ? "otro" : "entra");
       li.insertAdjacentHTML("afterbegin", `<span class="px-ico i-${k}">${this.ic(cat ? C[cat] || C.Otros : k === "entra" ? '<path d="M17 7 7 17M15 17H7V9"/>' : '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18"/>')}</span>`);

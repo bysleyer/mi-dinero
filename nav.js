@@ -210,7 +210,8 @@ const Nav = {
 
   // Deuda: todas a la vista, con lo que debes; se elige con un toque
   llenarDeudasHoja() {
-    const deudas = Datos.deudas().map(d => ({ ...d, saldo: Datos.saldoDeuda(d.id) })).filter(d => d.saldo > 0.005);
+    // La renta sale siempre: se puede adelantar la que viene aunque no debas nada
+    const deudas = Datos.deudas().map(d => ({ ...d, saldo: Datos.saldoDeudaVista(d.id) })).filter(d => d.saldo > 0.005 || (d.id === Plan.ID_DEUDA_RENTA && opcionesDeRenta()));
     $("hoja-deudas").classList.remove("con-error");
     $("hoja-deudas").innerHTML = deudas.length ? deudas.map(d =>
       `<button type="button" class="deu-fila" role="radio" data-deuda="${d.id}" aria-checked="${d.id === this.deudaHoja}">` +
@@ -223,7 +224,10 @@ const Nav = {
   ponerRapidosHoja() {
     const caja = $("hoja-rapidos");
     if (!this.deudaHoja) { caja.hidden = true; caja.innerHTML = ""; return; }
-    const saldo = redondear(Datos.saldoDeuda(this.deudaHoja));
+    // La renta: lo que falta de lo que elegiste (un mes, o lo atrasado)
+    const para = this.deudaHoja === Plan.ID_DEUDA_RENTA ? $("hoja-renta-para").value : "", mesR = para && para !== "atrasada" ? Proyeccion.rentaMeses(hoy(), Jornadas.sumarDias(hoy(), 62)).find(c => c.fecha === para) : null;
+    const saldo = this.deudaHoja !== Plan.ID_DEUDA_RENTA ? redondear(Datos.saldoDeuda(this.deudaHoja)) : mesR ? mesR.pendiente : para ? Proyeccion.rentaAtrasada() : 0;
+    if (!(saldo > 0.005)) { caja.hidden = true; caja.innerHTML = ""; return; }
     const mitad = redondear(saldo / 2);
     caja.hidden = false;
     caja.innerHTML = `<button type="button" class="chip" data-rapido="${saldo.toFixed(2)}">Pagar todo · ${dinero(saldo)}</button>` +
@@ -239,10 +243,7 @@ const Nav = {
     const renta = id === Plan.ID_DEUDA_RENTA;
     if (renta) {
       $("hoja-renta-para").innerHTML = '<option value="">Elige…</option>' +
-        Proyeccion.rentaMeses(hoy(), Jornadas.sumarDias(hoy(), 62)).filter(c => c.pendiente > 0.005).slice(0, 2).map(c => {
-          const mes = Jornadas.aFecha(c.fecha).toLocaleDateString("es", { month: "long" });
-          return `<option value="${c.fecha}">Renta de ${mes} (vence el ${fechaCorta(c.fecha)})</option>`;
-        }).join("") + '<option value="atrasada">Renta atrasada (lo que ya debías)</option>';
+        opcionesDeRenta() + '<option value="atrasada">Renta atrasada (lo que ya debías)</option>';
     }
     $("hoja-renta-campo").hidden = !renta;
     this.ponerRapidosHoja();
@@ -357,7 +358,8 @@ const Nav = {
     if (t === "colchon") b.textContent = `Poner ${dinero(m)} en emergencias`;
     else if (t === "pagoDeuda") {
       const d = Datos.deudas().find(x => x.id === this.deudaHoja);
-      b.textContent = `Pagar ${dinero(m)}${d ? ` · ${d.nombre}` : ""}`;
+      const para = !$("hoja-renta-campo").hidden ? $("hoja-renta-para").value : "";
+      b.textContent = `Pagar ${dinero(m)}${d ? ` · ${/^\d/.test(para) ? `Renta de ${nombreMesRenta(para)}` : d.nombre}` : ""}`;
     } else if (t === "ingreso") b.textContent = `Guardar ${dinero(m)}`;
     else b.textContent = `Guardar ${dinero(m)} en ${this.categoriaHoja}`;
     if (otroDia) b.textContent += otroDia; // pago de deuda de otro día
@@ -422,7 +424,7 @@ const Nav = {
     if (!deudaId) return this.errorHoja("Elige a cuál deuda le pagaste.", "deuda");
     const renta = !$("hoja-renta-campo").hidden ? $("hoja-renta-para").value : "";
     if (!$("hoja-renta-campo").hidden && !renta) return this.errorHoja("Elige para qué es: la renta del mes que viene o la renta atrasada.", "renta");
-    const saldo = Datos.saldoDeuda(deudaId);
+    const saldo = deudaId === Plan.ID_DEUDA_RENTA ? Proyeccion.topeRenta(renta) : Datos.saldoDeuda(deudaId);
     if (monto > saldo + 0.005) return this.errorHoja(`El monto es mayor que lo que debes en esa deuda (${dinero(saldo)}).`, "monto");
     this.cerrarHoja();
     abrirFormulario("pagoDeuda", { selector: true, monto, fecha, deudaId });
@@ -516,7 +518,7 @@ const Nav = {
       this.cerrarMenuReg(); // toque en el fondo
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && this.menuAbierto()) { this.cerrarMenuReg(); $("nav-registrar").focus(); } });
-    $("hoja-renta-para").addEventListener("change", () => { $("hoja-renta-para").closest(".campo").classList.remove("con-error"); this.textoBotonHoja(); });
+    $("hoja-renta-para").addEventListener("change", () => { $("hoja-renta-para").closest(".campo").classList.remove("con-error"); this.ponerRapidosHoja(); this.textoBotonHoja(); });
     $("hoja-horas").addEventListener("input", () => { $("hoja-horas-campo").classList.remove("con-error"); if (/horas/.test($("hoja-error").textContent)) $("hoja-error").textContent = ""; });
     $("hoja-nota").addEventListener("input", () => this.sugerirCategoriaHoja());
     $("hoja-fecha-otro").addEventListener("change", () => { $("hoja-fecha-campo").classList.remove("con-error"); this.textoBotonHoja(); });

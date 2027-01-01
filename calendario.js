@@ -235,11 +235,11 @@ const Calendario = {
     const lineaMov = m => {
       const esIngreso = m.tipo === "ingreso", esAjuste = m.tipo === "ajuste";
       const titulo = m.tipo === "gasto" ? `${m.categoria}${m.nota ? ` · ${m.nota}` : ""}` : esIngreso ? (esCheque(m) ? "Cheque" : `Otro ingreso${m.nota ? ` · ${m.nota}` : ""}`)
-        : `${NOMBRES_TIPO[m.tipo] || "Movimiento"}${m.nota ? ` · ${m.nota}` : ""}`;
+        : nombreTipo(m) === "Renta" ? m.nota : `${NOMBRES_TIPO[m.tipo] || "Movimiento"}${m.nota ? ` · ${m.nota}` : ""}`;
       return fila(escapar(titulo), esAjuste ? `Saldo: ${dinero(m.monto)}` : `${esIngreso ? "+" : "−"}${dinero(m.monto)}`, esAjuste ? "" : esIngreso ? "cd-pos" : "cd-neg");
     };
     const seccion = (titulo, cuerpo) => cuerpo ? `<h4 class="cd-h">${titulo}</h4>${cuerpo}` : "";
-    const atr = es15 ? Proyeccion.rentaAtrasada() : 0;
+    const atr = es15 ? Proyeccion.rentaVencida() : 0;
 
     $("cd-cuerpo").innerHTML = `
       <p class="cd-sub">${cuando}${pastillas}</p>
@@ -279,7 +279,7 @@ const Calendario = {
     }
     // Día 15: el aviso legal va arriba, en su recuadro, con lo que se debe (no entre los campos)
     if (this.coincideDia(Jornadas.aFecha(fecha), this.diaDelMes("accionLegal", 15))) {
-      const atr = Proyeccion.rentaAtrasada();
+      const atr = Proyeccion.rentaVencida();
       $("form-campos").insertAdjacentHTML("afterbegin", `<div class="pista-15" role="note"><strong>${fecha === hoy() ? "Hoy" : "Este día"} es el límite de la renta atrasada:</strong>
         ${this.PISTA_15.charAt(0).toLowerCase() + this.PISTA_15.slice(1)}.${atr > 0.005 ? ` <b>Debes ${dineroCorto(atr)}.</b>` : ""}</div>`);
     }

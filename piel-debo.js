@@ -10,7 +10,8 @@ const Debo = {
 
   // El próximo pago ya planeado de esa deuda (60 días): lo mismo que sale en "Lo que viene"
   proximo(id) {
-    const partes = Vencimientos.entre(hoy(), Jornadas.sumarDias(hoy(), 60)).flatMap(i => i.partes.filter(p => !p.pagado && p.accion && p.accion.deudaId === id).map(p => ({ fecha: i.fecha, monto: p.monto })));
+    const partes = Vencimientos.entre(Vencimientos.desdeVencidos(), // también lo que venció y no se pagó
+       Jornadas.sumarDias(hoy(), 60)).flatMap(i => i.partes.filter(p => !p.pagado && p.accion && p.accion.deudaId === id).map(p => ({ fecha: i.vencio || i.fecha, monto: p.monto })));
     if (!partes.length) return null;
     const fecha = partes.map(p => p.fecha).sort()[0];
     return { fecha, monto: redondear(partes.filter(p => p.fecha === fecha).reduce((s, p) => s + p.monto, 0)) };
@@ -46,7 +47,7 @@ const Debo = {
     const at = [...det.querySelectorAll(".deuda-sub")].find(p => /^Atrasada:/.test(p.textContent)); if (at) { at.className = "dx-parte"; det.prepend(at); }
     li.className = "dx" + (pagada ? " pagada" : "");
     li.innerHTML = `<button type="button" class="dx-cab" data-dx="${escapar(id)}" aria-expanded="${ab}" aria-controls="dx-${escapar(id)}">${this.icono(d.nombre)}
-      <span class="dx-txt"><span class="dx-nom">${escapar(nombre)}</span>${partes ? `<span class="dx-sub">${partes}</span>` : ""}<span class="dx-sub${pronto ? " pronto" : ""}">${pagada ? "Pagada" : px ? (partes && Math.abs(px.monto - saldo) < 0.005 ? `Toca pagarla el ${Futuro.diaCorto(px.fecha)}` : `${dinero(px.monto)} el ${Futuro.diaCorto(px.fecha)}`) : "Sin pagos planeados"}</span></span>
+      <span class="dx-txt"><span class="dx-nom">${escapar(nombre)}</span>${partes ? `<span class="dx-sub">${partes}</span>` : ""}<span class="dx-sub${pronto ? " pronto" : ""}">${pagada ? "Pagada" : px && px.fecha < hoy() ? `${dinero(px.monto)} sin pagar, venció el ${Futuro.diaCorto(px.fecha)}` : px ? (partes && Math.abs(px.monto - saldo) < 0.005 ? `Toca pagarla el ${Futuro.diaCorto(px.fecha)}` : `${dinero(px.monto)} el ${Futuro.diaCorto(px.fecha)}`) : "Sin pagos planeados"}</span></span>
       <span class="dx-num"><span>${pagada ? dineroCorto(d.monto) : dineroCorto(saldo)}</span>${pagada ? "" : `<small>Pagado ${pct} %</small>`}</span></button>${pagada ? "" : `<div class="dx-barra" aria-hidden="true"><i style="width:${pct}%"></i></div>`}`;
     li.append(det);
     return pagada;

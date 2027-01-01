@@ -270,7 +270,7 @@ const Proyeccion = {
     const atras = Vencimientos.desdeVencidos(hoyClave);
     Vencimientos.entre(atras, fin).forEach(item => {
       const vencido = item.fecha < hoyClave;
-      if (vencido && (item.planeado || item.inmediato)) return; // lo planeado y lo atrasado sin fecha no se arrastran
+      if (vencido && (item.planeado || item.inmediato)) return; // los gastos planeados y lo atrasado sin fecha no se arrastran; el pago planeado a una deuda sí (v155)
       if (item.alerta || [].concat(excluir || []).includes(item.claveMov)) return; // excluir: una clave o varias
       if (item.id === "renta") return; // la renta se cuenta aparte (rentaLineas)
       if (item.inmediato && !item.movido) return; // deuda atrasada sin fecha (internet atrasado): no se asume que la pagas
@@ -335,7 +335,8 @@ const Proyeccion = {
   // ---------- Renta ----------
   // La renta se paga por ADELANTADO: la de diciembre es la de vivir en diciembre, vence el día 1
   // (después del 1 cobran late fee) y la meta es pagarla el último viernes antes del día 1.
-  // En la cuenta va la renta del mes en su META (el último viernes); si el día 1 no está pagada, pasa a atrasada.
+  // En la cuenta va la renta del mes en su META (el último viernes). v155: si el día 1 no está pagada, sigue en la cuenta
+  // como pago de hoy hasta que se pague, igual que las demás facturas (antes salía de la cuenta y parecía dinero libre).
   // Lo que ya se debía (el atraso) va APARTE: se paga con lo que sobra (renta atrasada → internet → colchón → amigo),
   // salvo que haya un acuerdo de pago con fechas (Datos fijos): esos pagos sí van en la cuenta.
 
@@ -356,18 +357,43 @@ const Proyeccion = {
       .sort((a, b) => a.fecha.localeCompare(b.fecha));
   },
 
-  // Rentas que todavía no vencen (vencen el día 1: hoy o después), con lo que ya se pagó de cada una.
-  // Cuenta para ese mes: "Ya lo pagué" de ese mes, o "Pagué una deuda" diciendo que es la renta de ese mes.
-  rentaMeses(hoyClave = hoy(), hasta = hoyClave) {
+  // ¿Este pago es de la renta del mes que vence en "fecha"? "Ya lo pagué" (entera o una parte de la movida) o dicho en "Pagué una deuda".
+  // Se compara por mes: el recibo puede traer otro día de vencimiento.
+  esPagoDeMes(m, fecha) {
+    const v = /^renta(?:-\d+)?@(\d{4}-\d{2})/.exec(m.vencimiento || "");
+    return v ? v[1] === fecha.slice(0, 7) : m.rentaMes ? m.rentaMes === fecha : !m.vencimiento && m.fecha === fecha;
+  },
+
+  // Rentas sin pagar y las que todavía no vencen, con lo que ya se pagó de cada una. "vencida": pasó el día 1 y aún se debe.
+  // todas: también las ya vencidas y pagadas.
+  // Lo que se debe de los meses con factura nunca pasa de lo que dice el portal: si pagaste o ajustaste de más, baja primero la más vieja.
+  rentaMeses(hoyClave = hoy(), hasta = hoyClave, todas = false) {
     const pagos = Almacen.leerMovimientos().filter(m => m.tipo === "pagoDeuda" && m.deudaId === Plan.ID_DEUDA_RENTA);
-    return Datos.cargosRenta(hasta).map(c => ({ ...c, limite: c.fecha, meta: this.metaRenta(c.fecha) }))
-      .filter(c => c.limite >= hoyClave)
-      .map(c => {
-        const pagado = pagos.filter(m => m.vencimiento === `renta-0@${c.fecha}` || m.rentaMes === c.fecha ||
-          (!m.vencimiento && !m.rentaMes && m.fecha === c.fecha)).reduce((s, m) => s + m.monto, 0);
-        const usado = Math.min(c.monto, pagado);
-        return { ...c, pagado: redondear(usado), pendiente: redondear(c.monto - usado), cargada: c.cargo <= hoyClave };
-      });
+    const lejos = Jornadas.sumarDias(hoyClave, 100); // para ver lo que ya adelantaste, aunque se pida menos
+    const meses = Datos.cargosRenta(hasta > lejos ? hasta : lejos).map(c => {
+      const usado = Math.min(c.monto, pagos.filter(m => this.esPagoDeMes(m, c.fecha)).reduce((s, m) => s + m.monto, 0));
+      return { ...c, limite: c.fecha, meta: this.metaRenta(c.fecha), pagado: redondear(usado), pendiente: redondear(c.monto - usado), cargada: c.cargo <= hoyClave };
+    });
+    const adelantado = meses.reduce((s, c) => s + (c.cargada ? 0 : c.pagado), 0), conFactura = meses.filter(c => c.cargada);
+    let sobra = redondear(conFactura.reduce((s, c) => s + c.pendiente, 0) - Math.max(0, Datos.saldoDeuda(Plan.ID_DEUDA_RENTA) + adelantado));
+    conFactura.forEach(c => {
+      if (!(sobra > 0.005)) return;
+      const baja = Math.min(sobra, c.pendiente);
+      c.pendiente = redondear(c.pendiente - baja); c.pagado = redondear(c.pagado + baja); sobra = redondear(sobra - baja);
+    });
+    return meses.filter(c => c.cargo <= hasta && (todas || c.limite >= hoyClave || c.pendiente > 0.005))
+      .map(c => ({ ...c, vencida: c.limite < hoyClave && c.pendiente > 0.005 }));
+  },
+
+  // Todo lo que ya venció de la renta: lo atrasado de antes más la de un mes que no se pagó el día 1
+  rentaVencida(hoyClave = hoy()) {
+    return redondear(this.rentaAtrasada(hoyClave) + this.rentaMeses(hoyClave).filter(c => c.vencida).reduce((s, c) => s + c.pendiente, 0));
+  },
+
+  // Hasta cuánto se puede anotar como pago de la renta: lo que se debe hoy y, si es de un mes sin factura todavía, también ese mes
+  topeRenta(mes = "") {
+    const hoyC = hoy(), c = this.rentaMeses(hoyC, Jornadas.sumarDias(hoyC, 62)).find(x => x.fecha.slice(0, 7) === String(mes).slice(0, 7));
+    return redondear(Math.max(0, Datos.saldoDeudaVista(Plan.ID_DEUDA_RENTA)) + (c && !c.cargada ? c.pendiente : 0));
   },
 
   // Lo ya pagado de rentas que todavía no se cargan (ej.: la de diciembre pagada el 30 de nov): no baja lo atrasado
@@ -376,7 +402,7 @@ const Proyeccion = {
     return redondear(meses.filter(c => !c.cargada).reduce((s, c) => s + c.pagado, 0));
   },
 
-  // Renta atrasada = lo que debo en el portal menos la renta de este mes que aún no vence
+  // Renta atrasada = lo que debo en el portal menos la renta de los meses que están en la cuenta (la que no vence y la que venció sin pagar)
   // (y más lo que ya adelanté de un mes que todavía no se carga)
   rentaAtrasada(hoyClave = hoy()) {
     const total = Datos.saldoDeuda(Plan.ID_DEUDA_RENTA);
@@ -393,14 +419,14 @@ const Proyeccion = {
     // 1) Lo atrasado no va aquí: si planeaste pagarlo ("Planear pagos" en Mis deudas), son pagos planeados
     // 2) La renta de cada mes: en su meta, el último viernes antes del día 1 (o en las fechas a las que la moviste)
     const movidos = opciones.sinMover ? {} : typeof Vencimientos !== "undefined" ? Vencimientos.movidos() : Almacen.leerPagosMovidos();
-    this.rentaMeses(hoyClave, Jornadas.sumarDias(fin, 8)).forEach(c => {
+    this.rentaMeses(hoyClave, Jornadas.sumarDias(fin > hoyClave ? fin : hoyClave, 8)).forEach(c => {
       if (c.pendiente <= 0.005) return;
       const clave = `renta@${c.fecha}`;
       if ([].concat(opciones.excluir || []).includes(clave)) return;
       const nombre = `Renta de ${mes(c.fecha)}`;
       const mv = movidos[clave];
       const meta = c.meta < hoyClave ? hoyClave : c.meta; // la meta ya pasó pero aún no vence: hoy
-      if (!mv) { lineas.push({ fecha: meta, monto: -c.pendiente, nombre, claveMov: clave, cargo: c.fecha }); return; }
+      if (!mv) { lineas.push({ fecha: meta, monto: -c.pendiente, nombre: nombre + (c.vencida ? " (vencida)" : ""), vencidoDesde: c.vencida ? c.fecha : null, claveMov: clave, cargo: c.fecha }); return; }
       const info = { fechaOriginal: meta, acordado: !!mv.acordado, nota: mv.nota || "", dividido: mv.partes.length > 1 };
       // Lo ya pagado se aplica a las primeras partes: lo que falta se reparte de la ÚLTIMA parte hacia atrás.
       // Una parte cuya fecha ya pasó sin pagarse vuelve a hoy (antes desaparecía y la cuenta quedaba con ese dinero de más).
@@ -413,7 +439,7 @@ const Proyeccion = {
       if (queda > 0.005) partes[partes.length - 1].monto = redondear(partes[partes.length - 1].monto + queda);
       partes.forEach((pt, i) => {
         if (pt.monto > 0.005) lineas.push({ fecha: pt.fecha, monto: -pt.monto, claveMov: clave, cargo: c.fecha, vencidoDesde: pt.vencidoDesde,
-          nombre: (mv.partes.length > 1 ? `${nombre} (parte ${i + 1} de ${mv.partes.length})` : nombre) + (pt.vencidoDesde ? " (vencido)" : ""),
+          nombre: (mv.partes.length > 1 ? `${nombre} (parte ${i + 1} de ${mv.partes.length})` : nombre) + (pt.vencidoDesde ? " (vencida)" : ""),
           movido: { ...info, parte: mv.partes.length > 1 ? i + 1 : null } });
       });
     });
