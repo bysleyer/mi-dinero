@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v152**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v153**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **¿Te mandó capturas de su banco?** Lee solo "Cuando mande capturas del banco". No hace falta leer el código.
 
@@ -43,7 +43,7 @@ La app publicada es la **v152**. Esta parte explica qué se cambió desde la v13
 - Cuando él reporte un error, revisa también la otra app y díselo. Él decide si se arregla en las dos.
 - `suave.js`, `barra.js` y `barra.css` son idénticos en las dos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, porque cada una tiene lo suyo (moneda, renta, sincronizar). No copies el archivo entero.
 
-**En qué punto estamos (1 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. Para volver atrás: `respaldo/v151`. No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (1 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. Para volver atrás: `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en su iPhone:*
 1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
@@ -52,6 +52,7 @@ La app publicada es la **v152**. Esta parte explica qué se cambió desde la v13
 4. Modo claro: que cambie sola con el teléfono y que la hora se lea si la app queda fija en un modo y el iPhone en el otro.
 5. Que las ventanas que suben lleguen hasta el borde de abajo y que al escribir un monto no se corran (v151). El mismo arreglo ya lo confirmó en Rinde.
 6. De la v152: cerrar una ventana deslizando con el pulgar, que todo vaya fluido al bajar en Movimientos, que no haya manchas junto al menú de abajo ni detrás de la hora.
+7. De la v153: que las ventanas lleguen al borde de abajo y que escribir un monto en "Pasar dinero" ya no acerque la pantalla.
 
 *Solo en Mi dinero, no en Rinde (se pasa solo si lo pide):* el vidrio, los avisos cortos, tocar un pago, cerrar deslizando y las deudas en el Orden. Rinde tampoco tiene las deudas en su Orden.
 
@@ -211,6 +212,9 @@ Si los saldos quedan como deben, repite el mismo comando con `--guardar` al fina
 | Franja negra debajo de las ventanas que suben | En iOS 26, con la app instalada, `100dvh` y `bottom: 0` se quedan cortos | Las ventanas miden `100lvh`. No muevas el menú de abajo por esto sin ver una captura suya |
 | Debajo de una ventana quedaba un espacio vacío grande (Mi dinero, en claro) | Es la misma franja negra de la fila de arriba. En claro, el fondo y la ventana son casi del mismo gris y no parece una franja | Se arregló en la v151 al final de `cuentas.css`, sin mover el menú de abajo. Para verlo en computadora hay que imitarlo: un `body` más corto que la pantalla, con `transform`. Falta que lo confirme en su iPhone |
 | "Entendido" casi no se leía en claro | El botón gris (`.es-bot.sec`) heredaba la letra blanca del botón azul | Todo botón que cambie de fondo lleva también su color de letra. Rinde tiene el mismo estilo: falta arreglarlo allá si él lo pide |
+| Las ventanas de vidrio flotaban con un margen y se veía la app por debajo | En la v152 se les puso margen por los lados y abajo, como las del iPhone. No le gustó | Las ventanas que suben van pegadas a los lados y al borde de abajo, con esquinas redondas solo arriba (final de `vidrio.css`). Falta que lo confirme en su iPhone |
+| La ventana de subir de nivel salía transparente, encima de Avisos, y no se leía | El vidrio volvió translúcido el color que usaba de fondo, y no tenía desenfoque. Además salía sin mirar si había otra ventana abierta | Lo que sale encima de todo usa `--encima`, casi sólido. Nivel y logros esperan a que no haya otra ventana (`Xp.hayVentana`). Si cambias un color de `tema.css` a translúcido, busca quién más lo usa de fondo. Falta que lo confirme en su iPhone |
+| Al tocar el monto en "Pasar dinero" la pantalla se acercó y se corrió | El iPhone hace zoom si la letra de un campo mide menos de 16 px. La regla de los tres tamaños dejó en 14 los campos que están dentro de una etiqueta | Ningún campo baja de 16 px (final de `ventanas.css`). Al tocar tamaños de letra, mide todos los `input`, también los de las ventanas de cuentas. Falta que lo confirme en su iPhone |
 | La fecha vacía parecía una barra sin uso | El iPhone no muestra nada si no hay fecha | Un texto que diga qué hacer: "Elige el día" |
 | "Cerrar" era casi un rectángulo | Tenía un radio distinto a los demás | Todos los botones son píldoras y los campos de una pantalla tienen la misma altura |
 | El tutorial solo explicaba lo básico de Hoy | Se dio por hecho que lo demás se entendía | Se explica cada parte de cada pantalla, para alguien que nunca ha usado la app. Si cambias una parte, cambia su explicación |
@@ -291,6 +295,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v150** | Logo nuevo: una M azul con una palomita blanca adentro. Quiere decir "puedes gastar, tus pagos están cubiertos" | El de antes (signo de $ en verde) le parecía muy simple | `iconos/` (el dibujo está en `logo.svg`; de ahí salen los tres PNG) |
 | **v151** | Las ventanas que suben llegan hasta el borde de abajo del iPhone. El botón "Entendido" del aviso de novedades se lee en claro | Mandó una captura: debajo de la ventana quedaba mucho espacio vacío | Al final de `cuentas.css`; `estratega.css` |
 | **v152** | Diseño de vidrio (Liquid Glass) en toda la app, claro y oscuro. Avisos de una línea que se abren al tocarlos. Tocar un pago en "Lo que viene" abre todo lo que se puede hacer: pagarlo, cambiarlo de día, saltarlo una vez, editarlo. Las ventanas se cierran deslizando desde cualquier punto, sin botón "Cerrar". Solo tres tamaños de letra en las ventanas. Las deudas tienen lugar en Pagos fijos, Orden | Los avisos eran largos y de tamaños desiguales; no quería subir hasta "Cerrar" con el pulgar; pidió el vidrio en toda la app; una deuda no debe ir antes que la comida | `vidrio.css`, `ventanas.css`, `tocarpago.js`, `deslizar.js`, `avisos.js`, `planeados.js`, `proyeccion.js`, `cubrir.js` |
+| **v153** | Las ventanas que suben van pegadas al borde de abajo. Subir de nivel se lee y espera a que cierres la otra ventana. Los campos ya no hacen zoom | Mandó cuatro capturas de la v152 | Final de `vidrio.css` y de `ventanas.css`, `xp.js`, `logros.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -359,7 +364,7 @@ Verde, amarillo y rojo solo hablan de dinero, nunca decoran. Los íconos de cate
 - Letra del sistema (SF Pro en iPhone), títulos en minúscula normal y `tabular-nums` en las cifras.
 - Tarjetas con borde de vidrio (`--vidrio`) y radio de 28 px; botones y pestañas en forma de píldora. Sin sombras pesadas ni rayas de adorno.
 - Ventanas: 28 px para el título, 17 para lo principal y 14 para lo demás. Él pidió solo tres tamaños, con jerarquía y sin espacios vacíos.
-- Una ventana que sube no lleva botón "Cerrar": se desliza.
+- Una ventana que sube no lleva botón "Cerrar": se desliza. Va pegada a los lados y al borde de abajo; no flota.
 - Zonas de toque de 44 px o más. Se revisa en 320, 390 y 1280 px.
 - Orden de cada pantalla: **respuesta, motivo, qué hacer y después el detalle**.
 - Las acciones secundarias (editar, borrar) salen al tocar la fila. Lo que casi no se usa va plegado.
@@ -425,17 +430,18 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 
 **2. Comparar con la versión anterior.** Saca la versión vieja con `git archive origin/main | tar x -C CARPETA`, ábrela con `APP=CARPETA` y compara los números de cada pantalla. Si no ibas a cambiar una cuenta, no debe cambiar ninguno. Usa la misma fecha en las dos (`p.clock.setFixedTime`).
 
-**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v152 dan esto; **solo importa lo que empeore**:
+**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v153 dan esto; **solo importa lo que empeore**:
 
 | Prueba | Pasa | Prueba | Pasa |
 |---|---|---|---|
 | `a-registro` | 35 de 38 | `i-auditoria` | 18 de 19 |
-| `b-pantallas` | 53 de 58 | `j-archivos` | 8 de 10 |
+| `b-pantallas` | 54 de 58 | `j-archivos` | 8 de 10 |
 | `c-datos` | 34 de 38 | `l-candado` | 22 de 24 |
-| `d-plataforma` | 24 de 24 | `m-registro` | 36 de 38 |
+| `d-plataforma` | 24 de 24 | `m-registro` | 37 de 38 |
 | `e-solover` | 10 de 10 | `n-conciliacion` | 17 de 20 |
 | `f-pagosfijos` | 65 de 65 | `o-facturas` | 17 de 17 |
 
+- No corras más de cinco a la vez: con más, se caen por falta de tiempo y parece un error.
 - `g-v48`, `j-patrones` y `k-grupo1` se caen antes de terminar, igual que en la v141.
 - Las dos fallas de `j-archivos` no afectan la app: busca el número de versión en `app.js` y desde la v143 está en `version.js`, y el comentario "Orden" de `index.html` quedó atrasado.
 - `todo.sh` compara con fotos de la v104, anteriores al diseño negro: las diferencias de pantalla no significan nada.

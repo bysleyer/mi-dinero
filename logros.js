@@ -260,7 +260,8 @@ const Logros = {
     const l = this.pendientes(p)[0];
     if (!l) return;
     // un momento después, para que se vea primero el "Guardado" de lo que acabas de hacer
-    this._espera = setTimeout(() => { this._espera = null; this.abrirAviso(l); }, 900);
+    const sale = () => { if (Xp.hayVentana()) { this._espera = setTimeout(sale, 700); return; } this._espera = null; this.abrirAviso(l); };
+    this._espera = setTimeout(sale, 900);
   },
 
   abrirAviso(l) {

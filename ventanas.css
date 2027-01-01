@@ -33,7 +33,7 @@
 .vn-asa { display: none; }
 @media (max-width: 899px) {
   :is(#hoja, .ventana) { --g: 1.75rem; --n: 1.0625rem; --p: .875rem; }
-  :is(#hoja .hoja-caja, .ventana-caja) { padding: 0 16px 24px !important; overscroll-behavior: none; }
+  :is(#hoja .hoja-caja, .ventana-caja) { padding: 0 16px calc(24px + env(safe-area-inset-bottom)) !important; overscroll-behavior: none; }
   #hoja .hoja-barra { display: block; margin: 0 -16px; padding: 32px 16px 16px; touch-action: pan-x; } .hoja-barra::before, .vn-asa { background: color-mix(in srgb, var(--tf7f7f9) 32%, transparent) !important; }
   .vn-asa { display: block; width: 40px; height: 5px; margin: 8px auto 19px; border-radius: 3px; }
   /* Sin botón de cerrar: queda solo para VoiceOver y teclado */
@@ -54,3 +54,7 @@
   #form-tipo, .ceja { text-transform: none !important; letter-spacing: 0 !important; }
 }
 @media (max-width: 350px) { .vn-pie { grid-template-columns: 1fr; } }
+/* El iPhone acerca la pantalla si la letra de un campo mide menos de 16 px. Ningún campo baja de ahí, aunque esté dentro de una etiqueta pequeña */
+@media (max-width: 899px) {
+  :is(#hoja, .ventana) :is(input, select, textarea):not(#hoja-monto):not(#f-monto), :is(#hoja, .ventana) .cu-campo:not(#hoja-monto):not(#f-monto) u { font-size: max(16px, var(--n)) !important; }
+}
