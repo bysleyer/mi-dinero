@@ -259,7 +259,7 @@ const PagosFijos = {
       </div>
       ${Recibos.admite(g) && pagoId !== "renta" ? `<div class="campo">
         <label for="f-rc-atrasado">¿Trae saldo atrasado? <span class="ayuda">(opcional: lo que quedó sin pagar de antes, aparte del monto de arriba)</span></label>
-        <input id="f-rc-atrasado" type="text" inputmode="decimal" placeholder="0.00" value="${ya && ya.atrasado ? redondear(ya.atrasado).toFixed(2) : ""}">
+        <input id="f-rc-atrasado" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0.00" value="${ya && ya.atrasado ? redondear(ya.atrasado).toFixed(2) : ""}">
       </div>` : ""}
       ${ya ? `<div class="pf-acciones"><button type="button" class="boton-chico boton-borrar" data-rc-borrar="${escapar(ya.id)}">Borrar este recibo</button></div>` : ""}`;
   },

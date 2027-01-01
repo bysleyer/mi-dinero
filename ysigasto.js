@@ -132,7 +132,7 @@ const YSG = {
       <h1>¿Y si gasto…?</h1>
       <p class="ysg-solo">Solo para ver. No se guarda nada.</p>
       <label class="ysg-monto" for="ysg-monto"><span>$</span>
-        <input id="ysg-monto" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="${this.monto > 0 ? this.monto : ""}" aria-label="¿Cuánto quieres gastar?">
+        <input id="ysg-monto" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${this.monto > 0 ? this.monto : ""}" aria-label="¿Cuánto quieres gastar?">
       </label>`;
   },
 

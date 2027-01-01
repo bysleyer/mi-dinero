@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v153**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v154**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **¿Te mandó capturas de su banco?** Lee solo "Cuando mande capturas del banco". No hace falta leer el código.
 
@@ -43,7 +43,7 @@ La app publicada es la **v153**. Esta parte explica qué se cambió desde la v13
 - Cuando él reporte un error, revisa también la otra app y díselo. Él decide si se arregla en las dos.
 - `suave.js`, `barra.js` y `barra.css` son idénticos en las dos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, porque cada una tiene lo suyo (moneda, renta, sincronizar). No copies el archivo entero.
 
-**En qué punto estamos (1 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. Para volver atrás: `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (1 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. Para volver atrás: `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en su iPhone:*
 1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
@@ -53,6 +53,7 @@ La app publicada es la **v153**. Esta parte explica qué se cambió desde la v13
 5. Que las ventanas que suben lleguen hasta el borde de abajo y que al escribir un monto no se corran (v151). El mismo arreglo ya lo confirmó en Rinde.
 6. De la v152: cerrar una ventana deslizando con el pulgar, que todo vaya fluido al bajar en Movimientos, que no haya manchas junto al menú de abajo ni detrás de la hora.
 7. De la v153: que las ventanas lleguen al borde de abajo y que escribir un monto en "Pasar dinero" ya no acerque la pantalla.
+8. De la v154: que al escribir un monto en cualquier ventana el teclado no se cierre y el punto quede bien, y que el teclado de Gasté responda al tocar rápido.
 
 *Solo en Mi dinero, no en Rinde (se pasa solo si lo pide):* el vidrio, los avisos cortos, tocar un pago, cerrar deslizando y las deudas en el Orden. Rinde tampoco tiene las deudas en su Orden.
 
@@ -87,6 +88,7 @@ Cada archivo empieza con un comentario que dice qué hace. Los comentarios y nom
 | `tema.css` · `tema.js` | **Todos los colores**, en claro y oscuro · elegir el modo |
 | `vidrio.css` · `ventanas.css` | El vidrio de toda la app · los avisos, tocar un pago y los tres tamaños de letra |
 | `tocarpago.js` · `deslizar.js` | Tocar un pago en "Lo que viene" · cerrar las ventanas deslizando |
+| `gaste.js`, `gaste.css` · `decimales.js` | La ventana Gasté en dos pasos · el punto que se pone solo en los campos de dinero |
 | `estilos.css` | Estilos de base. `piel.css` y los demás lo corrigen encima |
 
 **Cómo tocar algo sin romperlo**
@@ -243,6 +245,8 @@ Si los saldos quedan como deben, repite el mismo comando con `--guardar` al fina
 | Un gasto que se repite, movido a mano a otro día, desaparecía al volver a calcular | `Planeados.materializar` retiraba todo día que no fuera el de siempre | Una vez `movida` se respeta mientras siga la vez de donde salió (v152) |
 | Un arreglo iba a decir que faltaba para la comida, cuando faltaba para una deuda | Se buscó para qué faltaba sin mirar el orden de él. No se publicó | Lo que no alcanza es siempre lo último del Orden (`Proyeccion.quienFalta`). No lo calcules de otra manera. El aviso nombra solo lo que de verdad no alcanza |
 | Al saltar varias versiones, el aviso de Hoy iba a contar solo la última | Antes de la v143 no se guardaba desde qué versión venía. Se vio al probar, antes de publicar | Prueba la actualización desde la versión que él tiene, no solo desde la anterior |
+| En las ventanas de cuentas, "12,50" se leía como 1,250 | Se quitaba la coma como si siempre separara miles | El campo pone el punto solo y la coma no cuenta (`decimales.js`). Rinde tiene el mismo error: falta arreglarlo allá si él lo pide |
+| Con el punto automático no se podía escribir 0 y en "¿Y si cobro…?" se perdía un cero. Se vio al probar, antes de publicar | El cero se tomaba por vacío, y esa pantalla reescribía 6.50 como 6.5 | `decimales.js` respeta el cero y vuelve a poner los dos decimales. Prueba siempre 0 y montos que terminan en cero |
 
 **De antes de la v131** (el detalle está en el historial, versiones 121 a 126). Si tocas esto, vuelve a probarlo:
 - **Fechas:** pagos del 29 al 31 en meses cortos, semanas con cambio de hora y semanas partidas entre dos meses.
@@ -296,6 +300,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v151** | Las ventanas que suben llegan hasta el borde de abajo del iPhone. El botón "Entendido" del aviso de novedades se lee en claro | Mandó una captura: debajo de la ventana quedaba mucho espacio vacío | Al final de `cuentas.css`; `estratega.css` |
 | **v152** | Diseño de vidrio (Liquid Glass) en toda la app, claro y oscuro. Avisos de una línea que se abren al tocarlos. Tocar un pago en "Lo que viene" abre todo lo que se puede hacer: pagarlo, cambiarlo de día, saltarlo una vez, editarlo. Las ventanas se cierran deslizando desde cualquier punto, sin botón "Cerrar". Solo tres tamaños de letra en las ventanas. Las deudas tienen lugar en Pagos fijos, Orden | Los avisos eran largos y de tamaños desiguales; no quería subir hasta "Cerrar" con el pulgar; pidió el vidrio en toda la app; una deuda no debe ir antes que la comida | `vidrio.css`, `ventanas.css`, `tocarpago.js`, `deslizar.js`, `avisos.js`, `planeados.js`, `proyeccion.js`, `cubrir.js` |
 | **v153** | Las ventanas que suben van pegadas al borde de abajo. Subir de nivel se lee y espera a que cierres la otra ventana. Los campos ya no hacen zoom | Mandó cuatro capturas de la v152 | Final de `vidrio.css` y de `ventanas.css`, `xp.js`, `logros.js` |
+| **v154** | Gasté en dos pasos: monto con teclado grande y después la categoría, que al tocarla guarda. El punto se pone solo en todos los montos. Escribir "12,50" en una cuenta ya no se lee como 1,250 | Pidió que fuera más fácil; eligió la 2 de cuatro maquetas. Pidió los decimales en cada monto y que se pongan solos | `gaste.js`, `gaste.css`, `decimales.js`, los campos con `data-plata` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -315,6 +320,9 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - Con "Reducir transparencia" o "Aumentar contraste" del iPhone, todo es sólido.
   - Un color nuevo va en `tema.css` y se mira si necesita su versión en `vidrio.css`. Mide el contraste de las letras de color en claro.
 - **v152, avisos:** cada aviso de `Avisos.calcular` lleva `t` (título corto) y `s` (una línea). `texto` sigue completo porque lo usan Hoy, las notificaciones y el consejero automático. **Un aviso nuevo lleva `t` y `s`.** Las facturas van juntas en un renglón. "Ya lo vi, quitarlo" vuelve a salir si cambia su `firma`. Lo urgente no se puede quitar.
+- **v154, Gasté:** `gaste.js` es solo la pantalla. Lo escrito vive en los campos de siempre de `nav.js` (`hoja-monto`, `hoja-nota`…), que quedan ocultos, y se guarda con `Nav.guardarHoja`. No los borres: los usan "Volver", Deshacer y el consejero. Me pagaron, Deuda y Emergencias siguen con la ventana de `nav.js`. Editar un gasto sale en un solo paso.
+  - Las categorías van por uso, contado hasta el fin del mes pasado: no cambian de sitio a mitad de mes. "Por el monto, parece" sale si ese monto exacto ya se repitió.
+- **v154, decimales:** un campo nuevo de dinero lleva `data-plata type="text" inputmode="numeric"`, y nunca `type="number"`. Horas, días y porcentajes no lo llevan. Pruébalo **escribiendo tecla por tecla un monto con ceros** (20000 debe dar 200.00): hay pantallas que vuelven a escribir el campo mientras se teclea.
 - **v152, tocar un pago:** las filas guardan sus botones de antes, ocultos; la ventana los lee y los muestra. Si agregas una acción a un pago, ponla en su fila y sale sola.
 - **v152, cerrar deslizando:** solo baja si la ventana ya está arriba del todo; si no, es desplazar. Si había algo escrito, sale "Volver". En computadora sigue "Cerrar". El botón existe oculto para VoiceOver y teclado: no lo borres.
 - **v147, claro y oscuro:** los colores están todos en `tema.css`, cada uno en una variable con su valor oscuro y su valor claro. La letra dice para qué es: `--f` fondo, `--t` texto, `--b` borde, `--s` letra sobre un botón de color. **No escribas colores fijos en otro archivo:** en el otro modo no se leerían. `arranque.js` pone la clase `claro` antes de dibujar, para que no haya destello; `tema.js` la cambia. La elección es de cada aparato (`apariencia`): no se sincroniza ni va en el respaldo. En claro, el iPhone escribe solo la hora y la batería en negro (visto en una captura suya): no pongas nada detrás. No cambies el tipo de barra de estado: mueve toda la pantalla. **Toda pantalla nueva se mira en los dos modos**, también con dinero faltando. `tema.js` es idéntico en las dos apps.
@@ -430,7 +438,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 
 **2. Comparar con la versión anterior.** Saca la versión vieja con `git archive origin/main | tar x -C CARPETA`, ábrela con `APP=CARPETA` y compara los números de cada pantalla. Si no ibas a cambiar una cuenta, no debe cambiar ninguno. Usa la misma fecha en las dos (`p.clock.setFixedTime`).
 
-**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v153 dan esto; **solo importa lo que empeore**:
+**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v154 dan esto; **solo importa lo que empeore**:
 
 | Prueba | Pasa | Prueba | Pasa |
 |---|---|---|---|
@@ -440,6 +448,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 | `d-plataforma` | 24 de 24 | `m-registro` | 37 de 38 |
 | `e-solover` | 10 de 10 | `n-conciliacion` | 17 de 20 |
 | `f-pagosfijos` | 65 de 65 | `o-facturas` | 17 de 17 |
+| `p-gaste` | 16 de 16 | | |
 
 - No corras más de cinco a la vez: con más, se caen por falta de tiempo y parece un error.
 - `g-v48`, `j-patrones` y `k-grupo1` se caen antes de terminar, igual que en la v141.

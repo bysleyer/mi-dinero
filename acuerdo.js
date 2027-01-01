@@ -51,7 +51,7 @@ const Acuerdo = {
       <li class="ac-tramo">
         <label>Desde<input type="date" data-ac-campo="inicio" data-ac-i="${i}" value="${t.inicio}"></label>
         <label>Hasta<input type="date" data-ac-campo="fin" data-ac-i="${i}" value="${t.fin}"></label>
-        <label>Por viernes<input type="number" inputmode="decimal" step="0.01" min="0" data-ac-campo="monto" data-ac-i="${i}" value="${t.monto}"></label>
+        <label>Por viernes<input data-plata type="text" inputmode="numeric" autocomplete="off" data-ac-campo="monto" data-ac-i="${i}" value="${t.monto}"></label>
         <button class="borrar" data-ac-borrar="${i}" aria-label="Borrar tramo">✕</button>
       </li>`).join("");
   },

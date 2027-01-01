@@ -393,7 +393,7 @@ const Deudas = {
       <p class="ap-t">¿Cuánto de lo que te sobra de cada cheque aportas?</p>
       <div class="selector" role="group" aria-label="Cuánto aporto">${modo("todo", "Todo")}${modo("porcentaje", "Un %")}${modo("fijo", "Un monto")}</div>
       ${ap.modo === "todo" ? "" : `<div class="campo ap-valor"><label for="ap-valor">${ap.modo === "porcentaje" ? "Porcentaje de lo que te sobra" : "Monto por cheque ($)"}</label>
-        <input id="ap-valor" type="number" inputmode="decimal" step="${ap.modo === "porcentaje" ? 5 : 10}" min="0"${ap.modo === "porcentaje" ? ' max="100"' : ""} value="${ap.valor || ""}" placeholder="0"></div>`}
+        <input id="ap-valor" ${ap.modo === "porcentaje" ? 'type="number" inputmode="decimal" step="5" min="0" max="100"' : 'data-plata type="text" inputmode="numeric" autocomplete="off"'} value="${ap.valor || ""}" placeholder="0"></div>`}
       <p class="ap-t">¿A cuáles y en qué orden?</p>
       <ul class="ap-lista">${filas}</ul>
       <p class="estado">El aporte se reparte de arriba hacia abajo. Si quitas la palomita, esa deuda no recibe nada y no cuenta para tu día de libertad.</p>

@@ -313,7 +313,7 @@ const Metas = {
           <p class="ysg-nota">Hoy tienes ${dinero(libre)} libres.</p>`}
           <div class="mt-a-botones">
             ${sig && sig.hoy ? `<button class="boton-grande deuda" data-mt-aporte="${sig.aporte}">Aporté ${dineroCorto(sig.aporte)}</button>` : ""}
-            <div class="mt-a-otra"><label class="ysg-monto chico"><span>$</span><input id="mt-otra" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${sig && sig.hoy ? "Otra cantidad" : "Cantidad"}"></label>
+            <div class="mt-a-otra"><label class="ysg-monto chico"><span>$</span><input id="mt-otra" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="${sig && sig.hoy ? "Otra cantidad" : "Cantidad"}"></label>
               <button class="boton-mediano" data-mt-otra>Aporté esto</button></div>
             ${sig && sig.hoy ? `<button class="enlace" data-mt-saltar>Esta vez no puedo</button>` : ""}
           </div>
@@ -323,7 +323,7 @@ const Metas = {
     const hechos = Object.entries((g.meta || {}).hechos || {}).filter(([, v]) => Number(v) > 0.005).sort((a, b) => b[0].localeCompare(a[0]));
     const errAporte = M.errorAporte ? `<p class="mt-error" role="alert">${escapar(M.errorAporte)}</p>` : "";
     M.errorAporte = null;
-    const editor = (f, v) => `<div class="mt-editar"><label class="ysg-monto chico"><span>$</span><input id="mt-aporte-nuevo" type="number" inputmode="decimal" min="0" step="0.01" value="${Number(v).toFixed(2)}" aria-label="Aporte correcto"></label>
+    const editor = (f, v) => `<div class="mt-editar"><label class="ysg-monto chico"><span>$</span><input id="mt-aporte-nuevo" data-plata type="text" inputmode="numeric" autocomplete="off" value="${Number(v).toFixed(2)}" aria-label="Aporte correcto"></label>
         ${errAporte}<button type="button" class="boton-chico lleno" data-mt-aporte-guardar="${f}">Guardar</button>
         <button type="button" class="boton-chico" data-mt-aporte-borrar="${f}">Borrar aporte</button>
         <button type="button" class="enlace" data-mt-aporte-dejar>Cancelar</button></div>`;

@@ -652,7 +652,7 @@ const Planeados = {
       <p class="estado">Solo para ver: no se guarda ni se anota nada.</p>
       <div class="ps-dos">
         <div class="campo"><label for="pc-t-monto">¿Cuánto?</label>
-          <input id="pc-t-monto" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${g.monto > 0 ? g.monto : ""}"></div>
+          <input id="pc-t-monto" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0.00" value="${g.monto > 0 ? g.monto : ""}"></div>
         <div class="campo"><label for="pc-t-fecha">¿Qué día?</label>
           <input id="pc-t-fecha" type="date" min="${hoy()}" value="${g.fecha}"></div>
       </div>
@@ -871,7 +871,7 @@ const Planeados = {
     const cabe = this.caben(m, dia);
     ops.push({ titulo: "Comprar menos", detalle: `Ese día caben hasta ${dinero(cabe)}.`,
                color: cabe > 0 ? this.evaluar(m, dia, cabe).color : "rojo",
-               extra: `<label class="pc-menos">Monto <input id="pc-menos-monto" type="number" inputmode="decimal" step="0.01" min="0.01" value="${cabe > 0 ? cabe.toFixed(2) : ""}"></label>`,
+               extra: `<label class="pc-menos">Monto <input id="pc-menos-monto" data-plata type="text" inputmode="numeric" autocomplete="off" value="${cabe > 0 ? cabe.toFixed(2) : ""}"></label>`,
                boton: `data-op-menos` });
 
     // d) Usar el colchón (solo si tiene saldo)
@@ -940,7 +940,7 @@ const Planeados = {
           <div class="pc-parte-cabeza"><strong>Parte ${i + 1}</strong><span class="pc-chip mv-${e.color}">${texto}</span></div>
           <div class="pc-parte-campos">
             <label>Fecha<input type="date" data-pc-parte-fecha="${i}" value="${p.fecha}"></label>
-            <label>Monto<input type="number" inputmode="decimal" step="0.01" min="0.01" data-pc-parte-monto="${i}" value="${p.monto.toFixed(2)}"></label>
+            <label>Monto<input data-plata type="text" inputmode="numeric" autocomplete="off" data-pc-parte-monto="${i}" value="${p.monto.toFixed(2)}"></label>
           </div>
         </li>`;
     }).join("");
