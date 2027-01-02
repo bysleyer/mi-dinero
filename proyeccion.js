@@ -198,6 +198,7 @@ const Proyeccion = {
           lineas.push({ fecha: hoyClave, orden: 0, tipo: "cheque", id: "cheque", monto, origen, sinRegistrar: cobroPrev,
             nombre: origen === "escenario" ? "Cheque (este escenario)" : `Cheque del ${Jornadas.aFecha(cobroPrev).toLocaleDateString("es", { weekday: "long", day: "numeric" })} (todavía no lo anotas)` });
         }
+        cheques.filter(c => c.sinRegistrar).forEach(c => lineas.push(...Comisiones.delCheque(c.fecha, c.monto)));
         const { comida, transporte, minima } = Datos.conFecha(dispPrev, () => ({
           comida: Vencimientos.gasto("comida"), transporte: Vencimientos.gasto("transporte"), minima: this.comidaMinima() }));
         const diasT = transporte ? this.diasTransporte(lunesSig, transporte.diasPorSemana) : 0;
@@ -230,6 +231,7 @@ const Proyeccion = {
         lineas.push({ fecha: disponible, orden: 0, tipo: "cheque", id: "cheque", monto, origen,
           nombre: origen === "escenario" ? "Cheque (este escenario)"
             : `Cheque (${redondear(esperado.horas)} h${esperado.libres ? `, ${esperado.libres} ${esperado.libres === 1 ? "día libre" : "días libres"}` : ""})` });
+        lineas.push(...Comisiones.delCheque(disponible, monto));
       }
       // Cada cheque aparta (1) el TRANSPORTE de la semana que sigue (los días de trabajo de lunes a domingo de la semana
       // siguiente al cobro) y (2) la COMIDA de esa semana, que se compra el mismo día de cobro: si ya la gastaste
@@ -286,8 +288,10 @@ const Proyeccion = {
         detalle: pendientes.length > 1 ? pendientes.map(p => dinero(p.monto)).join(" + ") : "",
         monto: -pendiente, movido: item.movido || null, claveMov: item.claveMov, inmediato: !!item.inmediato, deudaId: item.deudaId || null, ...(item.id === "tarjeta" ? { viejo: item.viejo, compras: item.compras } : {}),
         planeado: !!item.planeado });
+      const com = pendientes.map(p => Comisiones.deItem(item, p)).find(Boolean);
+      if (com) lineas.push(...Comisiones.delPago(com, lineas[lineas.length - 1]));
     });
-    if (!opciones.sinRenta) lineas.push(...this.rentaLineas(hoyClave, fin, { excluir }));
+    if (!opciones.sinRenta) this.rentaLineas(hoyClave, fin, { excluir }).forEach(l => lineas.push(l, ...Comisiones.delPago("renta", l)));
     // Bloque 18: líneas que solo se simulan (ej.: un préstamo); no se guardan en ningún lado
     (opciones.extras || []).forEach(x => {
       if (x.fecha >= hoyClave && x.fecha <= fin) lineas.push({ fecha: x.fecha, orden: x.monto >= 0 ? 0.5 : 16, tipo: "simulado",
@@ -467,7 +471,8 @@ const Proyeccion = {
   quienFalta(pr, fecha) {
     const limpio = n => n.replace(/\s*\(.*\)\s*$/, "").trim();
     const lineas = pr.porDia[fecha].lineas.filter(l => l.monto < 0 && l.tipo !== "simulado");
-    const cortos = [...new Set(lineas.filter(l => l.saldo < -0.005).map(l => limpio(l.nombre)))];
+    const faltan = lineas.filter(l => l.saldo < -0.005), sinCom = faltan.filter(l => l.tipo !== "comision"); // la comisión va con su pago: no se nombra aparte
+    const cortos = [...new Set((sinCom.length ? sinCom : faltan).map(l => limpio(l.nombre)))];
     const renta = lineas.filter(l => l.id === "renta");
     const rentaCubierta = renta.length > 0 && renta.every(l => l.saldo >= -0.005);
     return { cortos, rentaCubierta, rentaNombre: renta.length ? limpio(renta[0].nombre) : null };

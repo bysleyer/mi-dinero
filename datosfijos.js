@@ -7,6 +7,7 @@
 const DatosFijos = {
   SECCIONES: [
     { id: "ingresos", titulo: "Ingresos" },
+    { id: "comisiones", titulo: "Comisiones" },
     { id: "prestamos", titulo: "Préstamos" },
     { id: "colchon", titulo: "Emergencias" },
     { id: "comida", titulo: "Súper y transporte" }
@@ -60,7 +61,7 @@ const DatosFijos = {
     if (c.tipo === "dias") return `<div class="df-dias" id="${id}" role="group" aria-label="${c.etiqueta}">${DIAS_SEMANA.map(dia =>
       `<label><input type="checkbox" value="${dia}" ${(v || []).includes(dia) ? "checked" : ""}> ${dia.slice(0, 3)}</label>`).join("")}</div>`;
     if (c.tipo === "fecha") return `<input id="${id}" type="date" value="${v || ""}">`;
-    if (c.tipo === "dinero") return `<input id="${id}" data-plata type="text" inputmode="numeric" autocomplete="off" value="${v == null || v === "" ? "" : redondear(Number(v)).toFixed(2)}">`;
+    if (c.tipo === "dinero") return `<input id="${id}" data-plata type="text" inputmode="numeric" autocomplete="off" ${c.opcional ? 'placeholder="Sin poner" ' : ""}value="${v == null || v === "" ? "" : redondear(Number(v)).toFixed(2)}">`;
     return `<input id="${id}" type="number" inputmode="decimal" step="${c.tipo === "proporcion" ? "0.001" : "0.01"}" min="0" value="${v ?? ""}">`;
   },
 
@@ -95,12 +96,14 @@ const DatosFijos = {
                 <div class="df-original">
                   ${o !== null ? `Original: ${this.texto(c, o)}` : ""}
                   ${o !== null && !this.iguales(o, v) ? `<button class="enlace" data-df-original="${c.id}">Volver al valor original</button>` : ""}
+                  ${c.comision && v === null ? this.ayudaComision(c) : ""}
                   ${prog.length ? `<div class="df-programado">Programado: ${prog.join(", ")}</div>` : ""}
                 </div>
               </div>`;
           }).join("")}
           ${s.id === "renta" ? `<p class="df-original">El acuerdo de pago de la renta atrasada ahora está en Debo → Renta → "Planear pagos".</p>` : ""}
-          <div class="df-aplica">
+          ${s.id === "comisiones" ? `<p class="df-original">Lo que te cobran siempre por retirar o por pagar con tarjeta. La app lo resta antes y sale puesto al anotar. Si no sabes cuánto, déjalo vacío. Si no te cobran, pon 0.</p>` : ""}
+          <div class="df-aplica"${s.id === "comisiones" ? ' style="display:none"' : ""}>
             <label for="df-aplica-${s.id}">¿Desde cuándo aplica?</label>
             <select id="df-aplica-${s.id}" data-df-aplica="${s.id}">
               <option value="hoy">Desde hoy</option>
@@ -114,6 +117,12 @@ const DatosFijos = {
         </details>`;
     }).join("");
     this.mostrarHistorial();
+  },
+
+  // Comisión sin poner: lo que dice tu historial, para no tener que recordarlo
+  ayudaComision(c) {
+    const s = c.comision === "maximo" ? null : Comisiones.sugerida(c.comision);
+    return s ? `En tu historial: ${dinero(s.monto)}, ${s.veces} veces <button type="button" class="enlace" data-df-usar="${c.id}" data-monto="${s.monto.toFixed(2)}">Usar</button>` : "";
   },
 
   mostrarHistorial() {
@@ -232,6 +241,7 @@ const DatosFijos = {
       if (e.target.closest("[data-nav]") && typeof Nav !== "undefined") return Nav.ir(e.target.closest("[data-nav]").dataset.nav);
       const g = e.target.closest("[data-df-guardar]"); if (g) this.guardar(g.dataset.dfGuardar);
       const o = e.target.closest("[data-df-original]"); if (o) this.volverOriginal(o.dataset.dfOriginal);
+      const u = e.target.closest("[data-df-usar]"); if (u) { $(`df-${u.dataset.dfUsar}`).value = u.dataset.monto; u.parentNode.textContent = "Toca Guardar para que cuente"; }
       const d = e.target.closest("[data-df-deshacer]"); if (d) this.deshacer(d.dataset.dfDeshacer);
     });
     $("pantalla-datosfijos").addEventListener("change", e => {

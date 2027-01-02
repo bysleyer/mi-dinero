@@ -5,7 +5,7 @@ const Motor = {
   DIAS: 400,
   unicaDesde() { const n = Number(Almacen.leerMapa("estratega").unicaDesde); return n > 0 ? n : 25; }, // se cambia en Tu consejero, Estrategia
   _k: null, _v: {},
-  memo(k, f) { const s = JSON.stringify([hoy(), Dinero.actual(), Almacen.leerMovimientos().length, Almacen.leerPlaneados(), Almacen.leerPlanesDeuda(), Almacen.leerMapa("estratega").unicas, Almacen.leerMapa("estratega").unicaDesde, Almacen.leerMetaSync(), Cuentas.firma()]); if (s !== this._k) { this._k = s; this._v = {}; } return k in this._v ? this._v[k] : (this._v[k] = f()); },
+  memo(k, f) { const s = JSON.stringify([hoy(), Dinero.actual(), Almacen.leerMovimientos().length, Almacen.leerPlaneados(), Almacen.leerPlanesDeuda(), Almacen.leerMapa("estratega").unicas, Almacen.leerMapa("estratega").unicaDesde, Almacen.leerMetaSync(), Cuentas.firma(), Comisiones.todas()]); if (s !== this._k) { this._k = s; this._v = {}; } return k in this._v ? this._v[k] : (this._v[k] = f()); },
   calcular(mod = {}) { return Proyeccion.calcular({ horizonte: this.DIAS, sinAportes: true, ...mod }); },
   fin(pr, f) { const d = Object.keys(pr.porDia).filter(x => x <= f).sort().pop(); return d ? pr.porDia[d].saldoFin : 0; },
   minimo(pr, a, b) { return Object.keys(pr.porDia).filter(d => d >= a && d <= b).reduce((m, d) => Math.min(m, pr.porDia[d].saldoFin), Infinity); },
@@ -40,7 +40,7 @@ const Motor = {
     return this.memo("fuera", () => {
       const lun = Plan.claveSemana(), d = Jornadas.sumarDias(lun, -28), ya = ["Súper", "Transporte", "Luz", "Internet", "Teléfono"];
       const rep = Almacen.leerPlaneados().filter(g => Planeados.seRepite(g)).map(g => ({ palabras: [g.nombre, Vigilante.normal(g.nombre).split(/\s+/).find(p => p.length > 3)].filter(Boolean) }));
-      const ms = Almacen.leerMovimientos().filter(m => m.tipo === "gasto" && m.fecha >= d && m.fecha < lun && !ya.includes(m.categoria) && !m.vencimiento && !m.rentaMes && !m.planeadoId && !rep.some(r => Vigilante.entra(r, m)));
+      const todos = Almacen.leerMovimientos(), ms = todos.filter(m => m.tipo === "gasto" && !Comisiones.esperada(m, todos) && m.fecha >= d && m.fecha < lun && !ya.includes(m.categoria) && !m.vencimiento && !m.rentaMes && !m.planeadoId && !rep.some(r => Vigilante.entra(r, m)));
       // Compra única: la que marcaste, o una grande (desde unicaDesde) que no se repite en otra semana. Comida a domicilio y bebidas nunca se apartan solas.
       const mias = Almacen.leerMapa("estratega").unicas || {}, desde = this.unicaDesde(), normal = m => Vigilante.normal(m.nota || m.categoria).trim(), sem = m => Plan.claveSemana(Jornadas.aFecha(m.fecha));
       const unica = m => m.id in mias ? mias[m.id] : m.monto >= desde && !["Comida a domicilio", "Bebidas", "Snacks y bebidas"].includes(m.categoria) && !ms.some(o => normal(o) === normal(m) && sem(o) !== sem(m));

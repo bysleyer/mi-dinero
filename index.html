@@ -114,6 +114,11 @@
             <input id="hoja-horas" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Ej.: 38.5">
           </div>
         </div>
+        <div class="campo campo-comision" id="hoja-comision-campo" hidden>
+          <label for="hoja-comision"></label>
+          <div class="monto-caja"><span class="monto-signo" aria-hidden="true">$</span><input id="hoja-comision" data-plata type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0.00"></div>
+          <small class="opcional"></small>
+        </div>
         <div id="hoja-frecuentes" class="hoja-rapidos hoja-frecuentes" role="group" aria-label="Gastos que repites" hidden></div>
         <div id="hoja-categorias" class="chips hoja-cats" role="group" aria-label="Categoría"></div>
         <p id="hoja-error" class="error hoja-error" role="alert"></p>
@@ -1179,6 +1184,7 @@
   <script src="almacen.js"></script>
   <script src="cuentas.js"></script>
   <script src="decimales.js"></script>
+  <script src="comisiones.js"></script>
   <script src="campos.js"></script>
   <script src="app.js"></script>
   <script src="plan.js"></script>
