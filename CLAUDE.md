@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v155**. La **v156** está hecha y probada en la rama `claude/funny-heisenberg-hueq0b`; falta su permiso para publicarla. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v156**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **¿Te mandó capturas de su banco?** Lee solo "Cuando mande capturas del banco". No hace falta leer el código.
 
@@ -43,7 +43,7 @@ La app publicada es la **v155**. La **v156** está hecha y probada en la rama `c
 - Cuando él reporte un error, revisa también la otra app y díselo. Él decide si se arregla en las dos.
 - `suave.js`, `barra.js` y `barra.css` son idénticos en las dos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, porque cada una tiene lo suyo (moneda, renta, sincronizar). No copies el archivo entero.
 
-**En qué punto estamos (2 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. La v155 corrigió seis fallas de la renta. La v156 corrige ocho formas en que la app podía engañarlo: salieron al atacarla, y él pidió arreglarlas todas. Para volver atrás: `respaldo/v154`, `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. Al publicar la v156, cambia la versión publicada de arriba. No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (2 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. La v155 corrigió seis fallas de la renta. La v156 corrige ocho formas en que la app podía engañarlo: salieron al atacarla, y él pidió arreglarlas todas. Para volver atrás: `respaldo/v155`, `respaldo/v154`, `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en su iPhone:*
 1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
