@@ -330,7 +330,12 @@ const Plan = {
     const todo = minDe(fechas);
     const finSemana = pr.porDia[domingo] ? pr.porDia[domingo].saldoFin : pr.porDia[fechas[fechas.length - 1]].saldoFin;
     const libreCheque = redondear(Math.max(0, despues ? despues.saldo : 0)); // libre desde el cheque de esta semana
-    const libre = redondear(Math.max(0, Math.min(libreCheque, todo ? todo.saldo : 0)));
+    // v156 · Un cheque que toca hoy o que ya pasó y no has anotado todavía no es dinero que tienes: lo de hoy sale solo de lo que hay,
+    // sin lo que ese cheque paga (la comida y el transporte de la semana que sigue, y los aportes). Lo demás se dice aparte: "+$X cuando anotes tu cheque".
+    const deHoy = pr.porDia[hoyClave] ? pr.porDia[hoyClave].lineas : [];
+    const sinAnotar = deHoy.some(l => l.tipo === "cheque");
+    const sinCheque = sinAnotar ? redondear(pr.inicial + deHoy.filter(l => l.tipo !== "cheque" && l.tipo !== "aporte" && !l.delCheque).reduce((s, l) => s + l.monto, 0)) : Infinity;
+    const libre = redondear(Math.max(0, Math.min(libreCheque, todo ? todo.saldo : 0, sinCheque)));
     const llegaLibre = redondear(Math.max(0, libreCheque - libre));
     const guardar = redondear(Math.max(0, finSemana - libreCheque));
     // ¿Para qué se guarda? Se sigue la cuenta después del domingo: cada pago se paga primero con los cheques que ya
@@ -345,27 +350,42 @@ const Plan = {
       hueco = { fecha: despues.fecha, falta: redondear(-despues.saldo), pago: Proyeccion.lista(q.cortos) + (q.rentaCubierta ? "; la renta sí se cubre" : "") };
     }
     return { pr, lunes, domingo, desde, inicial: pr.inicial, entra, gastos, apretado: todo,
-             totalGastos: redondear(-gastos.reduce((s, l) => s + l.monto, 0)), finSemana, libre, llegaLibre, libreCheque, guardar,
+             totalGastos: redondear(-gastos.reduce((s, l) => s + l.monto, 0)), finSemana, libre, llegaLibre, libreCheque, guardar, sinAnotar, sinCheque,
              para, cobertura, coberturaHasta: hasta, chequeSig, hueco,
              huecoAntes: antes && antes.saldo < -0.005 ? { fecha: antes.fecha, falta: redondear(-antes.saldo) } : null };
   },
 
   // v132 · Una línea bajo "Puedes gastar" que dice por qué es ese número. Siempre una sola; no cambia la cuenta.
   motivoLibre(sem = this.semanaReal()) {
-    const ap = sem.apretado;
+    const ap = sem.apretado, llega = `+${dinero(sem.llegaLibre)} ${sem.sinAnotar ? "cuando anotes tu cheque" : `el ${Futuro.dia(sem.desde).split(" ")[0]}, cuando cobres`}`;
     if (!(sem.libre > 0.005)) {
       const f = Proyeccion.faltante(sem.pr); // el más cercano
       if (f) {
         const cuando = f.fecha === hoy() ? "Hoy" : f.fecha === Jornadas.sumarDias(hoy(), 1) ? "Mañana" : `El ${Futuro.diaCorto(f.fecha)}`;
         return `${cuando} te faltan ${dinero(f.falta)} para ${/^renta/i.test(f.cortos[0] || "") ? "la " : ""}${Proyeccion.lista(f.cortos)}`;
       }
-      if (sem.llegaLibre > 0.005) return `+${dinero(sem.llegaLibre)} el ${Futuro.dia(sem.desde).split(" ")[0]}, cuando cobres`;
+      if (sem.llegaLibre > 0.005) return llega;
       return `Todo lo que tienes ya va para tus pagos${sem.pr.lineas.some(l => l.tipo === "aporte") ? " y aportes" : ""}`;
     }
-    if (sem.llegaLibre > 0.005) return `+${dinero(sem.llegaLibre)} el ${Futuro.dia(sem.desde).split(" ")[0]}, cuando cobres`;
+    if (sem.llegaLibre > 0.005) return llega;
     if (!ap) return "";
     return ap.fecha === hoy() ? "Más que eso y te falta hoy" : `Más que eso y te falta el ${Futuro.diaCorto(ap.fecha)}`;
   },
+
+  // v156 · Deudas sin ningún pago en la cuenta: no se restan de "Puedes gastar" ni de Futuro, así que se dicen al lado.
+  // El préstamo semanal, la deuda que se paga con una factura y lo que ya tiene fecha no entran. De un plan que no cubre todo, lo que falta.
+  sinPlan() {
+    const h = hoy(), pagados = Vencimientos.pagados(), puesto = {}, mov = Vencimientos.movidos();
+    Vencimientos.pagosPlaneadosDeuda(Vencimientos.desdeVencidos(h), Jornadas.sumarDias(h, 730), pagados).forEach(({ item }) => {
+      if (!pagados.has(item.partes[0].clave)) puesto[item.deudaId] = (puesto[item.deudaId] || 0) + item.partes[0].monto; });
+    const conFactura = new Set(Vencimientos.facturasDeDatos().map(g => g.deudaPlan).filter(Boolean));
+    const lista = Datos.deudas().filter(d => d.id !== this.ID_DEUDA_PRESTAMO && !conFactura.has(d.id) && !(d.venceInmediato && mov[`${d.id}@inmediato`]))
+      .map(d => ({ id: d.id, nombre: d.nombre, monto: redondear(Math.max(0, Datos.saldoReparto(d.id)) - (puesto[d.id] || 0)) })).filter(d => d.monto > 0.005);
+    return { lista, total: redondear(lista.reduce((s, d) => s + d.monto, 0)) };
+  },
+
+  // v156 · "Mi aporte" en cero: nada de lo que sobra va a deudas, por eso sus fechas no llegan
+  sinAporte(ap = this.aporte()) { return (ap.modo === "fijo" || ap.modo === "porcentaje") && !(Number(ap.valor) > 0); },
 
   // Sugerencia (no se asume) de a dónde podría ir lo libre: renta atrasada → internet → colchón → amigo → luz
   sugerenciaLibre(libre) {

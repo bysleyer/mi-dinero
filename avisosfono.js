@@ -55,7 +55,7 @@ const AvisosFono = {
     if (c.porVencido) Vencimientos.entre(Vencimientos.desdeVencidos(h), Jornadas.sumarDias(h, -1)).filter(i => !i.alerta && !i.inmediato && !i.planeado).forEach(i => {
       const m = redondear(i.partes.filter(p => !p.pagado).reduce((a, p) => a + p.monto, 0)); if (m > 0.005 && Dinero.actual() >= m) out.push({ que: "vencido", clave: "vencido:" + i.claveMov, v: m, d: { p: limpio(i.nombre), x: dinero(m) } }); });
     if (c.porTope) Vigilante.reglas().forEach(r => { const l = Vigilante.llevas(r); if (r.maxMonto > 0 && l.monto > r.maxMonto + 0.005) out.push({ que: "tope", clave: `tope:${r.id || r.nombre}`, v: redondear(l.monto - r.maxMonto), d: { c: r.nombre, x: dinero(redondear(l.monto - r.maxMonto)) } }); });
-    if (c.porDemas && Plan.semanaReal().libre <= 0.005) {
+    if (c.porDemas && (s => s.libre <= 0.005 && !(s.sinAnotar && s.llegaLibre > 0.005))(Plan.semanaReal())) { // con el cheque sin anotar no se sabe: no regaña
       const x = redondear(mov.filter(m => m.tipo === "gasto" && m.fecha === h && !["Súper", "Transporte"].includes(m.categoria) && !m.pagoClave && !m.vencimiento && !m.pagoFijo).reduce((a, m) => a + m.monto, 0)); if (x >= c.minimo * this.esc()) out.push({ que: "demas", clave: "demas", v: x, d: { x: dinero(x) } }); }
     const dias = new Set(mov.map(m => m.fecha)); let k = 0; while (dias.has(Jornadas.sumarDias(h, -k - (dias.has(h) ? 0 : 1)))) k++;
     if (c.porBien) this.diario().filter(e => e.que === "tope" && !e.ejemplo && !e.visto && this.nro(h) - this.nro(e.dia) >= 3).forEach(e => { // ¿le hizo caso?

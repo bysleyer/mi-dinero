@@ -45,6 +45,7 @@ const Poses = {
     const debe = i => redondear(i.partes.filter(p => !p.pagado).reduce((s, p) => s + p.monto, 0));
     const vivos = (a, b) => Vencimientos.entre(a, b).filter(i => !i.alerta && !i.inmediato && debe(i) > 0.005);
     const venc = vivos(Vencimientos.desdeVencidos(h), Jornadas.sumarDias(h, -1)).filter(i => !i.planeado && !["recargo", "plandeuda"].includes(i.id))[0];
+    if (venc && venc.partes.some(p => p.posible)) return ["vencido", `¿Ya pagaste ${this.limpio(venc.nombre)}? Toca ese pago en Lo que viene`];
     if (venc) return ["vencido", `Venció ${this.limpio(venc.nombre)} y no está pagado: ${dinero(debe(venc))}`];
     const motivo = Plan.motivoLibre(sem);
     if (Proyeccion.faltante(sem.pr) && !(sem.libre > 0.005)) return ["falta", motivo];

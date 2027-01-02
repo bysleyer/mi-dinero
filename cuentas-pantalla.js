@@ -210,6 +210,7 @@ const d = $("cu-dice"), pasa = m > n + 0.005; d.classList.toggle("cu-ojo", pasa)
       if (f < c.desde) return this.error(`Agregaste ${c.nombre} ${this.fecha(c.desde)}: un pago de antes ya está en lo que debías.`, "cu-fecha");
       // Si contaste el dinero de esa cuenta después de pagar, ese pago ya estaba restado: baja la deuda, pero no la cuenta otra vez
       const inc = this.incluido(p.de, f), de = this.nombre(this.de(p.de)), ya = inc && await preguntar(`Corregiste lo que hay en ${de} después de ese día.\n¿Este pago ya estaba restado?`, "Sí, ya estaba", "No, réstalo");
+      if (!ya && !(await this.seguro({ tipo: "pagoTarjeta", monto: m, fecha: f, cuenta: p.de }))) return;
       this.recordar("pago", p.de);
       const t = this.estado(c).toca, cubre = t && m >= t.monto - 0.005;
       if (!Almacen.agregarMovimiento({ tipo: "pagoTarjeta", monto: m, fecha: f, cuenta: p.de, tarjeta: p.id, nota: c.nombre, ...(cubre ? { vencimiento: `tarjeta-${c.id}@${t.fecha}` } : {}), ...(ya ? { incluidoEnCorreccion: true } : {}) })) return this.error("No se pudo guardar en este teléfono.");
@@ -321,8 +322,13 @@ const d = $("cu-dice"), pasa = m > n + 0.005; d.classList.toggle("cu-ojo", pasa)
     const abrirHoja = Nav.abrirHoja; Nav.abrirHoja = function (cual) { if (cual === "registrar") C._elegida = null; return abrirHoja.apply(this, arguments); };
     C.tras(Nav, "ponerCategoriasHoja", () => C.enHoja()); C.tras(Nav, "textoBotonHoja", () => C.diceHoja()); C.tras(Nav, "ponerFechaHoja", () => C.diceHoja());
     C.tras(Nav, "editarMovimiento", id => { const m = Almacen.leerMovimientos().find(x => x.id === id); if (m && C.hay()) { C._elegida = C.cuentaDe(m); C._de = Nav.tipoHoja(); C.enHoja(); } });
-    const edic = Nav.guardarEdicion; Nav.guardarEdicion = function () {
-      const id = this.editando, m = Almacen.leerMovimientos().find(x => x.id === id), nueva = C._elegida, cambia = m && C.hay() && nueva && nueva !== C.cuentaDe(m); const r = edic.apply(this, arguments);
+    const edic = Nav.guardarEdicion; Nav.guardarEdicion = async function () {
+      const id = this.editando, m = Almacen.leerMovimientos().find(x => x.id === id), nueva = C._elegida, cambia = m && C.hay() && nueva && nueva !== C.cuentaDe(m);
+      if (m && m.tipo === "gasto" && C.hay() && (C.vale(m) || cambia)) { // lo que ya restaba vuelve a la cuenta antes de mirar; si solo cambias el día o la nota no pregunta
+        const antes = cambia || !C.vale(m) ? 0 : -C.delta(m, C.cuentaDe(m)), nuevo = { ...m, cuenta: cambia ? nueva : C.cuentaDe(m), monto: redondear(Number($("hoja-monto").value)) };
+        if ((cambia || nuevo.monto > m.monto) && !(await C.seguro(nuevo, antes))) return;
+      }
+      const r = edic.apply(this, arguments);
       if (cambia) { Almacen.actualizarMovimiento(id, { cuenta: nueva }); C.cambio(`Cambiado: ahora es de ${C.de(nueva).nombre}`); } return r;
     };
     const guardarHoja = Nav.guardarHoja; Nav.guardarHoja = function () { C._usar = $("cu-hoja").hidden ? null : C._elegida; const r = guardarHoja.apply(this, arguments); C._usar = null; return r; };

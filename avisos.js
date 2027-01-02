@@ -95,9 +95,9 @@ const Avisos = {
     const vencidos = Vencimientos.entre(Vencimientos.desdeVencidos(hoyClave), Jornadas.sumarDias(hoyClave, -1))
       .filter(i => !i.alerta && !i.inmediato && !i.planeado && i.id !== "recargo")
       .map(i => ({ nombre: i.nombre.replace(/\s*\(.*\)\s*$/, "").trim(), dias: -Vencimientos.diasHasta(i.fecha),
-                   monto: redondear(i.partes.filter(p => !p.pagado).reduce((x, p) => x + p.monto, 0)), clave: i.claveMov, id: i.id }))
+                   monto: redondear(i.partes.filter(p => !p.pagado).reduce((x, p) => x + p.monto, 0)), clave: i.claveMov, id: i.id, posible: i.partes.some(p => p.posible) }))
       .filter(v => v.monto > 0.005);
-    if (vencidos.length) afuera.push({ id: "vencidos", clase: "rojo", t: vencidos.length > 1 ? `${vencidos.length} pagos vencidos` : `${vencidos[0].nombre} está sin pagar`,
+    if (vencidos.length) afuera.push({ id: "vencidos", clase: "rojo", t: vencidos.length > 1 ? `${vencidos.length} pagos vencidos` : vencidos[0].posible ? `¿Ya pagaste ${vencidos[0].nombre}?` : `${vencidos[0].nombre} está sin pagar`,
       s: vencidos.length > 1 ? vencidos.map(v => v.nombre).join(", ") : `${dinero(vencidos[0].monto)}, venció hace ${vencidos[0].dias} ${vencidos[0].dias === 1 ? "día" : "días"}`, firma: vencidos.map(v => `${v.clave}|${v.monto}`).join(","),
       texto: "Venció y no está pagado: " + vencidos.map(v => `${v.nombre} ${dinero(v.monto)} (hace ${v.dias} ${v.dias === 1 ? "día" : "días"})`).join(", ") +
         ". La cuenta ya lo cuenta como pago de hoy. Págalo, o muévelo si ya acordaste otra fecha.",

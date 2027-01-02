@@ -337,7 +337,7 @@ const Cierre = {
     const hoyC = hoy(), inicio = `${ym}-01`, fin = `${ym}-${this.dos(corte)}`;
     const fechaDePago = {};
     Almacen.leerMovimientos().forEach(m => {
-      if (m.vencimiento && m.fecha && (m.tipo === "gasto" || m.tipo === "pagoDeuda") && (!fechaDePago[m.vencimiento] || m.fecha < fechaDePago[m.vencimiento])) fechaDePago[m.vencimiento] = m.fecha;
+      if (m.vencimiento && !m.parcial && m.fecha && (m.tipo === "gasto" || m.tipo === "pagoDeuda") && (!fechaDePago[m.vencimiento] || m.fecha < fechaDePago[m.vencimiento])) fechaDePago[m.vencimiento] = m.fecha;
     });
     const r = { aTiempo: 0, tarde: [], sinPagar: [] };
     Vencimientos.entre(inicio, fin).filter(i => !i.alerta && !i.planeado && !i.inmediato && !["plandeuda", "recargo", "tarjeta"].includes(i.id) && i.fecha >= inicio && i.fecha <= fin).forEach(i => {

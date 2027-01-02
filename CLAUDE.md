@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v155**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v155**. La **v156** está hecha y probada en la rama `claude/funny-heisenberg-hueq0b`; falta su permiso para publicarla. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **¿Te mandó capturas de su banco?** Lee solo "Cuando mande capturas del banco". No hace falta leer el código.
 
@@ -43,7 +43,7 @@ La app publicada es la **v155**. Esta parte explica qué se cambió desde la v13
 - Cuando él reporte un error, revisa también la otra app y díselo. Él decide si se arregla en las dos.
 - `suave.js`, `barra.js` y `barra.css` son idénticos en las dos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, porque cada una tiene lo suyo (moneda, renta, sincronizar). No copies el archivo entero.
 
-**En qué punto estamos (1 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. La v155 corrigió seis fallas de la renta. Para volver atrás: `respaldo/v154`, `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (2 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. La v155 corrigió seis fallas de la renta. La v156 corrige ocho formas en que la app podía engañarlo: salieron al atacarla, y él pidió arreglarlas todas. Para volver atrás: `respaldo/v154`, `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. Al publicar la v156, cambia la versión publicada de arriba. No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en su iPhone:*
 1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
@@ -56,6 +56,7 @@ La app publicada es la **v155**. Esta parte explica qué se cambió desde la v13
 8. De la v154: que al escribir un monto en cualquier ventana el teclado no se cierre y el punto quede bien, y que el teclado de Gasté responda al tocar rápido.
 
 9. De la v155: que la renta pagada diga "Renta" y que un pago planeado a una deuda que no se hizo siga en "Lo que viene".
+10. De la v156: que las preguntas nuevas (pago a medias, compra parecida, gasto que no hizo, cuenta en negativo) se entiendan y se cierren bien.
 
 *Solo en Mi dinero, no en Rinde (se pasa solo si lo pide):* el vidrio, los avisos cortos, tocar un pago, cerrar deslizando y las deudas en el Orden. Rinde tampoco tiene las deudas en su Orden.
 
@@ -63,7 +64,7 @@ La app publicada es la **v155**. Esta parte explica qué se cambió desde la v13
 1. Traer de Rinde el respaldo con contraseña y el botón único de guardar por el menú de compartir. Hoy el archivo de respaldo de aquí sale sin contraseña.
 2. Pasar a Rinde el promedio sin compras de una sola vez (v142).
 
-*Se sabe que falta y no lo ha pedido:* Futuro por cuenta, avisos propios de la tarjeta, anotar una devolución y preguntar si cobraron el recargo cuando la renta se atrasa (el recargo se guarda, pero no se suma).
+*Se sabe que falta y no lo ha pedido:* revisar en Rinde las ocho fallas de la v156, Futuro por cuenta, avisos propios de la tarjeta, anotar una devolución y preguntar si cobraron el recargo cuando la renta se atrasa (el recargo se guarda, pero no se suma).
 
 *Lo que Rinde tiene y se recomendó no traer:* bienvenida, tutoriales (dijo que aquí no le hacen falta), elegir moneda y forma de cobro, "Pregúntale a tu IA" y borrar todos los datos. Los arreglos de iPhone, solo si él ve el error aquí.
 
@@ -253,6 +254,12 @@ Si los saldos quedan como deben, repite el mismo comando con `--guardar` al fina
 | Un pago planeado a una deuda se olvidaba al día siguiente | Se descartaba si su fecha ya pasó | Sigue pendiente hasta pagarlo, quitarlo o planear otro. De uno que se repite, solo la última vez. Corregido también en Rinde (v28) |
 | Pagar una parte de la renta decía "Pagado" y el resto se perdía | Se miraba si había un pago, no cuánto | Se compara lo pagado con el monto. En Rinde pasaba con la Casa (v28) |
 | Ajustar el saldo de la renta después de la factura podía dejar lo atrasado en $0 | El saldo incluía la renta del mes siguiente y la pantalla no lo decía | Se pregunta solo lo que ya venció y se dice el total para compararlo |
+| El día de cobro y el fin de semana, "Puedes gastar" incluía el cheque que no se había anotado | La cuenta pone ese cheque hoy para no decir que falta dinero, y la pantalla lo tomaba por dinero que ya está | Lo que se puede gastar hoy sale solo de lo que hay (`sinCheque` en `Plan.semanaReal`). Lo que trae el cheque se dice aparte |
+| Una factura pagada a medias decía "Pagado" | Bastaba con que hubiera un pago | Se pregunta si falta el resto o si llegó por menos. No supongas ninguna de las dos |
+| Una compra de la misma categoría daba por pagada una factura vencida | Bastaba con que el monto se pareciera | Solo el mismo monto cuenta solo. Si se parece, se pregunta y la factura sigue contando |
+| Un gasto planeado que no se hizo se dejaba de contar al otro día | Se descartaba al pasar su fecha | Cuenta hasta que él diga qué pasó, o hasta que llegue la vez que sigue |
+| Futuro decía que una deuda no se alcanzaba y el consejero daba una fecha | Su aporte estaba en $0 y la pantalla no lo decía | Si una cuenta no da resultado por un ajuste de él, la pantalla nombra ese ajuste y lleva a cambiarlo |
+| Una cuenta quedaba en negativo sin avisar | Nadie miraba el saldo antes de guardar | `Cuentas.seguro(mov)` pregunta antes. Úsalo en toda ventana nueva que saque dinero de una cuenta |
 | No dejaba pagar la renta por adelantado antes de la factura | Se comparaba con lo que se debe hoy | El tope lo da `Proyeccion.topeRenta` |
 
 **De antes de la v131** (el detalle está en el historial, versiones 121 a 126). Si tocas esto, vuelve a probarlo:
@@ -309,6 +316,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v153** | Las ventanas que suben van pegadas al borde de abajo. Subir de nivel se lee y espera a que cierres la otra ventana. Los campos ya no hacen zoom | Mandó cuatro capturas de la v152 | Final de `vidrio.css` y de `ventanas.css`, `xp.js`, `logros.js` |
 | **v154** | Gasté en dos pasos: monto con teclado grande y después la categoría, que al tocarla guarda. El punto se pone solo en todos los montos. Escribir "12,50" en una cuenta ya no se lee como 1,250 | Pidió que fuera más fácil; eligió la 2 de cuatro maquetas. Pidió los decimales en cada monto y que se pongan solos | `gaste.js`, `gaste.css`, `decimales.js`, los campos con `data-plata` |
 | **v155** | La renta vencida, movida o pagada en parte se sigue contando. El pago planeado a una deuda no se olvida. Ajustar y adelantar la renta. Al pagarla dice "Renta", no "Pago de deuda" | Preguntó por qué la renta se maneja como deuda y pidió atacar cómo funcionaba; aprobó arreglar las seis fallas | `proyeccion.js`, `pagos.js`, `app.js`, `nav.js`, `deudas.js`, `avisos.js`, `poses.js` |
+| **v156** | Puedes gastar no cuenta el cheque hasta anotarlo. Al lado dice lo que debe sin un pago planeado. Futuro dice cuánto suele gastar de más y si su aporte está en $0. Pregunta por la factura pagada a medias, la compra parecida y el gasto planeado que no se hizo. Avisa antes de dejar una cuenta en negativo | Pidió atacar la app y ver dónde podía engañarlo; de ocho puntos dijo "arregla los 8" | `plan.js`, `proyeccion.js`, `pagos.js`, `planeados.js`, `tocarpago.js`, `cuentas.js`, `futuro.js`, `piel.js`, `piel-futuro.js`, `explica.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -323,6 +331,12 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v156, no suponer:** lo que la app no sabe se pregunta, y mientras no conteste se cuenta como pendiente.
+  - **Nada de lo que se dice al lado se resta:** las deudas sin plan (`Plan.sinPlan`) y el gasto fuera del plan (`Motor.sinEsperar`) solo se dicen. Así lo aprobó.
+  - Las respuestas viven en el movimiento, que ya se sincroniza: `parcial` (falta el resto; `Vencimientos.abonos` las suma) y `noEs` (las facturas que no es). Los pagos de antes de la v156 no llevan marca y siguen como pagados.
+  - No se pregunta por el resto si el monto es un estimado ni si es una deuda: lo que no se paga sigue en su saldo.
+  - Lo que espera respuesta va primero en "Lo que viene", porque en Hoy solo se ven tres filas.
+  - `delCheque` marca la comida y el transporte que paga el cheque que llega. Una línea nueva que salga de ese cheque también lo lleva.
 - **v155, renta:** `deudaRenta` guarda todo lo que se debe de renta. `rentaMeses` lo reparte por mes: lo que se debe de los meses con factura nunca pasa del saldo, y si sobra pago baja primero el mes más viejo. `rentaAtrasada` es solo lo de antes; `rentaVencida` suma además el mes que no se pagó (úsala para el día 15). Un mes vencido va en la cuenta; lo atrasado de antes, solo si se planeó pagarlo.
 - **v152, vidrio:** `vidrio.css` carga al final y cambia las variables de `tema.css` por versiones translúcidas; se activa con la clase `vidrio` de `<html>`. Si la quitas, vuelve el diseño de antes.
   - Solo lo que flota (menú, Anotar, ventanas) lleva desenfoque. Las tarjetas son translúcidas sobre un fondo fijo, sin desenfoque: con desenfoque en cada una se traba al bajar. No se lo pongas.
@@ -447,7 +461,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 
 **2. Comparar con la versión anterior.** Saca la versión vieja con `git archive origin/main | tar x -C CARPETA`, ábrela con `APP=CARPETA` y compara los números de cada pantalla. Si no ibas a cambiar una cuenta, no debe cambiar ninguno. Usa la misma fecha en las dos (`p.clock.setFixedTime`).
 
-**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v155 dan esto; **solo importa lo que empeore**:
+**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v156 dan esto; **solo importa lo que empeore**:
 
 | Prueba | Pasa | Prueba | Pasa |
 |---|---|---|---|
@@ -458,6 +472,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 | `e-solover` | 10 de 10 | `n-conciliacion` | 17 de 20 |
 | `f-pagosfijos` | 65 de 65 | `o-facturas` | 17 de 17 |
 | `p-gaste` | 16 de 16 | `p-renta` | 14 de 14 |
+| `p-ocho` | 44 de 44 | | |
 
 - No corras más de cinco a la vez: con más, se caen por falta de tiempo y parece un error.
 - `g-v48`, `j-patrones` y `k-grupo1` se caen antes de terminar, igual que en la v141.

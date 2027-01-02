@@ -303,18 +303,20 @@ const Futuro = {
     // 2 y 3: largo plazo, con las reglas de prioridad y del colchón
     const largo = Proyeccion.planDeudas({ chequeEscenario: Escenarios.config()[escenario] });
     const fechaTexto = f => f === "ya" ? "Ya está en cero" : f ? this.dia(f) : null;
-    const nunca = `No se alcanza en ${Math.round(largo.dias / 365)} años con estos números`;
+    const cero = Plan.sinAporte(); // v156: no es que no alcance: su aporte está en $0
+    const nunca = cero ? "Tu aporte está en $0" : `No se alcanza en ${Math.round(largo.dias / 365)} años con estos números`;
+    const porque = "Por eso no hay fecha: nada de lo que te sobra va a tus deudas.", cambiar = '<button type="button" class="boton-chico" data-fu-aporte>Cambiar mi aporte</button>';
     tarjetas.push(!largo.hayRenta
       ? { titulo: "¿Cuándo queda la renta atrasada en cero?", grande: "Falta un dato", texto: "En tus datos no está la renta atrasada.", clase: "" }
       : { titulo: "¿Cuándo queda la renta atrasada en cero?", grande: fechaTexto(largo.rentaCero) || nunca,
-          texto: largo.rentaCero && largo.rentaCero !== "ya" ? "Con el dinero que sobra cada semana, en el orden de prioridad." : "", clase: largo.rentaCero ? "positivo" : "negativo" });
+          texto: largo.rentaCero && largo.rentaCero !== "ya" ? "Con el dinero que sobra cada semana, en el orden de prioridad." : cero && !largo.rentaCero ? porque : "", boton: cero && !largo.rentaCero ? cambiar : "", clase: largo.rentaCero ? "positivo" : "negativo" });
     tarjetas.push(!largo.hayAmigo
       ? { titulo: "¿Cuándo le pago a mi amigo?", grande: "Falta un dato", texto: "En tus datos no está el préstamo de tu amigo.", clase: "" }
       : largo.amigoCero === "ya"
         ? { titulo: "¿Cuándo le pago a mi amigo?", grande: "Ya está pagado", texto: "", clase: "positivo" }
         : { titulo: "¿Cuándo le pago a mi amigo?",
             grande: largo.amigoInicio ? `Desde el ${this.dia(largo.amigoInicio)}` : nunca,
-            texto: largo.amigoInicio ? (largo.amigoCero ? `Queda en cero el ${this.dia(largo.amigoCero)}.` : "No queda en cero en 2 años.") : "",
+            texto: largo.amigoInicio ? (largo.amigoCero ? `Queda en cero el ${this.dia(largo.amigoCero)}.` : "No queda en cero en 2 años.") : cero ? porque : "", boton: cero && !largo.amigoInicio ? cambiar : "",
             clase: largo.amigoInicio ? "positivo" : "negativo" });
 
     // 4. ¿Cuánto cobro al mes?
@@ -334,13 +336,15 @@ const Futuro = {
       <section class="tarjeta fu-pregunta">
         <h2>${t.titulo}</h2>
         <p class="fu-grande ${t.clase}">${escapar(t.grande)}</p>
-        ${t.texto ? `<p class="estado">${escapar(t.texto)}</p>` : ""}
+        ${t.texto ? `<p class="estado">${escapar(t.texto)}</p>` : ""}${t.boton || ""}
       </section>`).join("");
   },
 
   iniciar() {
     $("volver-futuro").addEventListener("click", () => this.cerrar());
     $("pantalla-futuro").addEventListener("click", e => {
+      if (e.target.closest("[data-fu-aporte]")) { Nav.ir("deudas"); const d = $("d-aporte"); d.open = true; return d.scrollIntoView({ block: "start" }); }
+      if (e.target.closest("[data-fuera]")) { Estratega.tab = "estrategia"; Nav.ir("consejero"); return window.scrollTo(0, 0); }
       const vis = e.target.closest("[data-fu-vista]");
       if (vis) { Almacen.guardarFuturo({ vista: vis.dataset.fuVista }); this.mostrar(); }
       const dia = e.target.closest("[data-fu-dia]");

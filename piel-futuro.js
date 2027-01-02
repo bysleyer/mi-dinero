@@ -32,6 +32,9 @@ const FuturoPiel = {
     const sale = f && Futuro.fechas(pr).find(x => x > f && pr.porDia[x].saldoFin > -0.005);
     $("fx-cifra").innerHTML = f ? `<p class="dx-k">El ${Futuro.dia(f)} te faltan</p><p class="dx-cifra falta">${dinero(-pr.porDia[f].saldoFin)}</p><p class="fx-sale">${sale ? `El ${Futuro.dia(sale)} ya no te falta: te quedan <b>${dinero(pr.porDia[sale].saldoFin)}</b>` : "Sigue faltando en los próximos 3 meses"}</p>`
       : `<p class="dx-k">Próximos 3 meses</p><p class="dx-cifra bien">No te quedas sin dinero</p>`;
+    // v156: lo que gastas sin planearlo no se resta aquí; se dice, con el mismo promedio de Tu consejero, Estrategia
+    const fu = Motor.sinEsperar().semana;
+    if (fu >= 1) $("fx-cifra").insertAdjacentHTML("beforeend", `<button type="button" class="fx-mas" data-fuera>Sueles gastar ${dineroCorto(Math.round(fu))} más por semana. Aquí no se resta</button>`);
     const t = $("fu-tarjetas"); t.firstElementChild.remove();
     t.querySelectorAll(".fu-pregunta").forEach(s => { s.classList.remove("tarjeta"); const g = s.querySelector(".fu-grande"); g.textContent = g.textContent.replace(/^No se alcanza en (\d+) años con estos números$/, "No se alcanza en $1 años"); });
     const co = $("fu-colchon"), atr = co.querySelector(".renta-atrasada"), renta = co.querySelector(".renta-linea");
