@@ -85,7 +85,7 @@ const Proyeccion = {
 
   // Gastos de Súper (v134) ya registrados que cuentan en "Dinero que tengo hoy" (los mismos que usa Dinero.actual)
   gastosDeComida() {
-    return Almacen.leerMovimientos().filter(m => m.tipo === "gasto" && esComida(m.categoria) && Dinero.cuenta(m));
+    return Almacen.leerMovimientos().filter(m => m.tipo === "gasto" && esComida(m.categoria) && !m.bote && Dinero.cuenta(m));
   },
 
   // ---------- Transporte: días que se reservan ----------
@@ -125,12 +125,18 @@ const Proyeccion = {
     const hoyCuenta = this.diaConTransporte(hoyClave, i, n, jornadas);
     const cerrado = Almacen.leerPlan().transporteCerradoEl === hoyClave;
     const gastadoHoy = redondear(Almacen.leerMovimientos()
-      .filter(m => m.tipo === "gasto" && m.categoria === "Transporte" && m.fecha === hoyClave && Dinero.cuenta(m))
+      .filter(m => m.tipo === "gasto" && m.categoria === "Transporte" && m.fecha === hoyClave && !m.paseo && !m.bote && Dinero.cuenta(m))
       .reduce((x, m) => x + m.monto, 0));
     const restoHoy = hoyCuenta && !cerrado ? redondear(Math.max(0, t.porDia - gastadoHoy)) : 0;
     const diasFuturos = this.diasTransporte(lunes, n, Jornadas.sumarDias(hoyClave, 1));
     return { porDia: t.porDia, hoyCuenta, cerrado, gastadoHoy, restoHoy, diasFuturos,
              total: redondear(restoHoy + diasFuturos * t.porDia) };
+  },
+
+  // El presupuesto de bebidas (bote.js): lo que falta de esta semana, o la semana entera que paga un cheque
+  bebidasLinea(lineas, fecha, sigue) {
+    const b = Bote.bebidas(), m = b && (sigue ? b.monto : b.falta);
+    if (m > 0.005) lineas.push({ ...(sigue ? { delCheque: true } : {}), fecha, orden: (Prioridad.orden("comida") ?? 4) + 0.002, tipo: "semanal", id: "bebidas", nombre: sigue ? "Bebidas (semana que sigue)" : "Bebidas que faltan de esta semana", monto: -m });
   },
 
   // Lo que ya gastaste en Súper del día de cobro al domingo siguiente (viernes a domingo): esa compra es la comida de la semana que sigue
@@ -205,7 +211,8 @@ const Proyeccion = {
         if (transporte && diasT > 0) lineas.push({ delCheque: true, fecha: hoyClave, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
           nombre: `Transporte (semana que sigue: ${dinero(transporte.porDia)} × ${diasT} ${diasT === 1 ? "día" : "días"})`,
           monto: -redondear(transporte.porDia * diasT) });
-        if (comida) {
+        this.bebidasLinea(lineas, hoyClave, true);
+        if (comida && !Bote.cerroSuper(dispPrev)) { // al terminar el sábado, lo que sobró del súper ya está en el bote (bote.js)
           const base = extrema && minima != null ? minima : comida.monto;
           const ya = this.comidaYaGastada(gastosComida, dispPrev);
           const falta = redondear(Math.max(0, base - ya));
@@ -243,6 +250,7 @@ const Proyeccion = {
       if (transporte && diasTransporte > 0) lineas.push({ delCheque: true, fecha: disponible, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
         nombre: `Transporte (semana que sigue: ${dinero(transporte.porDia)} × ${diasTransporte} ${diasTransporte === 1 ? "día" : "días"})`,
         monto: -redondear(transporte.porDia * diasTransporte) });
+      this.bebidasLinea(lineas, disponible, true);
       if (comida) {
         const base = extrema && minima != null ? minima : comida.monto;
         const ya = this.comidaYaGastada(gastosComida, disponible);
@@ -265,6 +273,14 @@ const Proyeccion = {
           nombre: `Transporte que falta de esta semana (${partes.join(" + ")})`, monto: -t.total });
       }
     }
+
+    this.bebidasLinea(lineas, hoyClave, false);
+    // v161 · La compra del súper que no se anotó sigue haciendo falta hasta el próximo cobro. Antes se olvidaba el lunes y Puedes gastar subía de golpe.
+    const sinComprar = Bote.superSinComprar(extrema);
+    if (sinComprar > 0.005) lineas.push({ fecha: hoyClave, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida", nombre: "Súper de esta semana (sin comprar)", monto: -sinComprar });
+    // El bote: lo que guarda no es dinero disponible. Lo que ya está en una cuenta de ahorro no está en Tengo y no se resta
+    const enBote = Bote.estado().aparte;
+    if (enBote > 0.005) lineas.push({ fecha: hoyClave, orden: 0.1, tipo: "apartado", id: "bote", nombre: "Tu bote", monto: -enBote });
 
     // Vencimientos sin pagar (con las fechas movidas)
     // Lo que venció (hasta 35 días, desde que usas la app) y sigue sin pagarse NO desaparece: se cuenta como pago de hoy,

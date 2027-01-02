@@ -96,6 +96,11 @@ const Respaldo = {
     if (hay("plan") && r.plan.aportes != null && !(Array.isArray(r.plan.aportes) && r.plan.aportes.every(a => esObj(a) && typeof a.id === "string" && esNum(a.monto) && esObj(a.destino)
       && ["colchon", "meta", "cuenta"].includes(a.destino.tipo) && ["cobro", "semana", "dos", "mes", "libre"].includes(a.cada) && /^\d{4}-\d{2}-\d{2}$/.test(a.desde || "")
       && (a.fuera == null || typeof a.fuera === "boolean") && (a.hechos == null || (Array.isArray(a.hechos) && a.hechos.every(esObj)))))) return 'La clave "plan.aportes" del respaldo tiene un aporte dañado.';
+    if (hay("plan") && r.plan.bote != null) {
+      const b = r.plan.bote, dia = f => /^\d{4}-\d{2}-\d{2}$/.test(f || ""), num = v => v == null || (esNum(v) && v >= 0);
+      if (!esObj(b) || (b.desde != null && !dia(b.desde)) || !num(b.meta) || !num(b.sube) || (b.reglas != null && !(Array.isArray(b.reglas) && b.reglas.every(x => esObj(x) && dia(x.desde) && num(x.bebida))))
+        || (b.rotos != null && !(Array.isArray(b.rotos) && b.rotos.every(x => esObj(x) && dia(x.fecha) && esNum(x.monto) && x.monto >= 0)))) return 'La clave "plan.bote" del respaldo está dañada.';
+    }
     if (hay("dineroInicial") && !esNum(r.dineroInicial.monto)) return 'La clave "dineroInicial" del respaldo no trae un monto numérico.';
     if (hay("revision") && !esNum(r.revision.monto)) return 'La clave "revision" del respaldo no trae un monto numérico.';
     if (hay("lineaTiempo") && !esNum(r.lineaTiempo.dineroHoy)) return 'La clave "lineaTiempo" del respaldo no trae dineroHoy numérico.';

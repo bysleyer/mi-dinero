@@ -503,6 +503,7 @@ const Almacen = {
   },
 
   guardarFuturo(cambios) {
+    if ("comidaExtrema" in cambios) Bote.cambia({ ext: !!cambios.comidaExtrema }); // el bote mide el súper con el presupuesto de ese día
     return this.guardar("futuro", { ...this.leerFuturo(), ...cambios });
   },
 

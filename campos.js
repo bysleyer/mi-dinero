@@ -126,6 +126,8 @@ const CAMPOS_DATOS = (() => {
     // ----- Comida y transporte -----
     { id: "comidaNormal", seccion: "comida", etiqueta: "Súper (por semana)", tipo: "dinero",
       leer: d => gasto(d, "comida").monto, escribir: (d, v) => { gasto(d, "comida").monto = v; } },
+    { id: "bebidas", seccion: "comida", etiqueta: "Bebidas (por semana). Vacío = sin presupuesto", tipo: "dinero", opcional: true, destino: "plan",
+      leer: () => Bote.regla().bebida, escribir: v => { Bote.cambia({ bebida: v > 0 ? v : null }); } },
     { id: "comidaExtrema", seccion: "comida", etiqueta: "Súper en modo extremo (por semana)", tipo: "dinero",
       leer: d => (reglas(d).nivel1 || {}).comidaMinima ?? null,
       escribir: (d, v) => { reglas(d).nivel1 = { ...(reglas(d).nivel1 || {}), comidaMinima: v }; } },

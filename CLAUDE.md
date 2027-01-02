@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v160**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v161**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **¿Te mandó capturas de su banco?** Lee solo "Cuando mande capturas del banco". No hace falta leer el código.
 
@@ -43,7 +43,7 @@ La app publicada es la **v160**. Esta parte explica qué se cambió desde la v13
 - Cuando él reporte un error, revisa también la otra app y díselo. Él decide si se arregla en las dos.
 - `suave.js`, `barra.js` y `barra.css` son idénticos en las dos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, porque cada una tiene lo suyo (moneda, renta, sincronizar). No copies el archivo entero.
 
-**En qué punto estamos (2 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. La v155 corrigió seis fallas de la renta. La v156 corrige ocho formas en que la app podía engañarlo: salieron al atacarla, y él pidió arreglarlas todas. La v157 quita un texto que sobraba. La v158 corrige "¿Y si gasto…?", que no contestaba. La v159 resta sola las comisiones que siempre le cobran. La v160 dice si cada meta se cumple y cómo, y quita unos marcos de "Sobre ti". Las tres (v158 a v160) se publicaron juntas. Para volver atrás: `respaldo/v157` (lo que había antes de la v158), `respaldo/v156`, `respaldo/v155`, `respaldo/v154`, `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (2 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. La v155 corrigió seis fallas de la renta. La v156 corrige ocho formas en que la app podía engañarlo: salieron al atacarla, y él pidió arreglarlas todas. La v157 quita un texto que sobraba. La v158 corrige "¿Y si gasto…?", que no contestaba. La v159 resta sola las comisiones que siempre le cobran. La v160 dice si cada meta se cumple y cómo, y quita unos marcos de "Sobre ti". Las tres (v158 a v160) se publicaron juntas. La v161 agrega el bote de ahorros. Para volver atrás: `respaldo/v160`, `respaldo/v157` (lo que había antes de la v158), `respaldo/v156`, `respaldo/v155`, `respaldo/v154`, `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en su iPhone:*
 1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
@@ -59,6 +59,7 @@ La app publicada es la **v160**. Esta parte explica qué se cambió desde la v13
 10. De la v156: que las preguntas nuevas (pago a medias, compra parecida, gasto que no hizo, cuenta en negativo) se entiendan y se cierren bien.
 11. De la v159: que la comisión salga puesta al anotar el cheque, la renta y la luz. Él tiene que ponerlas antes en Más, Cobro y presupuesto, Comisiones.
 12. De la v160: entrar a una meta, arrastrar la barra de "Por cobro" y cambiar el día; y que en "Sobre ti" ya no salgan los marcos.
+13. De la v161: que el bote empiece el lunes 4 de enero, que al mantener presionado se rompa y que las ventanas del bote se vean bien. Él tiene que poner el presupuesto de bebidas y agregar su cuenta de ahorro.
 
 *Solo en Mi dinero, no en Rinde (se pasa solo si lo pide):* el vidrio, los avisos cortos, tocar un pago, cerrar deslizando y las deudas en el Orden. Rinde tampoco tiene las deudas en su Orden.
 
@@ -82,6 +83,7 @@ Cada archivo empieza con un comentario que dice qué hace. Los comentarios y nom
 | `plan.js` | Puedes gastar, Para después y lo apartado para cada pago |
 | `cuentas.js` · `cuentas-pantalla.js` | Cuentas y tarjetas: la cuenta · las ventanas |
 | `comisiones.js` | Lo que cobran siempre por retirar el cheque o pagar con tarjeta |
+| `bote.js` · `bote-pantalla.js`, `bote.css` | El bote: la cuenta · la tarjeta de Hoy y sus ventanas |
 | `metas-plan.js`, `metas-plan.css` | Dentro de una meta: si llega, cobro por cobro y qué cambiar. Solo prueba; no guarda |
 | `aportes.js` · `metas.js` · `planeados.js` | Aportes programados · metas · compras planeadas |
 | `pagos.js` · `pagosfijos.js` · `deudas.js` | Lo que vence · pagos fijos · Debo |
@@ -267,6 +269,7 @@ Si los saldos quedan como deben, repite el mismo comando con `--guardar` al fina
 | Una cuenta quedaba en negativo sin avisar | Nadie miraba el saldo antes de guardar | `Cuentas.seguro(mov)` pregunta antes. Úsalo en toda ventana nueva que saque dinero de una cuenta |
 | Con el cheque sin anotar, "¿De dónde sale Puedes gastar?" enseñaba "Cómo llegas a ese día", y no había tal día | La v156 cambió la cuenta de arriba y dejó el detalle de abajo | Si cambias de dónde sale un número, mira la ventana completa, no solo la cifra (v157). En Rinde, v29 |
 | En "¿Y si gasto…?" se escribía un monto y no salía nada | La pantalla esperaba el aviso `change` del campo. Desde la v154 el valor lo escribe la app, y por eso el iPhone no lo manda; Chrome sí, y por eso no se vio al probar | `decimales.js` avisa al salir del campo si el teléfono no lo hizo, y esa pantalla contesta mientras escribes. Prueba con `p-campos.js`, que imita al iPhone. Falta que lo confirme en su iPhone. Rinde no tiene el punto automático: no le pasa |
+| El lunes, si no se había anotado el súper, ese dinero salía de lo apartado y Puedes gastar subía de golpe | El súper solo se apartaba hasta el domingo | Sigue apartado hasta el próximo cobro (`Bote.superSinComprar`), y desde el sábado lo cuida el bote. Menos de la mitad del presupuesto cuenta como "falta la compra" (v161) |
 | No dejaba pagar la renta por adelantado antes de la factura | Se comparaba con lo que se debe hoy | El tope lo da `Proyeccion.topeRenta` |
 
 **De antes de la v131** (el detalle está en el historial, versiones 121 a 126). Si tocas esto, vuelve a probarlo:
@@ -328,6 +331,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v158** | "¿Y si gasto…?" contesta mientras escribes. Los demás campos de dinero que esperaban el mismo aviso también quedaron bien | Mandó una captura: puso un monto y no salió nada | `decimales.js`, `ysigasto.js` |
 | **v159** | Comisiones fijas por retirar y por pagar la renta, la luz, el internet o el teléfono: se restan en la cuenta, salen puestas al anotar y ya no cuentan como gasto de más | Dijo que se las cobran siempre y que debían estar presupuestadas | `comisiones.js`, `campos.js`, `proyeccion.js`, `app.js`, `nav.js`, `motor.js` |
 | **v160** | Cada meta dice si se cumple, qué poner en cada cobro y qué cambiar si no llega. Lo que gasta de más se mide con una semana normal, no con el promedio, y las metas ya lo cuentan. Sin marcos dentro de "Sobre ti" | Quería entrar a una meta y ver si la cumple y cómo; aprobó la maqueta y pidió calcular "con el más realista". Mandó dos capturas de los marcos | `metas-plan.js`, `metas.js`, `motor.js`, `planeados.js`, `estratega.js`, `vidrio.css` |
+| **v161** | El bote: lo que sobra de transporte (cada día), súper (al terminar el sábado) y bebidas (presupuesto por semana) se guarda solo. Se abre al llegar a la meta. Romperlo antes sube la meta. Si se pasa, se resta. No cuenta en Futuro ni en Puedes gastar | Quería ver cuánto ahorra y gastarlo solo al llegar a la meta. Pidió la penitencia, que restara los días en que se pasa, que empezara un lunes sin contar lo de antes y que ese dinero no contara, porque lo pasa a un ahorro. El presupuesto de bebidas fue idea suya: con paquetes no hay gasto diario que comparar | `bote.js`, `bote-pantalla.js`, `bote.css`, `proyeccion.js`, `cubrir.js`, `campos.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -342,6 +346,12 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v161, el bote:** el saldo no se guarda: sale de los movimientos cada vez (`Bote.estado`). Anotar tarde o borrar algo lo corrige solo.
+  - `plan.bote.reglas` guarda cada cambio con su día: prender, apagar o cambiar un presupuesto no toca los días que ya cerraron.
+  - `proyeccion.js` resta solo lo que sigue en Tengo (`aparte`). Lo que ya pasó a una cuenta de ahorro no está en Tengo: si se resta también, se cuenta dos veces. Por eso "Pasar dinero" pregunta si es del bote.
+  - **Al cerrar un día, Puedes gastar no cambia:** lo que se deja de apartar entra al bote. Si tocas esto, corre `p-bote.js`.
+  - En un movimiento, `bote` es cuánto es del bote y `paseo` es un viaje que no fue para el trabajo. Ninguno de los dos gasta los presupuestos.
+  - Sin presupuesto de bebidas, las bebidas cuentan como antes. Con él, se apartan cada semana y salen del gasto de más.
 - **v160, metas:** la única cuenta es `Metas.sugeridos`; la usan Hoy, la lista, la meta y "¿Y si gasto…?". Recibe lo que se prueba (`{ id, monto, fecha, precio, gasto }`) y no guarda nada.
   - Cuenta de entrada `Motor.sinEsperar().semana`, que ahora es la mediana de las últimas 4 semanas. Con `gasto: 0` da lo de antes. Las fechas grandes de Tu consejero, Estrategia, siguen sin ese gasto, y el texto lo dice.
   - Cada opción de "Cómo sí puedes" se prueba con la misma cuenta antes de enseñarla. No pongas una sin probarla: al mover la fecha o bajar el precio cambia lo que les toca a las otras metas.
@@ -480,7 +490,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 
 **2. Comparar con la versión anterior.** Saca la versión vieja con `git archive origin/main | tar x -C CARPETA`, ábrela con `APP=CARPETA` y compara los números de cada pantalla. Si no ibas a cambiar una cuenta, no debe cambiar ninguno. Usa la misma fecha en las dos (`p.clock.setFixedTime`).
 
-**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v160 dan esto; **solo importa lo que empeore**:
+**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v161 dan esto; **solo importa lo que empeore**:
 
 | Prueba | Pasa | Prueba | Pasa |
 |---|---|---|---|
@@ -493,6 +503,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 | `p-gaste` | 16 de 16 | `p-renta` | 14 de 14 |
 | `p-ocho` | 46 de 46 | `p-campos` | 18 de 18 |
 | `p-comisiones` | 41 de 41 | `p-metas` | 26 de 26 |
+| `p-bote` | 58 bien, 0 mal | | |
 
 - No corras más de cinco a la vez: con más, se caen por falta de tiempo y parece un error.
 - `g-v48`, `j-patrones` y `k-grupo1` se caen antes de terminar, igual que en la v141.

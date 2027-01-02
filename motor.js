@@ -39,9 +39,9 @@ const Motor = {
   // No cuentan: el súper y el transporte (la app ya los aparta), los pagos fijos, lo que compraste de tus planeados y lo que ya pusiste en "Se repiten".
   sinEsperar() {
     return this.memo("fuera", () => {
-      const lun = Plan.claveSemana(), d = Jornadas.sumarDias(lun, -28), ya = ["Súper", "Transporte", "Luz", "Internet", "Teléfono"];
+      const lun = Plan.claveSemana(), d = Jornadas.sumarDias(lun, -28), ya = ["Súper", "Transporte", "Luz", "Internet", "Teléfono", ...(Bote.bebidas() ? Bote.BEBIDAS : [])]; // las bebidas con presupuesto ya están en la cuenta
       const rep = Almacen.leerPlaneados().filter(g => Planeados.seRepite(g)).map(g => ({ palabras: [g.nombre, Vigilante.normal(g.nombre).split(/\s+/).find(p => p.length > 3)].filter(Boolean) }));
-      const todos = Almacen.leerMovimientos(), ms = todos.filter(m => m.tipo === "gasto" && !Comisiones.esperada(m, todos) && m.fecha >= d && m.fecha < lun && !ya.includes(m.categoria) && !m.vencimiento && !m.rentaMes && !m.planeadoId && !rep.some(r => Vigilante.entra(r, m)));
+      const todos = Almacen.leerMovimientos(), ms = todos.filter(m => m.tipo === "gasto" && !m.bote && !Comisiones.esperada(m, todos) && m.fecha >= d && m.fecha < lun && !ya.includes(m.categoria) && !m.vencimiento && !m.rentaMes && !m.planeadoId && !rep.some(r => Vigilante.entra(r, m)));
       // Compra única: la que marcaste, o una grande (desde unicaDesde) que no se repite en otra semana. Comida a domicilio y bebidas nunca se apartan solas.
       const mias = Almacen.leerMapa("estratega").unicas || {}, desde = this.unicaDesde(), normal = m => Vigilante.normal(m.nota || m.categoria).trim(), sem = m => Plan.claveSemana(Jornadas.aFecha(m.fecha));
       const unica = m => m.id in mias ? mias[m.id] : m.monto >= desde && !["Comida a domicilio", "Bebidas", "Snacks y bebidas"].includes(m.categoria) && !ms.some(o => normal(o) === normal(m) && sem(o) !== sem(m));

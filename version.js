@@ -5,9 +5,10 @@
  * Al sacar una versión: sube "numero" (y CACHE en sw.js, el mismo) y escribe en NOVEDADES de 1 a 3 renglones cortos,
  * en palabras sencillas. Si solo se arregló cómo se ve algo: "Se corrigió un error visual.", sin explicar cuál. Si no hay nada que el dueño vaya a notar, no pongas nada: no sale el aviso.
  */
-const VERSION_APP = { numero: 160, fecha: "2 ene 2027" };
+const VERSION_APP = { numero: 161, fecha: "2 ene 2027" };
 
 const NOVEDADES = {
+  161: ["Tu bote: lo que te sobre de transporte, súper y bebidas se guarda solo desde el lunes 4. Al llegar a la meta lo puedes gastar.", "Las bebidas pueden tener su presupuesto por semana. Está dentro del bote.", "El súper que no has comprado ya no cuenta como dinero libre."],
   160: ["Entra a una meta y mira si la vas a cumplir, cuánto poner en cada cobro y qué cambiar si no llegas."],
   159: ["La app ya puede restar sola las comisiones que siempre te cobran por retirar o por pagar. Ponlas en Más, Cobro y presupuesto, Comisiones."],
   158: ["Se corrigió un error: ¿Y si gasto…? ya contesta mientras escribes."],

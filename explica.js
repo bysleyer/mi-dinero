@@ -127,6 +127,7 @@ const Explica = {
           ${sem.llegaLibre > 0.005 ? `<div><span>${sem.sinAnotar ? "Y cuando anotes tu cheque" : `Y cuando cobres el ${escapar(this.dia(sem.desde).toLowerCase())}`}</span><b class="ex-entra">+${dinero(sem.llegaLibre)}</b></div>` : ""}
         </div>
         ${sp.total > 0.005 ? `<p class="ex-ayuda">Además debes ${dinero(sp.total)} sin un pago planeado (${escapar(sp.lista.map(d => d.nombre).join(", "))}). Eso no está restado aquí.</p>` : ""}
+        ${Bote.estado().aparte > 0.005 ? `<p class="ex-ayuda">Tu bote (${dinero(Bote.estado().aparte)}) ya está restado: no es dinero para gastar hasta que se abra o lo rompas.</p>` : ""}
         <p class="ex-ayuda">${espera ? "Es lo que tienes menos lo que sale hoy." : sem.libre > 0.005 ? `Si gastas más de ${dinero(sem.libre)}, ese día más apretado te quedarías corto.` : `Hoy no hay dinero libre: todo lo que tienes ya está comprometido para llegar a ese día.`} Los cheques que todavía no llegan son estimados.</p>
         ${ap && !espera ? `<h3 class="ex-sub">Cómo llegas a ese día</h3>${this.camino(pr, ap.fecha)}` : ""}`
     };

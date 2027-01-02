@@ -53,6 +53,10 @@ const Cubrir = {
     // 1) Usar el colchón (si está protegido y tiene algo)
     if (Proyeccion.protegerColchon() && Proyeccion.colchon() > 0) ops.push({ id: "colchon", costo: 0, titulo: "Usar lo de emergencias",
       detalle: `Tienes ${dinero(Proyeccion.colchon())} protegidos.`, costoTxt: "Sin costo (es tu ahorro)", mod: { proteger: false }, accion: "colchon" });
+    // 1b) Romper el bote: lo que guarda no está en la cuenta hasta que se rompe
+    const bo = Bote.estado();
+    if (bo.sacable > 0.005) ops.push({ id: "bote", costo: bo.abierto ? 0 : 1.8, titulo: bo.abierto ? "Usar tu bote" : "Romper tu bote", detalle: `Tienes ${dinero(bo.sacable)} en el bote.`,
+      costoTxt: bo.abierto ? "Sin costo: ya se abrió" : `Se abre después en ${dineroCorto(bo.meta + bo.b.sube)}`, mod: { extras: [{ fecha: hoy(), monto: bo.sacable, nombre: "Tu bote" }] }, accion: "bote" });
     // 2) Pasar un gasto planeado para después del faltante
     if (dest) Almacen.leerPlaneados().filter(g => !Planeados.comprado(g) && !Planeados.repetido(g) && g.elegido && g.elegido.some(p => p.fecha <= f.fin)).forEach(g => {
       const pendiente = redondear(g.elegido.reduce((s, p, i) => s + (Planeados.parteComprada(g, i) ? 0 : p.monto), 0));
@@ -194,7 +198,7 @@ const Cubrir = {
     $("cb-objetivo").innerHTML = `<p class="cb-faltante">${escapar(Proyeccion.textoFaltante(f))}</p>
       <p class="estado">Escenario: ${escapar(esc.titulo)}. Para cubrirlo, el dinero tiene que estar antes de esa fecha.</p>`;
     // En "Te recomiendo" el botón usa la opción tal como quedó en el plan (ej.: el teléfono dividido)
-    const boton = (o, i, delPlan = null) => o.accion ? `<button class="boton-chico lleno" data-cb-op="${i}" ${delPlan ? "data-cb-plan" : ""}>${{ colchon: "Usar", planeado: "Elegir otra fecha", comida: "Aplicar", mover: "Mover", pausar: "Pausar", deuda: o.planId ? "Cambiar" : "Ver en Debo" }[o.accion]}</button>` : "";
+    const boton = (o, i, delPlan = null) => o.accion ? `<button class="boton-chico lleno" data-cb-op="${i}" ${delPlan ? "data-cb-plan" : ""}>${{ colchon: "Usar", planeado: "Elegir otra fecha", comida: "Aplicar", mover: "Mover", pausar: "Pausar", bote: "Ver el bote", deuda: o.planId ? "Cambiar" : "Ver en Debo" }[o.accion]}</button>` : "";
     const filas = p.elegidas.map(o => `<li><div class="mov-info"><div class="mov-tipo">${escapar(o.titulo)}</div>
         <div class="mov-detalle">${escapar(o.detalle)}</div><div class="cb-costo">Costo: ${escapar(o.costoTxt.replace(/^./, c => c.toLowerCase()))}</div></div>
         <div class="pago-lado"><span class="mov-monto ok">cubre ${dinero(o.aporta)}</span>${boton(o, p.ops.findIndex(x => x.id === o.id), o)}</div></li>`);
@@ -220,6 +224,7 @@ const Cubrir = {
 
   aplicar(o) {
     const esc = this.escenario();
+    if (o.accion === "bote") return Cuentas.abrir("bote");
     if (o.accion === "colchon") { ColchonUI.cambiar(false); this.mostrar(); }
     if (o.accion === "comida") {
       Almacen.guardarFuturo({ comidaExtrema: true });

@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="tema.css">
   <link rel="stylesheet" href="ventanas.css">
   <link rel="stylesheet" href="metas-plan.css">
+  <link rel="stylesheet" href="bote.css">
   <link rel="stylesheet" href="vidrio.css">
   <link rel="stylesheet" href="gaste.css">
   <script src="arranque.js"></script>
@@ -231,6 +232,7 @@
     <!-- Resumen de esta semana (con el menú: el inicio es un resumen; registrar está en ＋) -->
     <section id="inicio-semana" class="inicio-semana" hidden aria-label="Resumen: lo que tengo y esta semana"><div class="kpis"><div id="kpi-semana" class="kpi-semana"></div></div></section>
     <!-- Lo que viene, lo de hoy y el consejero (con el menú); sin menú se ven los botones de siempre -->
+    <button type="button" class="tarjeta" id="bote" data-cu="bote-abrir" hidden></button>
     <section class="tarjeta" id="inicio-pagos">
       <h2>Lo que viene · 14 días</h2>
       <ul id="proximos-pagos" class="movimientos"></ul>
@@ -1186,6 +1188,7 @@
   <script src="cuentas.js"></script>
   <script src="decimales.js"></script>
   <script src="comisiones.js"></script>
+  <script src="bote.js"></script>
   <script src="campos.js"></script>
   <script src="app.js"></script>
   <script src="plan.js"></script>
@@ -1237,6 +1240,7 @@
   <script src="suave.js"></script>
   <script src="cuentas-pantalla.js"></script>
   <script src="aportes.js"></script>
+  <script src="bote-pantalla.js"></script>
   <script src="barra.js"></script>
   <script src="tema.js"></script>
   <script src="tocarpago.js"></script>

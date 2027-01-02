@@ -366,6 +366,8 @@ const Formularios = {
         // (antes, registrar la comida de la semana decía "te faltan $X más" aunque ya estaba prevista)
         const cat = $("f-categoria").value;
         let previsto = 0;
+        const beb = Bote.BEBIDAS.includes(cat) && !!Bote.bebidas();
+        if (beb) previsto = Bote.bebidas().falta;
         if (cat === "Transporte" || esComida(cat)) {
           const pr = Proyeccion.calcular({ horizonte: 10 });
           previsto = redondear(-pr.lineas.filter(l => l.id === (esComida(cat) ? "comida" : "transporte") && l.monto < 0 &&
@@ -381,7 +383,7 @@ const Formularios = {
         caja.innerHTML = (vig ? vig + "<br>" : "") + (e.agrega > 0
           ? `Con este gasto, el ${Futuro.dia(e.diaAgrega)} te faltan <strong>${dinero(e.agrega)}</strong> más para tus pagos.
              <button type="button" class="enlace f-efecto-boton" data-ver-gasto>Ver qué hacer</button>`
-          : previsto > 0.005 && extraReal <= 0.005 ? `Este gasto ya estaba apartado en tu cuenta (${esComida(cat) ? "súper" : "transporte"}: ${dinero(previsto)}).
+          : previsto > 0.005 && extraReal <= 0.005 ? `Este gasto ya estaba apartado en tu cuenta (${beb ? "bebidas" : esComida(cat) ? "súper" : "transporte"}: ${dinero(previsto)}).
              <button type="button" class="enlace f-efecto-boton" data-ver-gasto>Ver detalle</button>`
           : `Con lo que ya tienes previsto, este gasto no deja ningún día sin dinero.
              <button type="button" class="enlace f-efecto-boton" data-ver-gasto>Ver detalle</button>`);

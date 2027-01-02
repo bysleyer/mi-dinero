@@ -2478,7 +2478,7 @@ html.bloqueado body > *:not(.candado) { visibility: hidden; }
 .orden-hoy li button:disabled { opacity: .3; }
 .orden-hoy .boton-grande { width: 100%; }
 .orden-hoy .enlace { display: block; min-height: 44px; margin: 8px auto 0; }
-body.ordenando-hoy #inicio-pagos, body.ordenando-hoy #inicio-movimientos, body.ordenando-hoy #inicio-cierre, body.ordenando-hoy #ordenar-hoy { display: none !important; }
+body.ordenando-hoy #bote, body.ordenando-hoy #inicio-pagos, body.ordenando-hoy #inicio-movimientos, body.ordenando-hoy #inicio-cierre, body.ordenando-hoy #ordenar-hoy { display: none !important; }
 /* Corregir un aporte */
 .mt-paso.hecho .mt-p-nota { grid-column: 1; }
 .mt-paso .mt-cambiar { grid-column: 2; justify-self: end; min-height: 44px; padding: 0 0 0 16px; }

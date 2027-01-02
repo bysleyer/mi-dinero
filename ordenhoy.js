@@ -4,8 +4,9 @@
  * El orden se guarda solo en este aparato ("ordenHoy": lista de claves); no cambia ninguna cuenta.
  */
 const OrdenHoy = {
-  NORMAL: ["pagos", "movimientos", "cierre"],
+  NORMAL: ["bote", "pagos", "movimientos", "cierre"],
   TARJETAS: {
+    bote: { id: "bote", nombre: "Tu bote" },
     pagos: { id: "inicio-pagos", nombre: "Lo que viene" },
     movimientos: { id: "inicio-movimientos", nombre: "Últimos movimientos" },
     cierre: { id: "inicio-cierre", nombre: "Cierre de la semana", nota: "Sale de lunes a miércoles" }
@@ -15,7 +16,7 @@ const OrdenHoy = {
   leer() {
     const o = Almacen.leer("ordenHoy");
     const validas = Array.isArray(o) ? o.filter((k, i) => this.NORMAL.includes(k) && o.indexOf(k) === i) : [];
-    return [...validas, ...this.NORMAL.filter(k => !validas.includes(k))];
+    return [...(validas.includes("bote") ? [] : ["bote"]), ...validas, ...this.NORMAL.filter(k => k !== "bote" && !validas.includes(k))];
   },
 
   poner() {
