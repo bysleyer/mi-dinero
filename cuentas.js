@@ -143,6 +143,16 @@ const Cuentas = {
   paraTipo(t) { return t === "gasto" || t === "transporte" ? this.lista() : this.dinero(); },
   PREGUNTA: { gasto: "¿Con qué pagaste?", transporte: "¿Con qué pagaste?", ingreso: "¿A dónde entró?", pagoDeuda: "¿De dónde salió?" },
   // Le pone su cuenta a un movimiento nuevo. Si nadie la eligió, va a la principal: nunca a una tarjeta sin preguntar
+  // v156 · ¿Guardar esto dejaría la cuenta en negativo? Pregunta antes. true = se puede guardar.
+  async seguro(mov, quita = 0) {
+    if (!this.hay() || mov.incluidoEnCorreccion || !["gasto", "pagoDeuda", "pagoTarjeta"].includes(mov.tipo)) return true;
+    this.poner(mov);
+    const c = this.de(this.cuentaDe(mov)); if (!c || c.tipo === "credito") return true;
+    const hay = redondear(this.saldo(c) + quita), sale = -this.delta(mov, c.id), queda = redondear(hay - sale);
+    if (!(sale > 0) || queda >= -0.005) return true;
+    return preguntar({ titulo: `${c.nombre} quedaría en −${dinero(-queda)}`, filas: [["Hay", hay < 0 ? `−${dinero(-hay)}` : dinero(hay)], ["Vas a anotar", dinero(sale)]], nota: this.dinero().length > 1 ? "Revisa el monto o si pagaste con otra cuenta." : "Revisa el monto o corrige cuánto hay." }, "Guardar así", "Cambiarlo");
+  },
+
   poner(mov, elegida) {
     if (!this.hay() || !this.PREGUNTA[mov.tipo] || mov.cuenta) return mov;
     mov.cuenta = elegida || (this.principal() || {}).id;

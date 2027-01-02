@@ -737,6 +737,8 @@ async function guardarFormulario(evento) {
     const incluido = await preguntar(textoInicial, "Sí, ya estaba incluido", "No, fue después");
     if (incluido) mov.incluidoEnCorreccion = true;
   }
+  if (!(await Cuentas.seguro(mov))) return; // quedaría en negativo y dijo "Cambiarlo": el formulario sigue abierto
+  if (mov.vencimiento && mov.tipo === "gasto" && await Vencimientos.faltaResto(mov.vencimiento, mov.monto)) mov.parcial = true;
   if (!registrarMovimiento(mov)) {
     return mostrarError("No se pudo guardar en este dispositivo.");
   }

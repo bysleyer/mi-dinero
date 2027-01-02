@@ -244,7 +244,7 @@ const Deudas = {
 
   textoLibre(p) {
     if (p.libre === "ya") return "Ya no tienes deudas";
-    if (!p.libre) return "No se alcanza a pagar en 2 años";
+    if (!p.libre) return Plan.sinAporte() ? "Tu aporte está en $0" : "No se alcanza a pagar en 2 años";
     return `${mesAño(p.libre)} (${p.semanas} sem.)`;
   },
 
@@ -338,7 +338,7 @@ const Deudas = {
     }
     if (!p.libre) {
       caja.innerHTML = `<p class="k">Tu día de libertad</p><p class="fecha fecha-chica">Todavía no se alcanza</p>
-        <p class="sem">Con estos números no llegas en 2 años.</p>${barra}`;
+        <p class="sem">${Plan.sinAporte() ? "Tu aporte está en $0: nada de lo que te sobra va a tus deudas." : "Con estos números no llegas en 2 años."}</p>${barra}`;
     } else {
       caja.innerHTML = `<p class="k">Tu día de libertad</p><p class="fecha">${fechaLibertad(p.libre)}</p>
         <p class="sem">${p.semanas <= 1 ? "Falta menos de 1 semana" : `Faltan unas ${p.semanas} semanas`}</p>${barra}`;

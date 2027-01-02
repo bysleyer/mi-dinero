@@ -134,6 +134,14 @@ const Planeados = {
     return mejor;
   },
 
+  // v156 · La vez que ya pasó y no dijiste si la hiciste. Solo la última, y mientras no llegue la que sigue: no se juntan varias. null si no hay.
+  sinHacer(g) {
+    const h = hoy(), desde = this.repetido(g) ? Jornadas.sumarDias(h, -(g.repite.cada === "semana" ? 6 : 27)) : Vencimientos.desdeVencidos(h);
+    let u = null;
+    (g.elegido || []).forEach((p, i) => { if (!p.retirada && p.fecha <= h && p.fecha >= desde && (u == null || p.fecha > g.elegido[u].fecha || (p.fecha === g.elegido[u].fecha && this.activa(g, i)))) u = i; });
+    return u != null && g.elegido[u].fecha < h && this.activa(g, u) ? u : null;
+  },
+
   siguientes(g, n) {
     const px = this.proxima(g);
     return (g.elegido || []).filter((p, i) => this.activa(g, i) && px && p.fecha > px.fecha).map(p => p.fecha).sort().slice(0, n);

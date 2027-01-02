@@ -107,8 +107,21 @@ const Vencimientos = {
   // Movimientos que ya pagaron cada vencimiento
   pagados() {
     const set = new Set();
-    Almacen.leerMovimientos().forEach(m => { if (m.vencimiento) set.add(m.vencimiento); });
+    Almacen.leerMovimientos().forEach(m => { if (m.vencimiento && !m.parcial) set.add(m.vencimiento); });
     return set;
+  },
+
+  // v156 · Lo pagado de una factura cuando dijiste que falta el resto (parcial): { clave: suma }
+  abonos() {
+    const s = {};
+    Almacen.leerMovimientos().forEach(m => { if (m.vencimiento && m.parcial) s[m.vencimiento] = redondear((s[m.vencimiento] || 0) + m.monto); });
+    return s;
+  },
+  // Aplica lo abonado a una parte: queda por pagar solo lo que falta
+  conAbono(p, ab) {
+    if (!(ab > 0) || p.pagado) return p;
+    const falta = redondear(p.monto - ab);
+    return falta > 0.005 ? { ...p, monto: falta, abonado: ab } : { ...p, pagado: true };
   },
 
   // Facturas mensuales de mis datos (fuera de la renta): su letra en el calendario y la categoría con que se registran.
@@ -207,7 +220,7 @@ const Vencimientos = {
     const originales = Object.values(movidos).map(m => m.fechaOriginal);
     const desdeAmplio = [desde, ...originales].sort()[0];
     const hastaAmplio = [hasta, ...originales].sort().slice(-1)[0];
-    const pagados = this.pagados();
+    const pagados = this.pagados(), abonos = this.abonos();
     const items = [];
     this.entreBase(desdeAmplio, hastaAmplio).forEach(item => {
       // Las deudas de pago inmediato (internet atrasado) salen "hoy" cada día: su clave no lleva fecha
@@ -226,8 +239,8 @@ const Vencimientos = {
           pago = redondear(pago - usa);
           const lista = renta ? item.partes[0].saldada || pt.monto - usa < 0.005 : !item.inmediato && pagados.has(clave);
           items.push({ ...item, fecha: pt.fecha, movido: { ...info, parte: i + 1 },
-            partes: [{ nombre: `${item.nombre} (parte ${i + 1} de ${m.partes.length})`, monto: renta && !lista ? redondear(pt.monto - usa) : pt.monto, accion, clave,
-                       sinClave: !!item.inmediato, pagado: lista, ...(renta && !lista && usa > 0.005 ? { abonado: usa } : {}) }] });
+            partes: [this.conAbono({ nombre: `${item.nombre} (parte ${i + 1} de ${m.partes.length})`, monto: renta && !lista ? redondear(pt.monto - usa) : pt.monto, accion, clave,
+                       sinClave: !!item.inmediato, pagado: lista, ...(renta && !lista && usa > 0.005 ? { abonado: usa } : {}) }, renta ? 0 : abonos[clave])] });
         });
       }
       // Recargo acordado al mover un pago (ej.: préstamo de una persona): línea aparte en la última fecha.
@@ -246,7 +259,7 @@ const Vencimientos = {
         if (!Planeados.activa(g, i)) return; // comprada, saltada o retirada
         const varias = g.elegido.length > 1 && !Planeados.repetido(g);
         const nombre = `${g.nombre}${varias ? ` (parte ${i + 1} de ${g.elegido.length})` : ""}`;
-        items.push({ id: "planeado", planeadoId: g.id, parte: i, planeado: true, letra: "P", orden: 15, fecha: pt.fecha, nombre,
+        items.push({ id: "planeado", pasado: pt.fecha < hoy() && Planeados.sinHacer(g) !== i, planeadoId: g.id, parte: i, planeado: true, letra: "P", orden: 15, fecha: pt.fecha, nombre,
           claveMov: `planeado-${g.id}#${i}@${pt.fecha}`,
           partes: [{ nombre: `${nombre} (planeado)`, monto: pt.monto, clave: `planeado-${g.id}#${i}`, sinClave: true,
                      accion: { tipo: "gasto", categoria: g.categoria, planeadoId: g.id, parte: i } }] });
@@ -310,29 +323,39 @@ const Vencimientos = {
   // Un pago ya vencido que se registró como gasto normal (sin tocar "Ya lo pagué") cuenta como pagado si hay un gasto de
   // la MISMA categoría (o un pago a la misma deuda) en los 7 días antes del vencimiento o después, de monto parecido (50 %–150 %).
   // La categoría "Otros" no se empareja (daría falsos positivos). Contarlo de más es el error seguro.
-  pagadoSinClave(p, fecha) {
+  // v156 · En una factura solo se da por pagada sola si el monto es el mismo; si solo se parece, se pregunta (posible).
+  pagadoSinClave(p, fecha, total) { return !!this.parecido(p, fecha, true, null, total); },
+  posible(p, fecha, clave) { const m = p.accion && p.accion.tipo === "gasto" && this.parecido(p, fecha, false, clave); return m ? m.id : null; },
+  // total: la factura entera (la luz: consumo + cuota del plan), por si se anotó todo junto
+  parecido(p, fecha, seguro, clave, total = p.monto) {
     const a = p.accion || {};
-    if (a.tipo === "gasto" && (!a.categoria || a.categoria === "Otros")) return false;
-    if (a.tipo !== "gasto" && a.tipo !== "pagoDeuda") return false;
-    const desde = Jornadas.sumarDias(fecha, -7), hasta = hoy();
-    return Almacen.leerMovimientos().some(m => !m.vencimiento && !m.planeadoId && m.fecha >= desde && m.fecha <= hasta &&
+    if (a.tipo === "gasto" && (!a.categoria || a.categoria === "Otros")) return null;
+    if (a.tipo !== "gasto" && a.tipo !== "pagoDeuda") return null;
+    const igual = seguro && a.tipo === "gasto", cerca = Jornadas.sumarDias(fecha, 20); // uno de mucho después puede ser el del mes que sigue
+    const desde = Jornadas.sumarDias(fecha, -7), hasta = igual && cerca < hoy() ? cerca : hoy();
+    return Almacen.leerMovimientos().filter(m => !m.vencimiento && !m.planeadoId && m.fecha >= desde && m.fecha <= hasta &&
       (a.tipo === "gasto" ? m.tipo === "gasto" && m.categoria === a.categoria : m.tipo === "pagoDeuda" && m.deudaId === a.deudaId) &&
-      m.monto >= p.monto * 0.5 && m.monto <= p.monto * 1.5);
+      (igual ? Math.abs(m.monto - p.monto) < 0.01 || Math.abs(m.monto - total) < 0.01 : m.monto >= p.monto * 0.5 && m.monto <= p.monto * 1.5) && !(clave && (m.noEs || []).includes(clave)))
+      .sort((x, y) => Math.abs(x.monto - p.monto) - Math.abs(y.monto - p.monto))[0] || null;
   },
 
   // Vencimientos según las fechas normales (sin mover)
   entreBase(desde, hasta) {
     const hoyClave = hoy();
-    const pagados = this.pagados();
+    const pagados = this.pagados(), abonos = this.abonos();
     const items = [];
     let meses = null; // los meses de renta, una sola vez
     const agregar = (item, fecha) => {
       item.fecha = fecha;
+      const total = redondear(item.partes.reduce((s, p) => s + p.monto, 0));
       item.partes = item.partes.map((p, i) => {
         const clave = p.clave || `${item.id}-${i}@${fecha}`;
         if (p.saldada !== undefined) return { ...p, clave, pagado: p.saldada }; // la renta: según lo que falta, no si hay un pago
         if (p.exacto) return { ...p, clave, pagado: pagados.has(clave) };
-        return { ...p, clave, pagado: !p.sinClave && (pagados.has(clave) || (fecha < hoyClave && this.pagadoSinClave(p, fecha))) };
+        if (p.sinClave) return { ...p, clave, pagado: false };
+        if (abonos[clave] && !pagados.has(clave)) return this.conAbono({ ...p, clave, pagado: false }, abonos[clave]);
+        const pagado = pagados.has(clave) || (fecha < hoyClave && this.pagadoSinClave(p, fecha, total));
+        return { ...p, clave, pagado, posible: !pagado && fecha < hoyClave ? this.posible(p, fecha, clave) : null };
       });
       items.push(item);
     };
@@ -472,9 +495,12 @@ const Vencimientos = {
     const viejas = vieja ? this.entre(vieja.fecha, Jornadas.sumarDias(desde, -1)).filter(i => i.id === "renta") : [];
     [...viejas, ...this.entre(desde, hasta)].forEach(item => item.partes.forEach(p => {
       const dias = this.diasHasta(item.vencio || item.fecha);
-      if (dias < 0 && p.pagado) return; // lo pagado que ya pasó no hace falta verlo
+      if (dias < 0 && (p.pagado || item.pasado)) return; // lo pagado que ya pasó no hace falta verlo
       filas.push({ item, p, dias });
     }));
+    // v156 · Lo que espera una respuesta va primero: en Hoy solo se ven las primeras filas
+    const pregunta = f => f.p.posible || (f.item.planeado && f.dias < 0) ? 0 : 1;
+    filas.sort((x, y) => pregunta(x) - pregunta(y));
 
     $("proximos-pagos").innerHTML = filas.length === 0
       ? `<p class="vacio">No hay pagos en los próximos ${this.DIAS_ADELANTE} días.</p>`
@@ -492,7 +518,7 @@ const Vencimientos = {
             <li class="pago-fila ${dias <= 3 ? "amarillo" : ""}">
               <div class="mov-info">
                 <div class="mov-tipo">${escapar(item.nombre)} <span class="marca-planeado">planeado</span></div>
-                <div class="mov-detalle">${this.cuandoCorto(item.fecha, dias).replace("Vence", "Toca")}</div>
+                <div class="mov-detalle">${this.cuandoCorto(item.fecha, dias).replace("Vence", "Toca").replace("Venció", "Tocaba")}${dias < 0 ? ". ¿Lo hiciste?" : ""}</div>
               </div>
               <div class="pago-lado">
                 <span class="mov-monto">${dineroCorto(p.monto)}</span>
@@ -515,7 +541,7 @@ const Vencimientos = {
             <li class="pago-fila ${color}">
               <div class="mov-info">
                 <div class="mov-tipo">${simbolo ? `<span aria-hidden="true">${simbolo}</span> ` : ""}${escapar(p.nombre)}</div>
-                <div class="mov-detalle">${sinFecha ? "Sin fecha · págalo cuando puedas" : this.cuandoCorto(item.fecha, dias)}${p.estimado && !p.pagado ? ' · <span class="marca-estimado">estimado</span>' : ""}${p.abonado > 0.005 && !p.pagado ? `. Pagaste ${dinero(p.abonado)}` : ""}</div>
+                <div class="mov-detalle">${sinFecha ? "Sin fecha · págalo cuando puedas" : this.cuandoCorto(item.fecha, dias)}${p.estimado && !p.pagado ? ' · <span class="marca-estimado">estimado</span>' : ""}${p.abonado > 0.005 && !p.pagado ? `. Pagaste ${dinero(p.abonado)}` : ""}${p.posible ? ". ¿Ya lo pagaste?" : ""}</div>
                 ${movido}
               </div>
               <div class="pago-lado">
@@ -527,6 +553,15 @@ const Vencimientos = {
         }).join("");
     this._filas = filas;
     if (typeof Metas !== "undefined") Metas.enLoQueViene(this); // v128: el aporte que toca y lo juntado de las metas
+  },
+
+  // v156 · Pagaste menos de lo que dice la factura: ¿falta el resto o llegó por menos? Devuelve true si falta.
+  // No se pregunta si el monto de la app es solo un estimado, ni en deudas (lo que no pagas sigue en su saldo).
+  async faltaResto(clave, monto) {
+    const f = (this._filas || []).find(x => x.p.clave === clave), p = f && f.p;
+    if (!p || p.pagado || p.estimado || p.accion.tipo !== "gasto" || p.accion.planeadoId || f.item.id === "recargo" || p.monto - monto < 1) return false;
+    const resto = redondear(p.monto - monto);
+    return preguntar({ titulo: "¿Falta pagar el resto?", filas: [[p.nombre.replace(/\s*\(.*\)$/, ""), dinero(p.monto)], ["Pagaste", dinero(monto)], ["Diferencia", dinero(resto)]] }, `Sí, me faltan ${dinero(resto)}`, "No, llegó por menos");
   },
 
   // "Ya lo pagué": abre el formulario del Bloque 2 con el monto (editable)

@@ -112,19 +112,22 @@ const Explica = {
   // ---------- Puedes gastar ----------
   libre() {
     const sem = Plan.semanaReal(), pr = sem.pr, ap = sem.apretado;
+    const espera = sem.sinAnotar && sem.sinCheque <= ap.saldo + 0.005 && sem.sinCheque <= sem.libreCheque + 0.005, sp = Plan.sinPlan(); // manda lo que hay hoy, no el día más apretado
+    const deHoy = espera ? pr.porDia[hoy()].lineas.filter(l => l.tipo !== "cheque" && l.tipo !== "aporte" && !l.delCheque) : [];
     const pagosDelDia = ap ? pr.porDia[ap.fecha].lineas.filter(l => l.monto < 0) : [];
     return {
       titulo: "¿De dónde sale Puedes gastar?",
-      html: `<p class="ex-ayuda">Es lo que puedes gastar hoy <b>sin quedarte corto ningún día</b> de los próximos 3 meses, contando tus pagos y los cheques que esperas.</p>
+      html: `<p class="ex-ayuda">Es lo que puedes gastar hoy <b>sin quedarte corto ningún día</b> de los próximos 3 meses, contando tus pagos y los cheques que esperas.${sem.sinAnotar ? " El cheque que no has anotado no cuenta como dinero tuyo hasta que lo anotes." : ""}</p>
         <div class="ex-formula">
           ${pr.protegido && pr.colchon > 0.005 ? `<div><span>Tienes hoy</span><b>${this.signo(redondear(sem.inicial + pr.colchon))}</b></div>
           <div><span>Menos tus emergencias (protegidas)</span><b class="ex-sale">−${dinero(pr.colchon)}</b></div>
           <div><span>Para la cuenta</span><b>${this.signo(sem.inicial)}</b></div>` : `<div><span>Tienes hoy</span><b>${this.signo(sem.inicial)}</b></div>`}
-          ${ap ? `<div><span>Tu día más apretado: ${escapar(this.dia(ap.fecha).toLowerCase())}${pagosDelDia.length ? ` (${escapar(pagosDelDia.map(l => l.nombre).join(", "))})` : ""}</span><b>te quedan ${this.signo(redondear(ap.saldo))}</b></div>` : ""}
+          ${espera ? deHoy.map(l => `<div><span>${escapar(l.nombre)}</span><b class="${l.monto < 0 ? "ex-sale" : "ex-entra"}">${l.monto < 0 ? "−" : "+"}${dinero(Math.abs(l.monto))}</b></div>`).join("") : ap ? `<div><span>Tu día más apretado: ${escapar(this.dia(ap.fecha).toLowerCase())}${pagosDelDia.length ? ` (${escapar(pagosDelDia.map(l => l.nombre).join(", "))})` : ""}</span><b>te quedan ${this.signo(redondear(ap.saldo))}</b></div>` : ""}
           <div class="ex-total"><span>Puedes gastar</span><b>${dinero(sem.libre)}</b></div>
-          ${sem.llegaLibre > 0.005 ? `<div><span>Y cuando cobres el ${escapar(this.dia(sem.desde).toLowerCase())}</span><b class="ex-entra">+${dinero(sem.llegaLibre)}</b></div>` : ""}
+          ${sem.llegaLibre > 0.005 ? `<div><span>${sem.sinAnotar ? "Y cuando anotes tu cheque" : `Y cuando cobres el ${escapar(this.dia(sem.desde).toLowerCase())}`}</span><b class="ex-entra">+${dinero(sem.llegaLibre)}</b></div>` : ""}
         </div>
-        <p class="ex-ayuda">${sem.libre > 0.005 ? `Si gastas más de ${dinero(sem.libre)}, ese día más apretado te quedarías corto.` : `Hoy no hay dinero libre: todo lo que tienes ya está comprometido para llegar a ese día.`} Los cheques que todavía no llegan son estimados.</p>
+        ${sp.total > 0.005 ? `<p class="ex-ayuda">Además debes ${dinero(sp.total)} sin un pago planeado (${escapar(sp.lista.map(d => d.nombre).join(", "))}). Eso no está restado aquí.</p>` : ""}
+        <p class="ex-ayuda">${espera ? "Es lo que tienes menos lo que sale hoy." : sem.libre > 0.005 ? `Si gastas más de ${dinero(sem.libre)}, ese día más apretado te quedarías corto.` : `Hoy no hay dinero libre: todo lo que tienes ya está comprometido para llegar a ese día.`} Los cheques que todavía no llegan son estimados.</p>
         <h3 class="ex-sub">Cómo llegas a ese día</h3>
         ${ap ? this.camino(pr, ap.fecha) : ""}`
     };

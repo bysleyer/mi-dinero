@@ -201,14 +201,14 @@ const Proyeccion = {
         const { comida, transporte, minima } = Datos.conFecha(dispPrev, () => ({
           comida: Vencimientos.gasto("comida"), transporte: Vencimientos.gasto("transporte"), minima: this.comidaMinima() }));
         const diasT = transporte ? this.diasTransporte(lunesSig, transporte.diasPorSemana) : 0;
-        if (transporte && diasT > 0) lineas.push({ fecha: hoyClave, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
+        if (transporte && diasT > 0) lineas.push({ delCheque: true, fecha: hoyClave, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
           nombre: `Transporte (semana que sigue: ${dinero(transporte.porDia)} × ${diasT} ${diasT === 1 ? "día" : "días"})`,
           monto: -redondear(transporte.porDia * diasT) });
         if (comida) {
           const base = extrema && minima != null ? minima : comida.monto;
           const ya = this.comidaYaGastada(gastosComida, dispPrev);
           const falta = redondear(Math.max(0, base - ya));
-          if (falta > 0.005) lineas.push({ fecha: hoyClave, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
+          if (falta > 0.005) lineas.push({ delCheque: true, fecha: hoyClave, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
             nombre: (extrema && minima != null ? "Súper (modo extremo" : "Súper (semana que sigue") + (ya > 0.005 ? `, ya gastaste ${dinero(ya)})` : ")"),
             monto: -falta });
         }
@@ -238,14 +238,14 @@ const Proyeccion = {
       const { comida, transporte, minima } = Datos.conFecha(disponible, () => ({
         comida: Vencimientos.gasto("comida"), transporte: Vencimientos.gasto("transporte"), minima: this.comidaMinima() }));
       const diasTransporte = transporte ? this.diasTransporte(lunesSig, transporte.diasPorSemana) : 0;
-      if (transporte && diasTransporte > 0) lineas.push({ fecha: disponible, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
+      if (transporte && diasTransporte > 0) lineas.push({ delCheque: true, fecha: disponible, orden: Prioridad.orden("transporte") ?? 3, tipo: "semanal", id: "transporte",
         nombre: `Transporte (semana que sigue: ${dinero(transporte.porDia)} × ${diasTransporte} ${diasTransporte === 1 ? "día" : "días"})`,
         monto: -redondear(transporte.porDia * diasTransporte) });
       if (comida) {
         const base = extrema && minima != null ? minima : comida.monto;
         const ya = this.comidaYaGastada(gastosComida, disponible);
         const falta = redondear(Math.max(0, base - ya));
-        if (falta > 0.005) lineas.push({ fecha: disponible, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
+        if (falta > 0.005) lineas.push({ delCheque: true, fecha: disponible, orden: Prioridad.orden("comida") ?? 4, tipo: "semanal", id: "comida",
           nombre: (extrema && minima != null ? "Súper (modo extremo" : "Súper (semana que sigue") + (ya > 0.005 ? `, ya gastaste ${dinero(ya)})` : ")"),
           monto: -falta });
       }
@@ -270,7 +270,7 @@ const Proyeccion = {
     const atras = Vencimientos.desdeVencidos(hoyClave);
     Vencimientos.entre(atras, fin).forEach(item => {
       const vencido = item.fecha < hoyClave;
-      if (vencido && (item.planeado || item.inmediato)) return; // los gastos planeados y lo atrasado sin fecha no se arrastran; el pago planeado a una deuda sí (v155)
+      if (vencido && (item.pasado || item.inmediato)) return; // lo atrasado sin fecha no se arrastra. Un gasto planeado que no hiciste sí, hasta que digas qué pasó (v156)
       if (item.alerta || [].concat(excluir || []).includes(item.claveMov)) return; // excluir: una clave o varias
       if (item.id === "renta") return; // la renta se cuenta aparte (rentaLineas)
       if (item.inmediato && !item.movido) return; // deuda atrasada sin fecha (internet atrasado): no se asume que la pagas

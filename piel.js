@@ -22,10 +22,10 @@ const Piel = {
       caja.insertAdjacentHTML("afterend", `<div id="piel-rapidos" class="px-rapidos" role="group" aria-label="Anotar rápido">${[["gasto", "Gasté", '<path d="M7 17 17 7M9 7h8v8"/>'], ["ingreso", "Me pagaron", '<path d="M17 7 7 17M15 17H7V9"/>'], ["pagoDeuda", "Pagué deuda", '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18"/>'], ["ysi", "¿Y si…?", '<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7"/><path d="M12 17.5v.1"/>']].map(([k, n, d]) => `<button type="button" data-p-rap="${k}"><span>${this.ic(d)}</span>${n}</button>`).join("")}</div>`);
       s = document.getElementById("piel-semana"); t = document.getElementById("piel-pers");
     }
-    const sem = Plan.semanaReal(), [p, dice] = Poses.actual(sem);
+    const sem = Plan.semanaReal(), [p, dice] = Poses.actual(sem), sp = Plan.sinPlan(); // v156: lo que debes y no está en la cuenta
     s.innerHTML = this.semana(sem);
     const kl = caja.querySelector("#kpi-semana .kpi-libre") || caja.querySelector(".kpi-libre"); // guardado antes de redibujar el globo
-    t.innerHTML = `<div class="px-dice"><div class="px-globo"><p>${escapar(dice.trim())}</p></div>${p === "falta" ? '<button type="button" class="px-cubrir" data-cubrir>¿Cómo lo cubro?</button>' : ""}</div>${Poses.img(p, "Tú: " + Poses.TODAS[p])}`;
+    t.innerHTML = `<div class="px-dice"><div class="px-globo"><p>${escapar(dice.trim())}</p></div>${p === "falta" ? '<button type="button" class="px-cubrir" data-cubrir>¿Cómo lo cubro?</button>' : ""}${sp.total > 0.005 ? `<button type="button" class="px-debes" data-debes="${escapar(sp.lista[0].id)}">Debes ${dinero(sp.total)} sin un pago planeado</button>` : ""}</div>${Poses.img(p, "Tú: " + Poses.TODAS[p])}`;
     t.querySelector(".px-globo").prepend(kl); // "Puedes gastar" lo dice tu personaje, con su motivo debajo
     caja.dataset.pose = p; kl.toggleAttribute("data-cero", !(sem.libre > 0.005));
     t.classList.toggle("sin-yo", !Poses.imagenes[p]);
@@ -75,6 +75,7 @@ const Piel = {
       const li = e.target.closest("li.px-ok:not(.pago-fila)"); if (li && !e.target.closest("button")) abre(li);
     });
     document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("li.px-ok:not(.pago-fila)")) { e.preventDefault(); abre(e.target); } });
+    document.addEventListener("click", e => { const b = e.target.closest("[data-debes]"); if (!b) return; if (typeof Debo !== "undefined") Debo.abiertas.add(b.dataset.debes); Nav.ir("deudas"); const d = $("dx-" + b.dataset.debes); if (d) d.scrollIntoView({ block: "center" }); });
     window.addEventListener("personaje-cambio", () => this.hoy());
     this.hoy();
   }
