@@ -128,8 +128,7 @@ const Explica = {
         </div>
         ${sp.total > 0.005 ? `<p class="ex-ayuda">Además debes ${dinero(sp.total)} sin un pago planeado (${escapar(sp.lista.map(d => d.nombre).join(", "))}). Eso no está restado aquí.</p>` : ""}
         <p class="ex-ayuda">${espera ? "Es lo que tienes menos lo que sale hoy." : sem.libre > 0.005 ? `Si gastas más de ${dinero(sem.libre)}, ese día más apretado te quedarías corto.` : `Hoy no hay dinero libre: todo lo que tienes ya está comprometido para llegar a ese día.`} Los cheques que todavía no llegan son estimados.</p>
-        <h3 class="ex-sub">Cómo llegas a ese día</h3>
-        ${ap ? this.camino(pr, ap.fecha) : ""}`
+        ${ap && !espera ? `<h3 class="ex-sub">Cómo llegas a ese día</h3>${this.camino(pr, ap.fecha)}` : ""}`
     };
   },
 
