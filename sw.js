@@ -80,6 +80,7 @@ const ARCHIVOS = [
   "./aportes.js",
   "./comisiones.js",
   "./bote.js",
+  "./bote3d.js",
   "./bote-pantalla.js",
   "./barra.css",
   "./barra.js",

@@ -8,7 +8,7 @@
 const VERSION_APP = { numero: 161, fecha: "2 ene 2027" };
 
 const NOVEDADES = {
-  161: ["Tu bote: lo que te sobre de transporte, súper y bebidas se guarda solo desde el lunes 4. Al llegar a la meta lo puedes gastar.", "Las bebidas pueden tener su presupuesto por semana. Está dentro del bote.", "El súper que no has comprado ya no cuenta como dinero libre."],
+  161: ["Tu bote: lo que te sobre de transporte, súper y bebidas se guarda solo desde el lunes 4. Es de cristal, con monedas: gíralo y agítalo. Al llegar a la meta lo puedes gastar.", "Las bebidas pueden tener su presupuesto por semana. Está dentro del bote.", "El súper que no has comprado ya no cuenta como dinero libre."],
   160: ["Entra a una meta y mira si la vas a cumplir, cuánto poner en cada cobro y qué cambiar si no llegas."],
   159: ["La app ya puede restar sola las comisiones que siempre te cobran por retirar o por pagar. Ponlas en Más, Cobro y presupuesto, Comisiones."],
   158: ["Se corrigió un error: ¿Y si gasto…? ya contesta mientras escribes."],

@@ -41,3 +41,12 @@ html.claro :is(.bo-g.mal, .bo-l b.men, .bo-l small.ojo) { color: #8a5200; }
 .bo-manten.va { color: #fff !important; }
 .bo-manten.va i { transform: scaleX(1); transition: transform 1.2s linear; }
 :is(#bote, .bo-fila, .bo-manten):focus-visible { outline: 2px solid #59a0ff; outline-offset: 2px; }
+/* El bote en 3D (bote3d.js) */
+#bote .bo-foto{flex:none;width:84px;height:96px;margin:-6px -4px -6px -8px;display:block}
+/* El escenario va de borde a borde, para que el bote no se corte al moverlo */
+.bo-esc{position:relative;width:calc(100% + 32px);margin:-48px -16px -4px;height:388px}
+.bo-3d{display:block;width:100%;height:100%;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bo-3d.va{cursor:grabbing!important}
+.bo-3d:focus-visible{outline:2px solid #59a0ff;outline-offset:-4px;border-radius:24px}
+.cu-atras{position:relative;z-index:1}.bo-k,.bo-pista{text-wrap:balance}.bo-top .bo-pista{font-size:14px;color:var(--ta6a6b0);margin:0 0 8px}
+.bo-res{display:grid;gap:12px;text-align:center;align-content:start}.bo-res .bo-ojo{text-align:left;margin:0}
+@media(max-width:350px){.bo-esc{height:344px}}

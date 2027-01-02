@@ -59,7 +59,7 @@ La app publicada es la **v161**. Esta parte explica qué se cambió desde la v13
 10. De la v156: que las preguntas nuevas (pago a medias, compra parecida, gasto que no hizo, cuenta en negativo) se entiendan y se cierren bien.
 11. De la v159: que la comisión salga puesta al anotar el cheque, la renta y la luz. Él tiene que ponerlas antes en Más, Cobro y presupuesto, Comisiones.
 12. De la v160: entrar a una meta, arrastrar la barra de "Por cobro" y cambiar el día; y que en "Sobre ti" ya no salgan los marcos.
-13. De la v161: que el bote empiece el lunes 4 de enero, que al mantener presionado se rompa y que las ventanas del bote se vean bien. Él tiene que poner el presupuesto de bebidas y agregar su cuenta de ahorro.
+13. De la v161: que el bote empiece el lunes 4 de enero, que el frasco gire, se agite y se rompa fluido (en computadora no se puede saber) y que las ventanas del bote se vean bien. Él tiene que poner el presupuesto de bebidas y agregar su cuenta de ahorro.
 
 *Solo en Mi dinero, no en Rinde (se pasa solo si lo pide):* el vidrio, los avisos cortos, tocar un pago, cerrar deslizando y las deudas en el Orden. Rinde tampoco tiene las deudas en su Orden.
 
@@ -83,7 +83,7 @@ Cada archivo empieza con un comentario que dice qué hace. Los comentarios y nom
 | `plan.js` | Puedes gastar, Para después y lo apartado para cada pago |
 | `cuentas.js` · `cuentas-pantalla.js` | Cuentas y tarjetas: la cuenta · las ventanas |
 | `comisiones.js` | Lo que cobran siempre por retirar el cheque o pagar con tarjeta |
-| `bote.js` · `bote-pantalla.js`, `bote.css` | El bote: la cuenta · la tarjeta de Hoy y sus ventanas |
+| `bote.js` · `bote-pantalla.js`, `bote.css` · `bote3d.js` | El bote: la cuenta · la tarjeta de Hoy y sus ventanas · el frasco de cristal con monedas en 3D (solo dibuja; no calcula dinero) |
 | `metas-plan.js`, `metas-plan.css` | Dentro de una meta: si llega, cobro por cobro y qué cambiar. Solo prueba; no guarda |
 | `aportes.js` · `metas.js` · `planeados.js` | Aportes programados · metas · compras planeadas |
 | `pagos.js` · `pagosfijos.js` · `deudas.js` | Lo que vence · pagos fijos · Debo |
@@ -270,6 +270,8 @@ Si los saldos quedan como deben, repite el mismo comando con `--guardar` al fina
 | Con el cheque sin anotar, "¿De dónde sale Puedes gastar?" enseñaba "Cómo llegas a ese día", y no había tal día | La v156 cambió la cuenta de arriba y dejó el detalle de abajo | Si cambias de dónde sale un número, mira la ventana completa, no solo la cifra (v157). En Rinde, v29 |
 | En "¿Y si gasto…?" se escribía un monto y no salía nada | La pantalla esperaba el aviso `change` del campo. Desde la v154 el valor lo escribe la app, y por eso el iPhone no lo manda; Chrome sí, y por eso no se vio al probar | `decimales.js` avisa al salir del campo si el teléfono no lo hizo, y esa pantalla contesta mientras escribes. Prueba con `p-campos.js`, que imita al iPhone. Falta que lo confirme en su iPhone. Rinde no tiene el punto automático: no le pasa |
 | El lunes, si no se había anotado el súper, ese dinero salía de lo apartado y Puedes gastar subía de golpe | El súper solo se apartaba hasta el domingo | Sigue apartado hasta el próximo cobro (`Bote.superSinComprar`), y desde el sábado lo cuida el bote. Menos de la mitad del presupuesto cuenta como "falta la compra" (v161) |
+| Al agitar el bote, las monedas se metían unas dentro de otras. Se vio al atacarlo, antes de publicar | Solo se revisaban puntos del borde, y dos monedas cruzadas no se tocan por ahí | `separa()` en `bote3d.js` busca la dirección en que están menos metidas. `probar.js` lo mide agitándolo fuerte |
+| La ventana del bote se salía 4 px de lado. Se vio al probar, antes de publicar | Se supuso que el margen de la ventana era de 20 px y es de 16 | Para llegar de borde a borde en una ventana que sube, el margen es -16 px. Mide también lo que se sale adentro de la ventana, no solo la página |
 | No dejaba pagar la renta por adelantado antes de la factura | Se comparaba con lo que se debe hoy | El tope lo da `Proyeccion.topeRenta` |
 
 **De antes de la v131** (el detalle está en el historial, versiones 121 a 126). Si tocas esto, vuelve a probarlo:
@@ -331,7 +333,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v158** | "¿Y si gasto…?" contesta mientras escribes. Los demás campos de dinero que esperaban el mismo aviso también quedaron bien | Mandó una captura: puso un monto y no salió nada | `decimales.js`, `ysigasto.js` |
 | **v159** | Comisiones fijas por retirar y por pagar la renta, la luz, el internet o el teléfono: se restan en la cuenta, salen puestas al anotar y ya no cuentan como gasto de más | Dijo que se las cobran siempre y que debían estar presupuestadas | `comisiones.js`, `campos.js`, `proyeccion.js`, `app.js`, `nav.js`, `motor.js` |
 | **v160** | Cada meta dice si se cumple, qué poner en cada cobro y qué cambiar si no llega. Lo que gasta de más se mide con una semana normal, no con el promedio, y las metas ya lo cuentan. Sin marcos dentro de "Sobre ti" | Quería entrar a una meta y ver si la cumple y cómo; aprobó la maqueta y pidió calcular "con el más realista". Mandó dos capturas de los marcos | `metas-plan.js`, `metas.js`, `motor.js`, `planeados.js`, `estratega.js`, `vidrio.css` |
-| **v161** | El bote: lo que sobra de transporte (cada día), súper (al terminar el sábado) y bebidas (presupuesto por semana) se guarda solo. Se abre al llegar a la meta. Romperlo antes sube la meta. Si se pasa, se resta. No cuenta en Futuro ni en Puedes gastar | Quería ver cuánto ahorra y gastarlo solo al llegar a la meta. Pidió la penitencia, que restara los días en que se pasa, que empezara un lunes sin contar lo de antes y que ese dinero no contara, porque lo pasa a un ahorro. El presupuesto de bebidas fue idea suya: con paquetes no hay gasto diario que comparar | `bote.js`, `bote-pantalla.js`, `bote.css`, `proyeccion.js`, `cubrir.js`, `campos.js` |
+| **v161** | El bote: lo que sobra de transporte (cada día), súper (al terminar el sábado) y bebidas (presupuesto por semana) se guarda solo. Se abre al llegar a la meta. Romperlo antes sube la meta. Si se pasa, se resta. No cuenta en Futuro ni en Puedes gastar. Es un frasco de cristal en 3D con monedas: se gira, se agita y se rompe | Quería ver cuánto ahorra y gastarlo solo al llegar a la meta. Pidió la penitencia, que restara los días en que se pasa, que empezara un lunes sin contar lo de antes y que ese dinero no contara, porque lo pasa a un ahorro. El presupuesto de bebidas fue idea suya: con paquetes no hay gasto diario que comparar | `bote.js`, `bote-pantalla.js`, `bote3d.js`, `bote.css`, `proyeccion.js`, `cubrir.js`, `campos.js` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -352,6 +354,12 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - **Al cerrar un día, Puedes gastar no cambia:** lo que se deja de apartar entra al bote. Si tocas esto, corre `p-bote.js`.
   - En un movimiento, `bote` es cuánto es del bote y `paseo` es un viaje que no fue para el trabajo. Ninguno de los dos gasta los presupuestos.
   - Sin presupuesto de bebidas, las bebidas cuentan como antes. Con él, se apartan cada semana y salen del gasto de más.
+- **v161, el frasco en 3D:** `bote3d.js` usa WebGL2, sin librerías. Recibe cuántas monedas y las dibuja.
+  - La meta son 50 monedas. Hay un solo motor (`Bote.motor()`), que pasa de una ventana a otra (`Bote.monta`). Si el aparato no puede con WebGL2, sale el dibujo plano (`Bote.jarra`).
+  - En Hoy va una foto, guardada en `midinero-foto-bote`, sin el prefijo de los datos: no va en copias ni en la sincronización. Así no se enciende el 3D al abrir la app.
+  - Si nada se mueve, deja de dibujar. No le pongas una animación constante: gastaría batería.
+  - Sobre el frasco el dedo mueve el frasco; fuera de él la ventana se desliza como siempre.
+  - `PILA` son monedas ya asentadas. Si cambias los choques, hay que volver a calcularla con `propuestas/bote3d/pila.js` del repositorio privado.
 - **v160, metas:** la única cuenta es `Metas.sugeridos`; la usan Hoy, la lista, la meta y "¿Y si gasto…?". Recibe lo que se prueba (`{ id, monto, fecha, precio, gasto }`) y no guarda nada.
   - Cuenta de entrada `Motor.sinEsperar().semana`, que ahora es la mediana de las últimas 4 semanas. Con `gasto: 0` da lo de antes. Las fechas grandes de Tu consejero, Estrategia, siguen sin ese gasto, y el texto lo dice.
   - Cada opción de "Cómo sí puedes" se prueba con la misma cuenta antes de enseñarla. No pongas una sin probarla: al mover la fecha o bajar el precio cambia lo que les toca a las otras metas.
@@ -400,6 +408,8 @@ El dueño mandó cinco imágenes de apps de finanzas y pidió usarlas **solo com
 - Un número grande que responde primero, un solo color fuerte y mucho aire.
 - Tarjetas con borde de vidrio, íconos redondos y cuatro botones rápidos.
 - Los siete días arriba, una barra que flota y un personaje que habla.
+
+Para el bote (v161) pidió monedas en vez de líquido, cristal con reflejos "como de verdad" pero no realista, y que monedas y vidrio caigan con peso. Las cicatrices doradas quedan tras romperlo.
 
 El morado de la primera maqueta se cambió por **azul** porque él lo pidió. El personaje lo representa a él; no se copió el de la referencia.
 
@@ -503,7 +513,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 | `p-gaste` | 16 de 16 | `p-renta` | 14 de 14 |
 | `p-ocho` | 46 de 46 | `p-campos` | 18 de 18 |
 | `p-comisiones` | 41 de 41 | `p-metas` | 26 de 26 |
-| `p-bote` | 58 bien, 0 mal | | |
+| `p-bote` | 66 bien, 0 mal | `p-bote3d` | 10 bien, 0 mal |
 
 - No corras más de cinco a la vez: con más, se caen por falta de tiempo y parece un error.
 - `g-v48`, `j-patrones` y `k-grupo1` se caen antes de terminar, igual que en la v141.
