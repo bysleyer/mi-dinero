@@ -64,7 +64,7 @@ La app publicada es la **v156**. Esta parte explica qué se cambió desde la v13
 1. Traer de Rinde el respaldo con contraseña y el botón único de guardar por el menú de compartir. Hoy el archivo de respaldo de aquí sale sin contraseña.
 2. Pasar a Rinde el promedio sin compras de una sola vez (v142).
 
-*Se sabe que falta y no lo ha pedido:* revisar en Rinde las ocho fallas de la v156, Futuro por cuenta, avisos propios de la tarjeta, anotar una devolución y preguntar si cobraron el recargo cuando la renta se atrasa (el recargo se guarda, pero no se suma).
+*Se sabe que falta y no lo ha pedido:* en "¿De dónde sale Puedes gastar?", con el cheque sin anotar, sobra "Cómo llegas a ese día" (en Rinde ya se quitó, v29), Futuro por cuenta, avisos propios de la tarjeta, anotar una devolución y preguntar si cobraron el recargo cuando la renta se atrasa (el recargo se guarda, pero no se suma).
 
 *Lo que Rinde tiene y se recomendó no traer:* bienvenida, tutoriales (dijo que aquí no le hacen falta), elegir moneda y forma de cobro, "Pregúntale a tu IA" y borrar todos los datos. Los arreglos de iPhone, solo si él ve el error aquí.
 
