@@ -5,7 +5,7 @@
  * Sin internet (o si la red tarda mucho): usa la copia guardada.
  * Solo guarda archivos de la app; nunca tus datos (esos están en el almacén del navegador).
  */
-const CACHE = "mi-dinero-v159"; // mismo número que VERSION_APP en version.js
+const CACHE = "mi-dinero-v160"; // mismo número que VERSION_APP en version.js
 const ESPERA_RED_MS = 4000;     // si la red tarda más, se usa la copia guardada
 const ARCHIVOS = [
   "./",
@@ -14,6 +14,7 @@ const ARCHIVOS = [
   "./tema.css",
   "./tema.js",
   "./ventanas.css",
+  "./metas-plan.css",
   "./vidrio.css",
   "./tocarpago.js",
   "./deslizar.js",
@@ -39,6 +40,7 @@ const ARCHIVOS = [
   "./planeados.js",
   "./ysigasto.js",
   "./metas.js",
+  "./metas-plan.js",
   "./pagos.js",
   "./alcanza.js",
   "./escenarios.js",

@@ -21,7 +21,7 @@ Actúa como un Staff Product Designer e Ingeniero Frontend/iOS. Adapta siempre l
 
 # Mi dinero: cómo continuar
 
-La app publicada es la **v157**; la v158 y la v159 están listas en la rama y esperan su sí. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
+La app publicada es la **v160**. Esta parte explica qué se cambió desde la v131, por qué y cómo, para que cualquier sesión nueva siga igual. Si algo de aquí no coincide con el código, manda el código.
 
 **¿Te mandó capturas de su banco?** Lee solo "Cuando mande capturas del banco". No hace falta leer el código.
 
@@ -43,7 +43,7 @@ La app publicada es la **v157**; la v158 y la v159 están listas en la rama y es
 - Cuando él reporte un error, revisa también la otra app y díselo. Él decide si se arregla en las dos.
 - `suave.js`, `barra.js` y `barra.css` son idénticos en las dos: si cambias uno, cópialo a la otra. `aportes.js`, `cuentas.js`, `cuentas-pantalla.js`, `avisosfono.js` y `avisosfono.css` son casi iguales: pasa el cambio a mano, porque cada una tiene lo suyo (moneda, renta, sincronizar). No copies el archivo entero.
 
-**En qué punto estamos (2 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. La v155 corrigió seis fallas de la renta. La v156 corrige ocho formas en que la app podía engañarlo: salieron al atacarla, y él pidió arreglarlas todas. La v157 quita un texto que sobraba. La v158 corrige "¿Y si gasto…?", que no contestaba. La v159 resta sola las comisiones que siempre le cobran. Para volver atrás: `respaldo/v157`, `respaldo/v156`, `respaldo/v155`, `respaldo/v154`, `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
+**En qué punto estamos (2 ene 2027).** La v152 pasó a la app la maqueta del diseño de vidrio y las deudas en el Orden. La v153 corrigió lo que vio en su iPhone. La v154 cambió la ventana Gasté y puso el punto solo en todos los montos. La v155 corrigió seis fallas de la renta. La v156 corrige ocho formas en que la app podía engañarlo: salieron al atacarla, y él pidió arreglarlas todas. La v157 quita un texto que sobraba. La v158 corrige "¿Y si gasto…?", que no contestaba. La v159 resta sola las comisiones que siempre le cobran. La v160 dice si cada meta se cumple y cómo, y quita unos marcos de "Sobre ti". Las tres (v158 a v160) se publicaron juntas. Para volver atrás: `respaldo/v157` (lo que había antes de la v158), `respaldo/v156`, `respaldo/v155`, `respaldo/v154`, `respaldo/v153`, `respaldo/v152`, o `respaldo/v151` para el diseño de antes del vidrio. No hay nada a medias en el código. Queda esto:
 
 *Falta que lo confirme en su iPhone:*
 1. Que la ventana se cierre al guardar una cuenta, una tarjeta o un aporte.
@@ -58,6 +58,7 @@ La app publicada es la **v157**; la v158 y la v159 están listas en la rama y es
 9. De la v155: que la renta pagada diga "Renta" y que un pago planeado a una deuda que no se hizo siga en "Lo que viene".
 10. De la v156: que las preguntas nuevas (pago a medias, compra parecida, gasto que no hizo, cuenta en negativo) se entiendan y se cierren bien.
 11. De la v159: que la comisión salga puesta al anotar el cheque, la renta y la luz. Él tiene que ponerlas antes en Más, Cobro y presupuesto, Comisiones.
+12. De la v160: entrar a una meta, arrastrar la barra de "Por cobro" y cambiar el día; y que en "Sobre ti" ya no salgan los marcos.
 
 *Solo en Mi dinero, no en Rinde (se pasa solo si lo pide):* el vidrio, los avisos cortos, tocar un pago, cerrar deslizando y las deudas en el Orden. Rinde tampoco tiene las deudas en su Orden.
 
@@ -81,6 +82,7 @@ Cada archivo empieza con un comentario que dice qué hace. Los comentarios y nom
 | `plan.js` | Puedes gastar, Para después y lo apartado para cada pago |
 | `cuentas.js` · `cuentas-pantalla.js` | Cuentas y tarjetas: la cuenta · las ventanas |
 | `comisiones.js` | Lo que cobran siempre por retirar el cheque o pagar con tarjeta |
+| `metas-plan.js`, `metas-plan.css` | Dentro de una meta: si llega, cobro por cobro y qué cambiar. Solo prueba; no guarda |
 | `aportes.js` · `metas.js` · `planeados.js` | Aportes programados · metas · compras planeadas |
 | `pagos.js` · `pagosfijos.js` · `deudas.js` | Lo que vence · pagos fijos · Debo |
 | `jornadas.js` · `calendario.js` | Días trabajados y próximo cheque · su calendario |
@@ -222,6 +224,7 @@ Si los saldos quedan como deben, repite el mismo comando con `--guardar` al fina
 | Las ventanas de vidrio flotaban con un margen y se veía la app por debajo | En la v152 se les puso margen por los lados y abajo, como las del iPhone. No le gustó | Las ventanas que suben van pegadas a los lados y al borde de abajo, con esquinas redondas solo arriba (final de `vidrio.css`). Falta que lo confirme en su iPhone |
 | La ventana de subir de nivel salía transparente, encima de Avisos, y no se leía | El vidrio volvió translúcido el color que usaba de fondo, y no tenía desenfoque. Además salía sin mirar si había otra ventana abierta | Lo que sale encima de todo usa `--encima`, casi sólido. Nivel y logros esperan a que no haya otra ventana (`Xp.hayVentana`). Si cambias un color de `tema.css` a translúcido, busca quién más lo usa de fondo. Falta que lo confirme en su iPhone |
 | Al tocar el monto en "Pasar dinero" la pantalla se acercó y se corrió | El iPhone hace zoom si la letra de un campo mide menos de 16 px. La regla de los tres tamaños dejó en 14 los campos que están dentro de una etiqueta | Ningún campo baja de 16 px (final de `ventanas.css`). Al tocar tamaños de letra, mide todos los `input`, también los de las ventanas de cuentas. Falta que lo confirme en su iPhone |
+| En "Sobre ti" salían marcos redondos con el texto pegado al borde | Son tarjetas dentro de otra tarjeta. `estratega.css` les quita la forma, pero el vidrio (v152) les volvía a poner la sombra y la luz | `vidrio.css` las salta (`.es-of .tarjeta`). Si metes una tarjeta dentro de otra, ábrela y mírala también con vidrio. Falta que lo confirme en su iPhone |
 | La fecha vacía parecía una barra sin uso | El iPhone no muestra nada si no hay fecha | Un texto que diga qué hacer: "Elige el día" |
 | "Cerrar" era casi un rectángulo | Tenía un radio distinto a los demás | Todos los botones son píldoras y los campos de una pantalla tienen la misma altura |
 | El tutorial solo explicaba lo básico de Hoy | Se dio por hecho que lo demás se entendía | Se explica cada parte de cada pantalla, para alguien que nunca ha usado la app. Si cambias una parte, cambia su explicación |
@@ -238,8 +241,8 @@ Si los saldos quedan como deben, repite el mismo comando con `--guardar` al fina
 | Qué se vio | Por qué pasó | Cómo se evita |
 |---|---|---|
 | Comer en la calle bajaba el dinero de las compras de la semana | "Comida" y "Súper" gastaban del mismo presupuesto | Solo la categoría Súper lo usa (v134, `CATEGORIAS_COMIDA`). Una categoría nueva no toca un presupuesto si él no lo pide |
-| Metas decía una fecha y el consejero otra para lo mismo | El consejero restaba además lo que se gasta fuera del plan, y no lo decía | La fecha principal usa la misma base que Metas. Si una pantalla supone algo más, va aparte y con su motivo. Compara siempre las dos antes de publicar |
-| El promedio de gastos alejaba la fecha de quedar sin deudas | Contaba compras de una sola vez como si fueran de todas las semanas | `sinEsperar()` las aparta (v142). Enseña siempre de qué compras sale un promedio, para que él pueda corregirlo |
+| Metas decía una fecha y el consejero otra para lo mismo | El consejero restaba además lo que se gasta fuera del plan, y no lo decía | Si una pantalla supone algo más que otra, lo dice ahí mismo. Desde la v160 Metas cuenta la semana normal y la fecha principal del consejero no. Compara siempre las dos antes de publicar |
+| El promedio de gastos alejaba la fecha de quedar sin deudas | Contaba compras de una sola vez como si fueran de todas las semanas | `sinEsperar()` las aparta (v142), y desde la v160 usa la semana normal y no el promedio, porque una sola semana rara lo subía. Enseña siempre de qué compras sale un promedio, para que él pueda corregirlo |
 | Una deuda podía contarse dos veces al agregar la tarjeta que ya estaba en Debo | Quedaba en los dos lugares | Al agregarla se pregunta si ya está anotada en Debo. Las compras con crédito tampoco se suman como deuda: ya están en la cuenta como pago |
 | Un aporte podía restarse dos veces | El consejero, "¿Cómo lo cubro?" y las metas ya reparten ese dinero | Esas cuentas se piden con `sinAportes` (v145) |
 | Las notificaciones no se activaban y el mensaje no decía por qué | Todas las fallas daban el mismo mensaje. La causa de aquella vez no se supo; después se activaron | La pantalla dice en qué paso falló (v138). Todo mensaje de error dice qué pasó y qué hacer |
@@ -324,6 +327,7 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
 | **v157** | "¿De dónde sale Puedes gastar?" no enseña "Cómo llegas a ese día" cuando falta anotar el cheque | Se encontró al pasar la v156 a Rinde; dijo "quítalo" | `explica.js` |
 | **v158** | "¿Y si gasto…?" contesta mientras escribes. Los demás campos de dinero que esperaban el mismo aviso también quedaron bien | Mandó una captura: puso un monto y no salió nada | `decimales.js`, `ysigasto.js` |
 | **v159** | Comisiones fijas por retirar y por pagar la renta, la luz, el internet o el teléfono: se restan en la cuenta, salen puestas al anotar y ya no cuentan como gasto de más | Dijo que se las cobran siempre y que debían estar presupuestadas | `comisiones.js`, `campos.js`, `proyeccion.js`, `app.js`, `nav.js`, `motor.js` |
+| **v160** | Cada meta dice si se cumple, qué poner en cada cobro y qué cambiar si no llega. Lo que gasta de más se mide con una semana normal, no con el promedio, y las metas ya lo cuentan. Sin marcos dentro de "Sobre ti" | Quería entrar a una meta y ver si la cumple y cómo; aprobó la maqueta y pidió calcular "con el más realista". Mandó dos capturas de los marcos | `metas-plan.js`, `metas.js`, `motor.js`, `planeados.js`, `estratega.js`, `vidrio.css` |
 
 ### Cómo se hizo
 - **Las cuentas y la pantalla van separadas.** Los archivos `piel*.js` no calculan: ordenan lo que la app ya dibuja y leen sus cuentas. `motor.js` solo calcula, y lo hace con `Proyeccion`.
@@ -338,6 +342,10 @@ Escribe solo lo que se hizo y lo que él decidió, sin suponer motivos. Sé brev
   - `avisosTel` (ajustes) y `consejeroDijo` (lo que dijo y qué se contestó) se sincronizan y van en el respaldo. `avisosAqui` es solo de ese aparato.
   - Si cambias `servidor/avisos.js`, hay que subirlo a Cloudflare aparte: pasarlo a `main` no lo actualiza. Si cambia su dirección, cámbiala también en la regla `connect-src` de `index.html`.
 - **v139, menú de abajo:** `barra.js` calcula de una vez dónde termina cada botón y deja las medidas en variables; `barra.css` mueve todo hasta ahí. `barra.css` va al final de los estilos porque corrige a `estilos.css` y `piel.css`. Los nombres se ocultan con opacidad, no con `display`, para que se midan y VoiceOver los lea. Rinde usa los mismos dos archivos: si cambias uno, cámbialo en las dos.
+- **v160, metas:** la única cuenta es `Metas.sugeridos`; la usan Hoy, la lista, la meta y "¿Y si gasto…?". Recibe lo que se prueba (`{ id, monto, fecha, precio, gasto }`) y no guarda nada.
+  - Cuenta de entrada `Motor.sinEsperar().semana`, que ahora es la mediana de las últimas 4 semanas. Con `gasto: 0` da lo de antes. Las fechas grandes de Tu consejero, Estrategia, siguen sin ese gasto, y el texto lo dice.
+  - Cada opción de "Cómo sí puedes" se prueba con la misma cuenta antes de enseñarla. No pongas una sin probarla: al mover la fecha o bajar el precio cambia lo que les toca a las otras metas.
+  - Mientras se prueba otro plan no se ofrece aportar.
 - **v159, comisiones:** viven en `plan.comisiones`. **Sin ninguna puesta, los números son los de la v158.** Un número se resta; 0 es que no cobran; vacío es que no se sabe: al pagar se pregunta y se recuerda. Ningún monto va en el código: la pantalla propone el que más se repite en su historial.
   - La del cheque lleva `delCheque`. Si el cheque pasa del máximo por retiro, se cobra otra vez (`Comisiones.veces`). Cada parte de un pago dividido lleva la suya.
   - Al guardar, es un gasto aparte (`comision`) unido al pago (`conComision`): se borran y se deshacen juntos.
@@ -472,7 +480,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 
 **2. Comparar con la versión anterior.** Saca la versión vieja con `git archive origin/main | tar x -C CARPETA`, ábrela con `APP=CARPETA` y compara los números de cada pantalla. Si no ibas a cambiar una cuenta, no debe cambiar ninguno. Usa la misma fecha en las dos (`p.clock.setFixedTime`).
 
-**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v159 dan esto; **solo importa lo que empeore**:
+**3. Correr las pruebas guardadas** (`mi-dinero-datos/pruebas`, ver su `README.md`). Varias son viejas y buscan pantallas que ya cambiaron. En la v160 dan esto; **solo importa lo que empeore**:
 
 | Prueba | Pasa | Prueba | Pasa |
 |---|---|---|---|
@@ -484,7 +492,7 @@ Las capturas llevan datos suyos: no salen de tu carpeta temporal.
 | `f-pagosfijos` | 65 de 65 | `o-facturas` | 17 de 17 |
 | `p-gaste` | 16 de 16 | `p-renta` | 14 de 14 |
 | `p-ocho` | 46 de 46 | `p-campos` | 18 de 18 |
-| `p-comisiones` | 41 de 41 | | |
+| `p-comisiones` | 41 de 41 | `p-metas` | 26 de 26 |
 
 - No corras más de cinco a la vez: con más, se caen por falta de tiempo y parece un error.
 - `g-v48`, `j-patrones` y `k-grupo1` se caen antes de terminar, igual que en la v141.

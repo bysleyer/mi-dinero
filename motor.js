@@ -34,7 +34,8 @@ const Motor = {
     });
   },
 
-  // ---------- Gastos que la app no espera (promedio de las últimas 4 semanas completas) ----------
+  // ---------- Gastos que la app no espera (una semana normal de las últimas 4 completas) ----------
+  // v160: "semana" es la mediana, no el promedio: una sola semana rara lo subía y alejaba todas las fechas.
   // No cuentan: el súper y el transporte (la app ya los aparta), los pagos fijos, lo que compraste de tus planeados y lo que ya pusiste en "Se repiten".
   sinEsperar() {
     return this.memo("fuera", () => {
@@ -46,7 +47,8 @@ const Motor = {
       const unica = m => m.id in mias ? mias[m.id] : m.monto >= desde && !["Comida a domicilio", "Bebidas", "Snacks y bebidas"].includes(m.categoria) && !ms.some(o => normal(o) === normal(m) && sem(o) !== sem(m));
       ms.sort((a, b) => b.monto - a.monto);
       const unicas = ms.filter(unica), movs = ms.filter(m => !unicas.includes(m)), suma = l => redondear(l.reduce((s, m) => s + m.monto, 0));
-      return { semana: redondear(suma(movs) / 4), movs, unicas, totalUnicas: suma(unicas) };
+      const semanas = [0, 7, 14, 21].map(n => suma(movs.filter(m => sem(m) === Jornadas.sumarDias(d, n)))), o = [...semanas].sort((a, b) => a - b);
+      return { semana: redondear((o[1] + o[2]) / 2), semanas, menor: o[0], mayor: o[3], movs, unicas, totalUnicas: suma(unicas) };
     });
   },
 

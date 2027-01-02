@@ -1,0 +1,27 @@
+/* Plan de una meta (metas-plan.js). Los colores salen de tema.css. */
+#pm{display:grid;gap:12px;margin-bottom:12px}#pm .tarjeta{margin:0}
+#pm h2{font-size:17px;font-weight:700;margin:0 0 10px;text-transform:none;letter-spacing:0;color:var(--texto)}
+#pm p{margin:0}.pm-k{font-size:14px;color:var(--ta6a6b0)}.pm-g{font-size:28px;font-weight:750;letter-spacing:-.02em;line-height:1.15;margin:4px 0 6px!important;font-variant-numeric:tabular-nums}
+.pm-dice.si .pm-g{color:var(--t56e08d)}.pm-dice.no .pm-g{color:var(--error)}.pm-p{font-size:17px;line-height:1.35}
+.pm-barra{position:relative;height:8px;border-radius:9px;background:color-mix(in srgb,var(--texto) 12%,transparent);overflow:hidden;margin:16px 0 8px}
+.pm-barra i,.pm-barra b{position:absolute;inset:0 auto 0 0;border-radius:9px;transition:width .35s}.pm-barra i{background:color-mix(in srgb,var(--t56e08d) 45%,transparent)}.pm-dice.no .pm-barra i{background:color-mix(in srgb,var(--error) 45%,transparent)}.pm-barra b{background:var(--t56e08d)}
+.pm-ojo{display:block;width:100%;text-align:left;margin-top:14px;padding:12px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--tffb84d) 45%,transparent);background:color-mix(in srgb,var(--tffb84d) 14%,transparent);color:var(--texto);font:inherit;cursor:pointer}
+.pm-ojo b,.pm-ojo span{display:block}.pm-ojo b{font-size:17px}.pm-ojo span{font-size:14px;margin-top:2px;color:var(--texto);opacity:.8;line-height:1.35}
+.pm-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--texto) 9%,transparent)}
+.pm-seg i{position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:99px;background:color-mix(in srgb,var(--texto) 14%,transparent);transition:transform .35s cubic-bezier(.3,1.1,.4,1)}
+.pm-seg button{position:relative;min-height:44px;border:0;background:none;color:var(--ta6a6b0);font:inherit;font-size:14px;font-weight:600;border-radius:99px;cursor:pointer;padding:0 6px}.pm-seg button[aria-pressed=true]{color:var(--texto)}
+.pm-sal{display:grid;gap:8px}.pm-sal button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--texto) 14%,transparent);background:color-mix(in srgb,var(--texto) 5%,transparent);color:var(--texto);font:inherit;text-align:left;cursor:pointer}
+.pm-sal b{display:block;font-size:17px;font-weight:600}.pm-sal small{font-size:14px;color:var(--ta6a6b0)}.pm-sal em{font-style:normal;font-size:14px;font-weight:600;color:var(--t59a0ff)}
+.pm-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;min-height:44px}.pm-fila b{font-variant-numeric:tabular-nums}
+#pm-rango{width:100%;height:44px;margin:0;accent-color:var(--f1668ff);background:none}
+.pm-dia{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--texto) 9%,transparent)}
+.pm-dia input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.pm-dia input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}.pm-dia:focus-within{outline:2px solid var(--f1668ff)}
+.pm-sec{display:block;width:100%;min-height:48px;margin-top:12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--texto) 16%,transparent);background:color-mix(in srgb,var(--texto) 7%,transparent);color:var(--texto);font:inherit;font-weight:600;cursor:pointer}
+.pm-pasos{list-style:none;margin:0 0 12px;padding:0}.pm-pasos li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--texto) 10%,transparent);font-size:17px}
+.pm-pasos small{display:block;font-size:14px;color:var(--ta6a6b0)}.pm-pasos b{font-variant-numeric:tabular-nums}.pm-pasos .tarde small{color:var(--error)}
+.pm-li{font-size:14px;font-weight:600;margin:6px 0 2px 56px}.pm-li.si{color:var(--t56e08d)}.pm-li.no{color:var(--error)}.pm-li.ojo{color:var(--tffb84d)}
+@media (prefers-reduced-motion:reduce){#pm *{transition:none!important}}
+.pm-cero{margin:0 0 8px!important}#mt-aportar[hidden]{display:none}
+
+html.claro .pm-seg i { background: var(--f3a3a42); }
+#pantalla-meta div.mt-progreso > .enlace { display: block; width: 100%; min-height: 48px; margin: 12px 0; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--texto) 16%, transparent); background: color-mix(in srgb, var(--texto) 7%, transparent); color: var(--texto); font: inherit; font-weight: 600; text-decoration: none; }
