@@ -57,7 +57,7 @@ const Metas = {
       if (e.target.closest("[data-mt-sin-fecha]")) return this.moverFecha(null);
     });
     document.addEventListener("click", e => {
-      const b = e.target.closest("[data-meta-abrir]"); if (b) return this.abrir(b.dataset.metaAbrir, Nav.visible());
+      const b = e.target.closest("[data-meta-abrir]"); if (b) { this.abrir(b.dataset.metaAbrir, Nav.visible()); const a = "mtIr" in b.dataset && $("mt-aportar"); if (a) a.scrollIntoView({ block: "center" }); return; } // "Aportar" va directo a anotarlo
       const c = e.target.closest("[data-meta-comprar]"); if (c) Planeados.comprar(c.dataset.metaComprar);
     });
     window.addEventListener("movimientos-cambiaron", () => { this._largo = null; this.mostrar(); });
@@ -128,14 +128,19 @@ const Metas = {
   // Aportes sugeridos de TODAS las metas con fecha, a la vez: en cada cobro, lo que toca a cada una (lo que le falta entre
   // los cobros que le quedan). Si lo libre de ese cobro no alcanza para todas, se reparte parejo (ninguna va primero).
   // Lo libre de un cobro = lo más bajo de ahí en adelante, menos lo ya sugerido antes (así nunca se cuenta el mismo dinero dos veces).
-  M.sugeridos = (extra = null) => {
+  // v160: cuenta también lo que gastas de más en una semana normal (M.deMasSemana). Para probar otro plan sin guardarlo (metas-plan.js):
+  // o = { id, monto: por cobro, fecha, precio, gasto: de más por semana }.
+  M.deMasSemana = () => typeof Motor === "undefined" ? 0 : Motor.sinEsperar().semana;
+  M.sugeridos = (extra = null, o = {}) => {
     const metas = M.vivas().filter(g => g.fechaLimite && g.fechaLimite >= hoy()).map(g => ({ g, id: g.id, monto: g.monto, fecha: g.fechaLimite, resta: M.falta(g) }));
+    metas.filter(x => x.id === o.id).forEach(x => { x.fecha = o.fecha || x.fecha; x.monto = o.precio || x.monto; x.resta = r2(Math.max(0, x.monto - M.aportado(x.g))); x.tope = o.monto || null; });
+    const gasto = o.gasto ?? M.deMasSemana(), queda = (p, f) => p.porDia[f].saldoFin - gasto * Jornadas.diasEntre(hoy(), f) / 7;
     if (extra) metas.push({ ...extra, resta: extra.monto });
     const hasta = metas.reduce((m, x) => x.fecha > m ? x.fecha : m, hoy());
     const pr = Proyeccion.calcular({ horizonte: Math.max(92, Jornadas.diasEntre(hoy(), hasta) + 35), sinAportes: ["meta"] });
     const fechas = Object.keys(pr.porDia).sort(), min = {};
     let m = Infinity;
-    for (let i = fechas.length - 1; i >= 0; i--) { m = Math.min(m, pr.porDia[fechas[i]].saldoFin); min[fechas[i]] = m; }
+    for (let i = fechas.length - 1; i >= 0; i--) { m = Math.min(m, queda(pr, fechas[i])); min[fechas[i]] = m; }
     const ini = M.inicioPeriodo(pr);
     const puntos = [hoy(), ...M.cobros(pr).filter(c => c <= hasta)];
     const pasos = {}; metas.forEach(x => { pasos[x.id] = []; });
@@ -145,6 +150,7 @@ const Metas = {
       const piden = metas.map(x => {
         if (x.resta < 0.005 || f > x.fecha) return 0;
         if (pi === 0 && x.g && M.aportoEstePeriodo(x.g, pr)) return 0; // ya aportó (o dijo "esta vez no") en este cobro
+        if (x.tope) return Math.min(x.resta, x.tope);
         const quedan = puntos.filter((p, j) => j >= pi && p <= x.fecha).length;
         const ultimo = puntos.filter(p => p <= x.fecha).slice(-1)[0] === f;
         return ultimo ? x.resta : Math.min(x.resta, Math.ceil(x.resta / Math.max(1, quedan)));
@@ -161,16 +167,20 @@ const Metas = {
     const prL = M._largo || (M._largo = Proyeccion.calcular({ horizonte: 730, sinAportes: ["colchon", "meta"] }));
     const fl = Object.keys(prL.porDia).sort(), minL = {};
     m = Infinity;
-    for (let i = fl.length - 1; i >= 0; i--) { m = Math.min(m, prL.porDia[fl[i]].saldoFin); minL[fl[i]] = m; }
+    for (let i = fl.length - 1; i >= 0; i--) { m = Math.min(m, queda(prL, fl[i])); minL[fl[i]] = m; }
     const res = {};
     metas.forEach(x => {
       const con = pasos[x.id].filter(p => p.aporte > 0.005);
-      let logra = x.resta < 0.005 ? (con.slice(-1)[0] || {}).fecha || hoy() : null;
+      let logra = x.resta < 0.005 ? (con.slice(-1)[0] || {}).fecha || hoy() : null, tarde = [], va = 0;
       if (!logra) {
         const extraUsado = usado; // lo sugerido a todas ya no está libre
-        for (const c of prL.cheques.filter(c => c > x.fecha)) { if (r2(minL[c] - extraUsado) >= x.resta - 0.005) { logra = c; break; } }
+        for (const c of prL.cheques.filter(c => c > x.fecha)) {
+          const queda = r2(x.resta - va), libre = r2(minL[c] - extraUsado - va), a = Math.min(queda, x.tope || queda, libre >= queda - 0.005 ? queda : Math.floor(libre));
+          if (a > 0.005) { tarde.push({ fecha: c, aporte: r2(a), tarde: true }); va = r2(va + a); }
+          if (va >= x.resta - 0.005) { logra = c; break; }
+        }
       }
-      res[x.id] = { pasos: pasos[x.id], falta: x.resta, logra, siguiente: pasos[x.id].find(p => p.aporte > 0.005) || null };
+      res[x.id] = { pasos: pasos[x.id], tarde, fecha: x.fecha, monto: x.monto, falta: x.resta, logra, siguiente: pasos[x.id].find(p => p.aporte > 0.005) || null };
     });
     return { res, pr, ini };
   };
@@ -335,11 +345,12 @@ const Metas = {
       ? `<p class="mt-estado rojo">Con lo que te toca, para el ${dc(g.fechaLimite)} te faltarían ${dinero(s.falta)}.${s.logra ? ` Lo completarías el ${dc(s.logra)}.` : ""}</p>`
       : e.falta > 0.005 ? `<p class="mt-estado">Si aportas lo que te toca, lo juntas para el ${dc(g.fechaLimite)}.</p>` : "";
     const ritmo = M.lineaRitmo(g, e);
+    const plan = typeof MetaPlan !== "undefined" && !!s && e.falta > 0.005 && !e.vencida; // ¿llego? y cómo (metas-plan.js)
     caja.innerHTML = `
         <button id="mt-volver" class="volver">← Volver</button>
         <p class="ceja">Meta · ${g.fechaLimite ? `para el ${dc(g.fechaLimite)}` : "sin fecha"}</p>
         <h1>${escapar(g.nombre)}</h1>
-        <section class="tarjeta mt-progreso">
+        ${plan ? `<div id="pm">${MetaPlan.dibuja(g)}</div>${aportar}<div class="mt-progreso"></div>` : `<section class="tarjeta mt-progreso">
           <p class="mt-lleva"><b>${dineroCorto(e.aportado)}</b> de ${dineroCorto(g.monto)}</p>
           <div class="ysg-j-barra"><div class="ysg-j-llega ${s && s.falta > 0.005 ? "corto" : ""}" style="width:${pct(llega)}%"></div><div class="ysg-j-ya" style="width:${pct(e.aportado)}%"></div></div>
           ${estadoFecha}
@@ -347,13 +358,14 @@ const Metas = {
           ${M.deMas(g) > 0.005 ? `<p class="ysg-nota">Aportaste ${dinero(M.deMas(g))} más de lo que cuesta: eso vuelve a lo que puedes gastar.</p>` : ""}
           ${e.falta < 0.005 ? `<div class="mt-a-botones"><button class="boton-grande deuda" data-meta-comprar="${g.id}">Ya lo compré</button></div>` : ""}
         </section>
-        ${decision}${aportar}
+        ${decision}${aportar}`}
         <section class="tarjeta">
           <h2>Tus aportes</h2>
           ${listaHechos}
-          ${listaVienen}
+          ${plan ? (ritmo ? `<p class="ysg-nota">${ritmo}</p>` : "") : listaVienen}
           <p class="ysg-nota">Lo que puedes gastar solo baja cuando anotas un aporte.</p>
         </section>`;
+    if (plan) MetaPlan.alDibujar();
   };
 
   // ---------- Lo que viene (Inicio) ----------
@@ -380,7 +392,7 @@ const Metas = {
       const s = sug[g.id] && sug[g.id].siguiente;
       if (s && s.fecha <= hasta && !(typeof Aportes !== "undefined" && Aportes.paraMeta(g.id))) { // si ya programaste un aporte, ese es el que sale
         const dias = venc.diasHasta(s.fecha);
-        filas.push(fila(s.fecha, `Aporte para ${escapar(g.nombre)}`, `${venc.cuandoCorto(s.fecha, dias).replace("Vence", "Toca")} · llevas ${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(s.aporte), `<button class="boton-chico lleno" data-meta-abrir="${g.id}">Aportar</button>`));
+        filas.push(fila(s.fecha, `Aporte para ${escapar(g.nombre)}`, `${venc.cuandoCorto(s.fecha, dias).replace("Vence", "Toca")} · llevas ${dineroCorto(ap)} de ${dineroCorto(g.monto)}`, dineroCorto(s.aporte), `<button class="boton-chico lleno" data-meta-abrir="${g.id}" data-mt-ir>Aportar</button>`));
       }
     });
     if (!filas.length) return;

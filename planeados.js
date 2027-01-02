@@ -488,10 +488,12 @@ const Planeados = {
           <div class="deuda-cabeza"><span class="deuda-nombre">${escapar(g.nombre)}</span><span class="deuda-nombre pl-monto">${dineroCorto(g.monto)}</span></div>
           <p class="deuda-sub">${g.fechaLimite ? `Para el ${this.textoDiaAño(g.fechaLimite)}` : "Sin fecha"}</p>
           <p class="pl-estado"><span class="marca-meta">meta</span> ${linea}</p>
+          ${typeof MetaPlan !== "undefined" ? MetaPlan.enLista(g, s) : ""}
           <div class="pl-juntar"><div class="ysg-j-barra chica"><div class="ysg-j-ya" style="width:${pct(ap)}%"></div></div>
             <p>Llevas <b>${dinero(ap)}</b> de ${dinero(g.monto)}</p>${ritmo && !vencida && falta > 0.005 ? `<p class="pl-ritmo">${ritmo}</p>` : ""}</div>
           <div class="pl-botones">
-            <button class="boton-chico lleno" data-meta-abrir="${g.id}">${vencida ? "Decidir" : falta < 0.005 ? "Ver" : "Aportar"}</button>
+            <button class="boton-chico lleno" data-meta-abrir="${g.id}"${!vencida && falta > 0.005 ? " data-mt-ir" : ""}>${vencida ? "Decidir" : falta < 0.005 ? "Ver" : "Aportar"}</button>
+            ${s && !vencida && falta > 0.005 ? `<button class="boton-chico" data-meta-abrir="${g.id}">Ver mi plan</button>` : ""}
             ${ap > 0.005 ? `<button class="boton-chico" data-pl-compre="${g.id}">Ya lo compré</button>` : ""}
             <button class="boton-chico" data-pl-editar="${g.id}">Editar</button>
             <button class="borrar" data-pl-borrar="${g.id}" aria-label="Borrar">✕</button>

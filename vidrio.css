@@ -29,7 +29,7 @@
 .vidrio, .vidrio html { background: var(--f070708); } .vidrio body { background: none; }
 /* La luz de atrás no se mueve al bajar: el vidrio pasa por encima de ella */
 .vidrio body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: var(--ambiente); }
-.vidrio :is(body.con-nav .tarjeta:not(#inicio-movimientos, .dx-lista, .fx-metas, .p-sobres, .libertad), .kpis, .hoja-tiles button, #movimientos > li.px-ok, #pantalla-deudas li.dx, #fu-colchon > .colchon-linea, #fu-colchon > .renta-linea, #pl-lista > li.pl-item, .mx-lista, #mv-lista ul.movimientos, .mx-ir, #p-sobres .p-sobre, .df-a-pagos, .mx-secs > details, .novedades, .px-dia b, .px-rapidos span) { box-shadow: var(--luz), var(--sombra) !important; }
+.vidrio :is(body.con-nav .tarjeta:not(#inicio-movimientos, .dx-lista, .fx-metas, .p-sobres, .libertad, .es-of .tarjeta), .kpis, .hoja-tiles button, #movimientos > li.px-ok, #pantalla-deudas li.dx, #fu-colchon > .colchon-linea, #fu-colchon > .renta-linea, #pl-lista > li.pl-item, .mx-lista, #mv-lista ul.movimientos, .mx-ir, #p-sobres .p-sobre, .df-a-pagos, .mx-secs > details, .novedades, .px-dia b, .px-rapidos span) { box-shadow: var(--luz), var(--sombra) !important; }
 /* La punta del globo: solo la mitad que sale, para que no se encime */
 .vidrio .px-globo::after { clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .vidrio.claro .px-globo, .vidrio.claro .px-globo::after { background: rgba(255,255,255,.62); border-color: rgba(20,26,54,.12); }

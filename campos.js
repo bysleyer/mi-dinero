@@ -118,6 +118,11 @@ const CAMPOS_DATOS = (() => {
       leer: () => Proyeccion.protegerColchon(),
       escribir: v => { Almacen.guardarFuturo({ protegerColchon: v }); } },
 
+    // ----- Comisiones (comisiones.js). Vacío = no se sabe -----
+    ...[["Retiro", "retiro", "Cada vez que retiras tu cheque"], ["Maximo", "maximo", "Máximo por retiro"], ["Renta", "renta", "Al pagar la renta"], ["Luz", "luz", "Al pagar la luz"],
+      ["Internet", "internet", "Al pagar el internet"], ["Telefono", "telefono", "Al pagar el teléfono"]].map(([n, k, etiqueta]) => ({ id: `comision${n}`, comision: k, seccion: "comisiones", etiqueta, tipo: "dinero",
+        opcional: true, destino: "plan", leer: () => Comisiones.de(k), escribir: v => Comisiones.poner(k, v) })),
+
     // ----- Comida y transporte -----
     { id: "comidaNormal", seccion: "comida", etiqueta: "Súper (por semana)", tipo: "dinero",
       leer: d => gasto(d, "comida").monto, escribir: (d, v) => { gasto(d, "comida").monto = v; } },
@@ -153,6 +158,7 @@ function validarCampo(c, crudo) {
     return { valor: crudo };
   }
   const txt = String(crudo ?? "").trim();
+  if (txt === "" && c.opcional) return { valor: null };
   if (txt === "") return { error: `${c.etiqueta}: escribe un número.` };
   const n = Number(txt);
   if (!isFinite(n)) return { error: `${c.etiqueta}: escribe solo números (usa punto para decimales).` };

@@ -32,6 +32,10 @@ const Decimales = {
     }, true);
     // Hay pantallas que vuelven a escribir el campo mientras tecleas: 6.50 quedaba en 6.5 y el cero siguiente se perdía
     window.addEventListener("input", e => { const i = e.target; if (es(e) && e.isTrusted && i.value !== this._puso && i.value !== "" && Number(i.value) === Number(this._puso)) { i.value = this._puso; this.alFinal(i); } });
+    // Como el valor lo escribe la app, el iPhone no avisa ("change") al salir del campo y la pantalla no se enteraba. Si no avisó, se avisa aquí
+    document.addEventListener("input", e => { if (es(e) && e.isTrusted) this._sinAvisar = e.target; });
+    document.addEventListener("change", e => { if (e.target === this._sinAvisar) this._sinAvisar = null; }, true);
+    document.addEventListener("focusout", e => { const i = e.target; if (i !== this._sinAvisar) return; this._sinAvisar = null; if (i.isConnected) i.dispatchEvent(new Event("change", { bubbles: true })); });
     // Los números se corren desde la derecha: el cursor va siempre al final, aunque se toque en medio. Lo seleccionado se respeta
     document.addEventListener("click", e => { if (es(e) && e.target.selectionStart === e.target.selectionEnd) this.alFinal(e.target); }, true);
   }

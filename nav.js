@@ -92,7 +92,7 @@ const Nav = {
       $("hoja-monto").value = "";
       $("hoja-nota").value = "";
       $("hoja-horas").value = "";
-      $("hoja-efectivo").value = "";
+      $("hoja-efectivo").value = ""; delete $("hoja-comision").dataset.mano;
       $("hoja-proceso").setAttribute("aria-pressed", "false");
       $("hoja-extra-gasto").open = false;
       this.categoriaHoja = "";
@@ -343,6 +343,7 @@ const Nav = {
     return this.tipoHoja() === "gasto" && !this.editando && ef > 0 && ef < m ? redondear(ef) : 0;
   },
   textoBotonHoja() {
+    Comisiones.campo("hoja", Comisiones.enHoja());
     const m = Number($("hoja-monto").value) - this.efectivoHoja();
     const b = $("hoja-continuar");
     const falta = this.faltaHoja();
@@ -379,6 +380,7 @@ const Nav = {
   },
 
   // Guardar desde la hoja: todos usan el mismo guardado de siempre (consejero, "¿ya estaba incluido?"), sin otra pantalla
+  comisionHoja() { return $("hoja-comision-campo").hidden ? undefined : $("hoja-comision").value; },
   guardarHoja() {
     const t = this.tipoHoja();
     if (this.editando) {
@@ -413,7 +415,7 @@ const Nav = {
       const horasTxt = $("hoja-horas").value.trim().replace(",", ".");
       if (!otro && horasTxt !== "" && !(Number(horasTxt) > 0)) return this.errorHoja("Las horas deben ser mayores que 0, o deja el campo vacío.", "horas");
       this.cerrarHoja();
-      abrirFormulario("ingreso", { selector: true, monto, fecha, horas: !otro && horasTxt !== "" ? Number(horasTxt) : undefined, nota: otro && nota ? nota : undefined });
+      abrirFormulario("ingreso", { selector: true, monto, fecha, horas: !otro && horasTxt !== "" ? Number(horasTxt) : undefined, nota: otro && nota ? nota : undefined, comision: this.comisionHoja() });
       const sel = $("f-tipo-ingreso");
       if (sel) { sel.value = otro ? "otro" : "cheque"; sel.dispatchEvent(new Event("change", { bubbles: true })); }
       if (otro && nota && $("f-nota")) $("f-nota").value = nota;
@@ -427,7 +429,7 @@ const Nav = {
     const saldo = deudaId === Plan.ID_DEUDA_RENTA ? Proyeccion.topeRenta(renta) : Datos.saldoDeuda(deudaId);
     if (monto > saldo + 0.005) return this.errorHoja(`El monto es mayor que lo que debes en esa deuda (${dinero(saldo)}).`, "monto");
     this.cerrarHoja();
-    abrirFormulario("pagoDeuda", { selector: true, monto, fecha, deudaId });
+    abrirFormulario("pagoDeuda", { selector: true, monto, fecha, deudaId, comision: this.comisionHoja() });
     if (renta && $("f-renta-para")) $("f-renta-para").value = renta;
     $("formulario").requestSubmit();
   },
@@ -587,7 +589,7 @@ const Nav = {
       const hf = e.target.closest("[data-hfecha]");
       if (hf) { this.ponerFechaHoja(hf.dataset.hfecha); return this.textoBotonHoja(); }
       const ing = e.target.closest("[data-ing]");
-      if (ing) { this.ingresoHoja = ing.dataset.ing; return this.ponerIngresoHoja(); }
+      if (ing) { this.ingresoHoja = ing.dataset.ing; this.ponerIngresoHoja(); return this.textoBotonHoja(); }
       const deu = e.target.closest("[data-deuda]");
       if (deu) return this.elegirDeudaHoja(deu.dataset.deuda);
       const rap = e.target.closest("[data-rapido]");

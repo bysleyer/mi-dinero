@@ -58,3 +58,7 @@
 @media (max-width: 899px) {
   :is(#hoja, .ventana) :is(input, select, textarea):not(#hoja-monto):not(#f-monto), :is(#hoja, .ventana) .cu-campo:not(#hoja-monto):not(#f-monto) u { font-size: max(16px, var(--n)) !important; }
 }
+
+/* Comisión (comisiones.js): un dato más, no otro monto principal */
+:is(#hoja, .ventana, #ventana) :is(#hoja-comision-campo, #f-comision-campo) :is(.monto-signo, input) { font-size: 17px !important; font-weight: 500; }
+.campo-comision small:empty { display: none; }

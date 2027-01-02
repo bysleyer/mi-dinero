@@ -616,6 +616,11 @@ function abrirFormulario(tipo, valores = {}) {
   if (valores.selector) ponerSelectorDeTipo(tipo);
   if (tipo === "gasto") ponerChipsDeCategoria();
   if (f.alCambiar) f.alCambiar();
+  if (["ingreso", "gasto", "pagoDeuda"].includes(tipo)) {
+    $("f-monto").closest(".campo").insertAdjacentHTML("afterend", Comisiones.html("f"));
+    Comisiones.campo("f", Comisiones.enForm());
+    if (valores.comision != null && !$("f-comision-campo").hidden) { $("f-comision").value = valores.comision; $("f-comision").dataset.mano = "1"; }
+  }
   // "Ya lo pagué" de la renta de un mes: el formulario habla de ESA renta, no de "una deuda de meses anteriores"
   const mesRenta = tipo === "pagoDeuda" ? mesDeRentaVencimiento(formularioExtra) : null;
   if (mesRenta) {
@@ -737,9 +742,13 @@ async function guardarFormulario(evento) {
     const incluido = await preguntar(textoInicial, "Sí, ya estaba incluido", "No, fue después");
     if (incluido) mov.incluidoEnCorreccion = true;
   }
-  if (!(await Cuentas.seguro(mov))) return; // quedaría en negativo y dijo "Cambiarlo": el formulario sigue abierto
+  const com = await Comisiones.leer(mov);
+  if (com && errorDeTope(com.monto)) return mostrarError(errorDeTope(com.monto));
+  if (!(await Cuentas.seguro(com ? { ...mov, monto: redondear(mov.monto + com.monto) } : mov))) return; // quedaría en negativo y dijo "Cambiarlo": el formulario sigue abierto
   if (mov.vencimiento && mov.tipo === "gasto" && await Vencimientos.faltaResto(mov.vencimiento, mov.monto)) mov.parcial = true;
+  if (!Comisiones.anotar(com, mov)) return mostrarError("No se pudo guardar en este dispositivo.");
   if (!registrarMovimiento(mov)) {
+    if (mov.conComision) Almacen.borrarMovimiento(mov.conComision);
     return mostrarError("No se pudo guardar en este dispositivo.");
   }
   cerrarFormulario();
@@ -825,11 +834,14 @@ function registrarMovimiento(mov) {
   Plan.moverSobreRenta(-descuentoRenta);
   Plan.moverSobreServicios(-descuentoServicios);
   Pantalla.actualizar();
-  if (mov.estimado != null) Pantalla.aviso(textoComparacion(mov), 6000);
-  else Pantalla.aviso(textoGuardado(mov), 5000, { texto: "Deshacer", fn: () => deshacerMovimiento(mov.id) });
+  if (mov.estimado != null) Pantalla.aviso(textoComparacion(mov) + textoComision(mov), 6000);
+  else Pantalla.aviso(textoGuardado(mov) + textoComision(mov), 5000, { texto: "Deshacer", fn: () => deshacerMovimiento(mov.id) });
   avisarCambioMovimientos();
   return true;
 }
+
+// "… Y $6.99 de comisión"
+function textoComision(mov) { const c = Comisiones.unida(mov); return c ? `. También ${dinero(c.monto)} de comisión` : ""; }
 
 // "Guardado: $12 en Transporte" — dice qué se guardó
 function textoGuardado(mov) {
@@ -866,6 +878,7 @@ function deshacerMovimiento(id) {
   const mov = Almacen.leerMovimientos().find(m => m.id === id);
   if (!mov) return;
   Almacen.borrarMovimiento(id);
+  if (Comisiones.unida(mov)) Almacen.borrarMovimiento(mov.conComision);
   Plan.moverSobreRenta(mov.descontadoSobreRenta || 0);
   Plan.moverSobreServicios(mov.descontadoSobreServicios || 0);
   Pantalla.actualizar();
@@ -1059,9 +1072,11 @@ const Pantalla = {
 async function borrarMovimiento(id) {
   const mov = Almacen.leerMovimientos().find(m => m.id === id);
   if (!mov) return;
-  const texto = `¿Borrar este movimiento?\n${nombreTipo(mov)} de ${dinero(mov.monto)} (${fechaCorta(mov.fecha)})`;
+  const com = Comisiones.unida(mov);
+  const texto = `¿Borrar este movimiento?\n${nombreTipo(mov)} de ${dinero(mov.monto)} (${fechaCorta(mov.fecha)})${com ? `\nTambién se borra su comisión de ${dinero(com.monto)}.` : ""}`;
   if (!(await preguntar(texto, "Sí, borrar"))) return;
   Almacen.borrarMovimiento(id);
+  if (Comisiones.unida(mov)) Almacen.borrarMovimiento(mov.conComision);
   // Si ese pago había salido del sobre de Renta, vuelve al sobre
   Plan.moverSobreRenta(mov.descontadoSobreRenta || 0);
   Plan.moverSobreServicios(mov.descontadoSobreServicios || 0);
@@ -1212,6 +1227,7 @@ try {
   $("form-campos").addEventListener("input", () => { limpiarErrorForm(); ponerTextoGuardar(); });
   $("form-campos").addEventListener("click", e => { if (e.target.closest("[data-categoria]")) limpiarErrorForm(); });
   $("form-campos").addEventListener("change", () => ponerTextoGuardar());
+  ["input", "change"].forEach(t => $("form-campos").addEventListener(t, e => { if (e.target.id !== "f-comision") Comisiones.campo("f", Comisiones.enForm()); }));
   $("form-campos").addEventListener("input", e => {
     const f = Formularios[formularioAbierto];
     if (f && f.alCambiar && (e.target.id === "f-monto" || (formularioAbierto === "gasto" && e.target.id === "f-nota"))) f.alCambiar(e);
