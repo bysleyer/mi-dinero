@@ -132,7 +132,7 @@ const YSG = {
       <h1>¿Y si gasto…?</h1>
       <p class="ysg-solo">Solo para ver. No se guarda nada.</p>
       <label class="ysg-monto" for="ysg-monto"><span>$</span>
-        <input id="ysg-monto" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${this.monto > 0 ? this.monto : ""}" aria-label="¿Cuánto quieres gastar?">
+        <input id="ysg-monto" data-plata type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${this.monto > 0 ? this.monto.toFixed(2) : ""}" aria-label="¿Cuánto quieres gastar?">
       </label>`;
   },
 
@@ -146,14 +146,11 @@ const YSG = {
 
   mostrar() {
     if ($("pantalla-ysg").hidden) return;
-    const caja = $("pantalla-ysg");
-    if (!(this.monto > 0)) {
-      caja.innerHTML = this.cabeza() +
-        `<p class="ysg-vacio">Escribe cuánto quieres gastar y te digo cómo te afecta.</p>`;
-      return;
-    }
-    const c = this.calcular();
-    caja.innerHTML = this.cabeza() + this.cuerpo(c);
+    const caja = $("pantalla-ysg"), campo = $("ysg-monto");
+    const cuerpo = this.monto > 0 ? this.cuerpo(this.calcular()) : `<p class="ysg-vacio">Escribe cuánto quieres gastar y te digo cómo te afecta.</p>`;
+    // Mientras escribes solo cambia la respuesta: si se volviera a dibujar el campo, el teclado se cerraría
+    if (campo && campo === document.activeElement) $("ysg-respuesta").innerHTML = cuerpo;
+    else caja.innerHTML = this.cabeza() + `<div id="ysg-respuesta">${cuerpo}</div>`;
   },
 
   barra(c) {
@@ -311,8 +308,14 @@ const YSG = {
       }
       if (e.target.closest("[data-ysg-mas]")) { $("pantalla-ysg").hidden = true; Planeados.abrirCompleto(this.monto, this.dia, this.origen); }
     });
+    // La respuesta sale sola al dejar de escribir, sin cerrar el teclado
+    main.addEventListener("input", e => {
+      if (e.target.id !== "ysg-monto") return;
+      clearTimeout(this._espera); const campo = e.target;
+      this._espera = setTimeout(() => { if (campo !== $("ysg-monto")) return; this.monto = Math.max(0, redondear(Number(campo.value) || 0)); this.mostrar(); }, 400);
+    });
     main.addEventListener("change", e => {
-      if (e.target.id === "ysg-monto") { this.monto = Math.max(0, redondear(Number(e.target.value) || 0)); this.mostrar(); }
+      if (e.target.id === "ysg-monto") { clearTimeout(this._espera); this.monto = Math.max(0, redondear(Number(e.target.value) || 0)); this.mostrar(); }
       if (e.target.id === "ysg-fecha" && e.target.value) { this.dia = e.target.value < hoy() ? hoy() : e.target.value; this.mostrar(); }
     });
     main.addEventListener("keydown", e => { if (e.target.id === "ysg-monto" && e.key === "Enter") e.target.blur(); });
